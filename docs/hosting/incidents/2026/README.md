@@ -9,6 +9,15 @@ tag: [Хостинг, Инциденты, "2026"]
 
 # Инциденты хостингов в 2026 году
 
+## Дополнение 29 ноября 2026 года
+
+- [Selectel S3 RU-6](./selectel-november.md): Monitoring, отдельные ошибки сохраняются.
+- [Selectel SPB-2](../../changes/2026/selectel-november.md): плановое снижение резервирования 2 декабря.
+- [Timeweb Cloud](./timeweb-cloud.md): датированный снимок состояния, не установленная дата аварии.
+- [Сетевой журнал](../../../info/internet-providers-network-2026.md): R2 Eastern Europe и Bangkok 5xx, оба Resolved.
+
+Категории сохранены.
+
 ## Дополнение 28 ноября 2026 года
 
 - [FirstVDS](./firstvds-november.md): четыре закрытые записи и объявленные сетевые работы.
