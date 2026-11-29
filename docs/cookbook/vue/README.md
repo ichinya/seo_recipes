@@ -9,6 +9,10 @@ icon: fa-brands fa-vuejs
 
 В разделе собраны рецепты для Vue-приложений, Nuxt и VuePress: миграции, аналитика, SSR, SEO и эксплуатационные проверки.
 
+## Vue
+
+- [Vue 3.6 RC17: SSR и hydration regression testing](./vue-3-6-ssr-hydration-testing.md)
+
 ## Nuxt
 
 - [Миграция Nuxt 3 → 4 без простоя и SEO-регрессий](./nuxt-3-to-4.md)
