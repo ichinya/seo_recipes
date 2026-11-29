@@ -1,0 +1,140 @@
+---
+title: Vue 3.6 RC17 — регрессионная проверка SSR и hydration
+description: Сравнение SSR HTML, DOM после hydration, SEO-метаданных и интерактивности через Playwright
+icon: fa-brands fa-vuejs
+category: Vue
+tag: [Vue, SSR, Hydration, Vapor, Playwright, SEO]
+---
+
+# Vue 3.6 RC17: тестирование SSR и hydration
+
+[Vue 3.6.0-rc.17](https://github.com/vuejs/core/releases/tag/v3.6.0-rc.17) опубликован 27 ноября 2026, проверено 29 ноября. Это предварительный релиз, не рекомендация обновлять production. Детальный changelog тега при повторной проверке не загрузился; точные исправления RC17 не переаттестованы. Матрица ниже предназначена для проверки SSR, межрежимных slots, useId и отложенной гидратации независимо от конкретного fix. См. [Vue SSR](https://vuejs.org/guide/scaling-up/ssr.html).
+
+## Стенд и матрица версий
+
+Два изолированных checkout одного тестового приложения: текущая стабильная версия проекта и 3.6.0-rc.17. Дополнительно RC16 для локализации регрессии. Зафиксировать Node, package manager, lockfile, браузер, сборщик, SSR adapter и все версии Vue compiler/runtime/server-renderer; не смешивать версии Vue. В каждом checkout выполнить штатную production build и запуск на localhost; повторить в dev для диагностических предупреждений. Не обновлять зависимости самого SEO Recipes.
+
+Для RC в отдельном проекте с npm: npm install --save-exact vue@3.6.0-rc.17 @vue/compiler-sfc@3.6.0-rc.17 @vue/server-renderer@3.6.0-rc.17. Проверить npm ls vue @vue/compiler-sfc @vue/server-renderer, совместимость плагина сборщика и сохранить lockfile. Для стабильной ветки сохранить исходные версии. Vapor проверять только там, где версия и сборщик поддерживают этот режим; стабильный Vue 3.5 не обязан поддерживать Vapor.
+
+| Фикстура | Проверка |
+| --- | --- |
+| VDOM SSR | Основной текст, ссылки, заголовки |
+| Vapor SSR | Те же пользовательские результаты |
+| Vapor → VDOM и VDOM → Vapor | Slots, fallback, атрибуты, вложенность |
+| useId | Стабильные ID до/после, уникальность, связь label/input |
+| Lazy hydration | Контент присутствует до активации; интерактивность после выбранного триггера |
+| Async/Suspense | Детерминированный fixture и явный сигнал готовности |
+| Два независимых SSR-запроса | Нет утечки состояния между запросами |
+| Несуществующий маршрут | Реальный HTTP 404, не пустая страница 200 |
+
+Для каждого режима создайте маршрут /fixtures/vdom, /fixtures/vapor, /fixtures/mixed, /fixtures/lazy с одинаковым публичным содержимым: title SSR fixture, description Fixture description, canonical на собственный маршрут, robots index,follow, один h1 Fixture heading, main с текстом Searchable fixture, ссылка /about, label for с input id из useId, кнопка с data-testid=counter и начальным текстом 0. Сигнал data-testid=hydrated со значением yes установите при завершении гидратации именно проверяемого компонента (не только root mounted). Для lazy предусмотрите кнопку activate, которая запускает выбранную стратегию, и тот же сигнал. Используйте локальные детерминированные данные; не маскируйте mismatch через data-allow-mismatch.
+
+## Playwright: сравнение до и после JS
+
+В отдельном тестовом проекте установите @playwright/test, зафиксируйте его точную версию и lockfile, выполните npx playwright install chromium. Сохраните пример как tests/ssr.spec.mjs. BASE_URL указывает на запущенный локальный стенд; FIXTURES задаёт реализованные маршруты. Не запускайте против чужих сайтов.
+
+```javascript
+import { test, expect } from '@playwright/test';
+
+const base = process.env.BASE_URL || 'http://localhost:3000';
+const fixtures = (process.env.FIXTURES || 'vdom').split(',');
+
+async function snapshot(page) {
+  return page.evaluate(() => {
+    const attr = (selector, key) =>
+      document.querySelector(selector)?.getAttribute(key) ?? null;
+    const input = document.querySelector('main input');
+    const label = document.querySelector('main label');
+    return {
+      title: document.title,
+      description: attr('meta[name="description"]', 'content'),
+      canonical: attr('link[rel="canonical"]', 'href'),
+      canonicalCount: document.querySelectorAll('link[rel="canonical"]').length,
+      robots: attr('meta[name="robots"]', 'content'),
+      h1: [...document.querySelectorAll('main h1')].map(x => x.textContent.trim()),
+      text: document.querySelector('main')?.textContent.replace(/\s+/g, ' ').trim(),
+      links: [...document.querySelectorAll('main a[href]')].map(x =>
+        [x.getAttribute('href'), x.textContent.trim()]),
+      id: input?.id ?? null,
+      labelFor: label?.htmlFor ?? null,
+      duplicateIds: [...document.querySelectorAll('[id]')].map(x => x.id)
+        .filter((x, i, all) => all.indexOf(x) !== i),
+    };
+  });
+}
+
+for (const name of fixtures) {
+  test(name + ': SSR/hydration', async ({ browser }, testInfo) => {
+    const url = new URL('/fixtures/' + name, base).href;
+    const ssr = await browser.newContext({ javaScriptEnabled: false });
+    const js = await browser.newContext();
+    try {
+      const before = await ssr.newPage();
+      const response = await before.goto(url);
+      expect(response?.status()).toBe(200);
+      await testInfo.attach('server.html', {
+        body: await response.body(), contentType: 'text/html'
+      });
+      const a = await snapshot(before);
+      expect(a.title).toBe('SSR fixture');
+      expect(a.description).toBe('Fixture description');
+      expect(new URL(a.canonical, url).href).toBe(url);
+      expect(a.canonicalCount).toBe(1);
+      expect(a.robots).toBe('index,follow');
+      expect(a.h1).toEqual(['Fixture heading']);
+      expect(a.text).toContain('Searchable fixture');
+      expect(a.links.some(([href]) => href === '/about')).toBe(true);
+      expect(a.id).toBeTruthy();
+      expect(a.labelFor).toBe(a.id);
+      expect(a.duplicateIds).toEqual([]);
+
+      const after = await js.newPage();
+      const errors = [];
+      after.on('pageerror', e => errors.push(e.message));
+      after.on('console', m => {
+        if (m.type() === 'error' ||
+            (m.type() === 'warning' && /hydrat|mismatch/i.test(m.text())))
+          errors.push(m.text());
+      });
+      expect((await after.goto(url))?.status()).toBe(200);
+      if (name === 'lazy') await after.getByTestId('activate').click();
+      await expect(after.getByTestId('hydrated')).toHaveText('yes');
+      const b = await snapshot(after);
+      await testInfo.attach('comparison.json', {
+        body: JSON.stringify({ before: a, after: b, errors }, null, 2),
+        contentType: 'application/json'
+      });
+      // Fixture readiness markers must be outside main; counter not clicked yet.
+      expect(b).toEqual(a);
+      await expect(after.getByTestId('counter')).toHaveText('0');
+      await after.getByTestId('counter').click();
+      await expect(after.getByTestId('counter')).toHaveText('1');
+      expect(errors).toEqual([]);
+    } finally {
+      await Promise.all([ssr.close(), js.close()]);
+    }
+  });
+}
+
+test('missing route returns 404', async ({ request }) => {
+  const response = await request.get(new URL('/missing-fixture', base).href);
+  expect(response.status()).toBe(404);
+});
+```
+
+Запуск на двух сборках:
+
+```bash
+BASE_URL=http://localhost:3000 FIXTURES=vdom npx playwright test
+BASE_URL=http://localhost:3001 FIXTURES=vdom,vapor,mixed,lazy npx playwright test
+```
+
+В стабильной версии прогоняйте также совместимые lazy/async fixtures; сравнение Vapor со стабильной VDOM — сравнение функционального контракта, а не побайтового HTML. Для смешанных slots добавьте оба направления как отдельные маршруты. Сигнал ready и activate расположите вне main, чтобы диагностические элементы не изменяли сравниваемый текст. Для async и межзапросного состояния добавьте отдельные тесты: два запроса с различными синтетическими ID, ни один ответ не содержит чужого ID.
+
+## Интерпретация
+
+Сравниваются семантические поля, а не точный HTML: технические SSR anchors, пробелы и атрибуты могут различаться. DOM с отключённым JS уже обработан HTML parser; сырой response сохранён отдельно для диагностики. Для динамических метаданных сравнивайте ожидаемые значения по маршруту и отдельно после клиентской навигации. Отсутствие предупреждений не доказывает отсутствие регрессии; production может их подавлять. Ошибки и несовпадения проверяйте в dev и production.
+
+Приёмка: статус и SEO-контракт совпадают, нет потери текста или ссылок, ID уникальны, интерактивность работает, нет необъяснённых ошибок. Сохраняйте версии, отчёт и trace приватно. Успех тестов не гарантирует индексацию Google. При регрессии оставьте стабильную сборку, подготовьте минимальную репродукцию и повторите после исправления.
+
+Связанные материалы: [Nuxt migration](./nuxt-3-to-4.md), [Browser Run SEO Audit](../../hosting/testing/cloudflare-browser-run-seo-audit.md). Новый краулер не создаётся. Источник по тестам: [Playwright assertions](https://playwright.dev/docs/test-assertions). Живой стенд и браузерные тесты при подготовке не запускались.
