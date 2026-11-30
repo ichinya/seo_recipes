@@ -37,7 +37,11 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 
 [Cloudflare Polish: AVIF и WebP](./cloudflare-polish-avif.md) — матрица Accept, проверка MIME, кеша, размера и LCP.
 
-[Регрессионная проверка WAF](./cloudflare-waf-regression-testing.md) — HTTP-пробы, Security Events, авторизация и проверка поисковых роботов после изменения managed rules.
+[Регрессионная проверка WAF](./cloudflare-waf-regression-testing.md) — HTTP-пробы, Security Events, авторизация, поисковые роботы и multipart: заголовки частей, preamble, пустые части и границы парсинга.
+
+## Безопасность редиректов Workers и SEO-аудит
+
+[Cloudflare Workers Fetch Redirect Security](./cloudflare-workers-fetch-redirect-security.md) — `redirect: "error"`, compatibility flag, защита credentials и тесты HTTP 301/302/303/307/308/304. Отдельный режим `manual` проверяет цепочки публичных URL с разрешёнными origins, лимитом переходов и общим deadline; runtime-проверка и offline-тесты алгоритма разделены.
 
 ## Управление подписками и ротация ключей
 
