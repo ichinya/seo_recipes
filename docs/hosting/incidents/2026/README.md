@@ -9,6 +9,14 @@ tag: [Хостинг, Инциденты, "2026"]
 
 # Инциденты хостингов в 2026 году
 
+## Дополнение 1 декабря 2026 года
+
+- [IONOS](./ionos-november.md): расширение прежнего VPN Gateway на provisioning VPN/LB и отдельная деградация MK8s control plane.
+- [FirstVDS](./firstvds-november.md): повторяющиеся идентичные строки sonn от 30 ноября, один наблюдаемый интервал.
+- [Сетевой журнал](../../../info/internet-providers-network-2026.md): четыре повторно подтверждённые карточки Cloudflare, Seoul требует повторной проверки; RIPE Atlas Completed и будущее окно RPKI Dashboard.
+
+Категории сохранены. Клиентские измерения не выполнялись.
+
 ## Дополнение 30 ноября 2026 года
 
 - [IONOS VPN Gateway](./ionos-november.md): инцидент `5wm6hxsyvsmf` от 29 ноября; финал не опубликован на момент проверки.
