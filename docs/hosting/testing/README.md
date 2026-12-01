@@ -242,3 +242,9 @@ bash speedtest.sh -f
 [Private S3/GCS: SigV4](./cloudflare-private-s3-origin-signing.md) — проверка подписи, доступа и кеша.
 
 [Response cookies и IP/ASN](./cloudflare-response-rules-testing.md) — проверка фаз, массивов cookies и изоляции сессий.
+
+## BYOIP и аналитика AI Gateway
+
+[Cloudflare BYOIP: собственный ASN](./cloudflare-byoip-asn-validation.md) — IRR, ROA, ASPA, независимые BGP/HTTP-пробы и план возврата.
+
+[AI Gateway: метаданные](./cloudflare-ai-gateway-metadata.md) — 10 полей, UTF-8 размер, fail-closed проверка, бюджеты и маршрутизация.
