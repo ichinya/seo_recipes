@@ -14,3 +14,5 @@ index: false
 
 - [404, 410 и soft 404](./404-410-soft-404.md)
 - [Валидация Sitemap](./sitemap-validation.md)
+- [Google Favorites](./preferred-sources.md)
+- [Атрибуция Google AI UK](../analytics/google-ai-traffic-attribution.md)
