@@ -248,3 +248,10 @@ bash speedtest.sh -f
 [Cloudflare BYOIP: собственный ASN](./cloudflare-byoip-asn-validation.md) — IRR, ROA, ASPA, независимые BGP/HTTP-пробы и план возврата.
 
 [AI Gateway: метаданные](./cloudflare-ai-gateway-metadata.md) — 10 полей, UTF-8 размер, fail-closed проверка, бюджеты и маршрутизация.
+
+## Дополнение 3 декабря — Cloudflare и S3
+
+- [Cloudflare AI Gateway — multi-provider routing](./cloudflare-ai-gateway-multi-provider-routing.md)
+- [Cloudflare WAN — проверка BGP redistribution](./cloudflare-bgp-route-redistribution.md)
+- [Cloudflare Turnstile — региональные проверки](./cloudflare-turnstile-regional-testing.md)
+- [Cloudflare R2 — лимиты пропускной способности](./cloudflare-r2-bandwidth-limits.md)
