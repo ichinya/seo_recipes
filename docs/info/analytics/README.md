@@ -35,3 +35,4 @@ icon: fa-solid fa-chart-line
 ## Практические материалы
 
 - [Рекламные метрики CrUX](./crux-ad-metrics.md) — реальные пользовательские данные, ads.txt, p75, CrUX API и History API без подмены пропусков нулями.
+- [Атрибуция Google AI UK](./google-ai-traffic-attribution.md) — точный query parameter, редиректы и аналитика.
