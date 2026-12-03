@@ -248,7 +248,7 @@ Google Search не использует `llms.txt` как сигнал ранж�
 
 ### Generative AI performance report
 
-3 июня 2026 года Google начал ограниченное развёртывание отдельных отчётов по генеративным функциям. Их доступность зависит от ресурса и этапа rollout.
+3 июня 2026 года Google начал ограниченное развёртывание отдельных отчётов по генеративным функциям. Базовые отчёты развёрнуты глобально с 31 августа; новые возможности от 1 декабря могут развёртываться постепенно. Доступность данных зависит от property.
 
 Отчёт Search может включать данные для AI Overviews и AI Mode с разрезами по:
 
@@ -303,7 +303,7 @@ Search Console показывает видимость и переходы, но
 
 ## Источники
 
-- [Google: AI features and your website](https://developers.google.com/search/docs/appearance/ai-features)
+- [Google: AI Optimization Guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
 - [Google: Search generative AI control](https://support.google.com/webmasters/answer/16908024?hl=en)
 - [Google: выбор механизмов управления содержимым в Search](https://developers.google.com/search/docs/crawling-indexing/control-what-you-share)
 - [Google's Guide to Optimizing for Generative AI Features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
@@ -313,9 +313,13 @@ Search Console показывает видимость и переходы, но
 - [Google: scaled content abuse](https://developers.google.com/search/docs/essentials/spam-policies#scaled-content)
 - [Merchant Center: AI-generated images и product data](https://support.google.com/merchants/answer/14743464)
 - [Generative AI performance report](https://support.google.com/webmasters/answer/16984139)
-- [Preferred sources in Google Search](https://developers.google.com/search/docs/appearance/preferred-sources)
+- [Favorites in Google Search](https://developers.google.com/search/docs/appearance/favorites)
 - [Google: seamless transition from AI Overviews to AI Mode](https://blog.google/products-and-platforms/products/search/ai-mode-ai-overviews-updates/)
 - [Search Engine Roundtable: динамическое разворачивание AI Overviews](https://www.seroundtable.com/google-ai-overviews-push-ai-mode-responses-41974.html)
 - [The Verge: Google further buries search results under AI mode](https://www.theverge.com/tech/986364/google-search-ai-overviews-auto-expand)
 
 Дополнение от 4 октября пересказывает и адаптирует рекомендации Google со ссылками на оригиналы. Документация Google Search Central распространяется по [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), если не указано иное. Редакционный checklist — рекомендация SEO Recipes, не результат проверки сайта асессорами или измерение влияния на позиции.
+
+## Обновление документации 2 декабря 2026 года
+
+Google объединил прежнюю страницу AI features с [руководством по оптимизации генеративного поиска](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide). Это изменение документации, не объявление нового алгоритма. Обычные требования SEO остаются основой; специальная AI-разметка, llms.txt и искусственное дробление текста не являются условиями участия. Различайте индексирование, право на показ в генеративном поиске и использование данных другими AI-продуктами. Проверяйте утверждения и ссылки на первоисточники, не обещайте присутствия в конкретном ответе. [AI Performance и Query Groups](./search-console-2026.md), [управление участием](./ai-mode-controls.md), [атрибуция UK](../analytics/google-ai-traffic-attribution.md).
