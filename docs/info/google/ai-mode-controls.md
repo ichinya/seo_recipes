@@ -456,9 +456,13 @@ Googlebot не загружает страницу и не видит `noindex`.
 - [Выбор механизмов управления содержимым в Search](https://developers.google.com/search/docs/crawling-indexing/control-what-you-share)
 - [Анонс контроля и отчётов для владельцев сайтов](https://blog.google/products-and-platforms/products/search/new-controls-website-owners/)
 - [Search Console Property Settings](https://support.google.com/webmasters/answer/7687465?hl=en)
-- [AI features and your website](https://developers.google.com/search/docs/appearance/ai-features)
+- [AI Optimization Guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
 - [Robots meta tag, data-nosnippet и X-Robots-Tag](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag)
 - [Блокировка индексации через noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing)
 - [Правила robots.txt](https://developers.google.com/crawling/docs/robots-txt/useful-robots-txt-rules)
 - [Google crawlers и Google-Extended](https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers)
 - [Управление сниппетами](https://developers.google.com/search/docs/appearance/snippet)
+
+## Уточнение 2 декабря 2026 года
+
+[Объединённое руководство Google](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) заменяет отдельную страницу AI features. Search generative AI control регулирует участие в генеративных функциях Search, не равнозначен noindex, robots.txt или Google-Extended. Проверяйте эффективное наследование настроек property и фиксируйте дату изменения для анализа [AI Performance](./search-console-2026.md). Смена документации не означает автоматическую смену настроек сайта.
