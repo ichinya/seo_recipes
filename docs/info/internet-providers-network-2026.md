@@ -17,11 +17,20 @@ tag: [интернет-провайдеры, сети, доступность, B
 | [Pages / Workers Builds](https://www.cloudflarestatus.com/incidents/8jwcgfoyvpej) | 02.12 02:20–02:30 | Resolved; ретроспективное сообщение, webhook не запускал сборку |
 | [Istanbul](https://www.cloudflarestatus.com/incidents/nebo0t3d5ylv) | 02.12 06:52–09:01 | Resolved |
 | [Dallas–Fort Worth](https://www.cloudflarestatus.com/incidents/90i6uc320kvj) | 02.12 18:57–19:48 | Monitoring; не финал |
-| [R2 uploads Eastern North America](https://www.cloudflarestatus.com/incidents/0s1hpgsin7u8) | 01.12 23:54–02.12 02:14 | По сводке 2 декабря Resolved, HTTP 500/503 при PutObject/UploadPart |
+| [R2 uploads Eastern North America](https://www.cloudflarestatus.com/incidents/0s1hpgsin7u8) | 01.12 23:54–02.12 02:14 | Resolved, HTTP 500/503 при PutObject/UploadPart; карточка повторно получена 3 декабря |
 
 Pages: отделить push, webhook, build, deployment и HTTP свежего контента; отказ ранее опубликованного сайта не установлен. Istanbul и DFW: сравнить независимые ASN и CF-Ray; региональная проблема не доказательство глобального сбоя. R2: сверить состояние записи и multipart перед повтором, потеря объектов не подтверждена.
 
-Следующие четыре события из сводки 2 декабря пока требуют повторного получения индивидуальных карточек из [Status API](https://www.cloudflarestatus.com/api/v2/incidents.json); не считать повторно подтверждёнными: Dashboard/API 01.12 13:46–14:11 UTC, Analytics API 13:52–14:03 UTC, Eastern North America 17:03–17:56 UTC, Workers API 01.12 20:20–20:29 UTC. Отсутствующие метрики не заменять нулями; ошибки control plane не равны отказу data plane.
+Четыре события из сводки 2 декабря повторно подтверждены [Status API](https://www.cloudflarestatus.com/api/v2/incidents.json), снимок 3 декабря; все Resolved:
+
+| Карточка | Публикации 01.12 UTC | Воздействие |
+| --- | --- | --- |
+| [Dashboard/API](https://www.cloudflarestatus.com/incidents/9lpxs06u3wc2) | 13:46–14:11 | Управление, не доставка кешированных файлов |
+| [Analytics API](https://www.cloudflarestatus.com/incidents/9j0v2pfm08sk) | 13:52–14:03 | Задержки и доступность аналитики |
+| [Eastern North America](https://www.cloudflarestatus.com/incidents/9dgc2jxsnhbv) | 17:03–17:56 | Региональная деградация сети |
+| [Workers API](https://www.cloudflarestatus.com/incidents/24in41ymi5yy) | 20:20–20:29 | Управляющие операции |
+
+Отсутствующие метрики не заменять нулями; ошибки control plane не равны отказу data plane.
 
 Сообщения о региональных российских сбоях и нормативном проекте не внесены как подтверждённые события. Собственные сетевые измерения не выполнялись.
 
