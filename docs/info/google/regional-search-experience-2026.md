@@ -188,3 +188,14 @@ feature
 - [Google Search Central — Regional differences in Search experience](https://developers.google.com/search/docs/appearance/aggregator-features)
 - [Google Search Central — September 2026 documentation updates](https://developers.google.com/search/updates)
 - [Google Search Central — Aggregator unit](https://developers.google.com/search/docs/appearance/aggregator-unit)
+
+## Дополнение 3 декабря 2026 — Ecosystem Carousel
+
+[Google](https://developers.google.com/search/docs/appearance/ecosystem-carousel) расширил Ecosystem Carousel на AI Mode. Для ЕЭЗ проверять отдельно обычный Search и AI Mode по поддерживаемым темам (погода, спорт, финансы, переводы). 2 декабря также объявлено расширение aggregator/supplier units на ЮАР ([журнал документации](https://developers.google.com/search/updates)). Не отождествлять эти механизмы с rich results на основе structured data.
+
+| Регион | Поверхность | Что проверять |
+| --- | --- | --- |
+| ЕЭЗ | Search / AI Mode отдельно | Ecosystem Carousel, фактический интерфейс |
+| ЮАР | Search | Aggregator/supplier units, доступность для запроса |
+
+Сравнить одинаковые запросы, язык, устройство, страну, дату, состояние входа; сохранять скриншоты и различать эксперимент от устойчивого rollout. Не считать отсутствие элемента в одной пробе доказательством недоступности в стране. Реальные SERP-пробы не проводились.
