@@ -115,3 +115,7 @@ curl --fail-with-body --silent --show-error --max-time 30 \
 - [Changelog 30.11.2026](https://developers.cloudflare.com/changelog/post/2026-11-30-custom-metadata-limit/)
 - [Custom metadata](https://developers.cloudflare.com/ai-gateway/observability/custom-metadata/)
 - [AI Gateway documentation](https://developers.cloudflare.com/ai-gateway/)
+
+## Уточнение 5 декабря — Policies
+
+Новые [AI Gateway Policies](./cloudflare-ai-gateway-policies.md) заменяют Spend Limits для новых правил; существующие продолжают работать. Проверить миграцию и доверенную identity, не считать metadata самостоятельной авторизацией.
