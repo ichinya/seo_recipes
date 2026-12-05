@@ -37,13 +37,23 @@ Google рекомендует стандартную интерактивную 
 В нужном месте страницы добавьте контейнер:
 
 ```html
-<div google-add-preferred-source-btn></div>
+<div google-favorites-btn></div>
 ```
+
+### Назначение кнопки — обновление 4 декабря 2026
+
+Новый рекомендуемый атрибут — `google-favorites-btn`; прежний `google-add-preferred-source-btn` остаётся совместимым. Обязательной миграции нет. `data-label` принимает `default`, `source` или `creator`; выбирайте по назначению сайта.
+
+```html
+<div google-favorites-btn data-label="source"></div>
+```
+
+Проверить все три варианта, локализацию, повторное монтирование Vue/SSR без дублирования script и fallback deeplink при блокировке JavaScript. Реальные браузерные тесты не выполнялись.
 
 ### Темная тема
 
 ```html
-<div google-add-preferred-source-btn data-theme="dark"></div>
+<div google-favorites-btn data-theme="dark"></div>
 ```
 
 ### Фиксированный язык
@@ -51,7 +61,7 @@ Google рекомендует стандартную интерактивную 
 По умолчанию язык выбирается по браузеру пользователя. При необходимости его можно переопределить:
 
 ```html
-<div google-add-preferred-source-btn data-lang="ru"></div>
+<div google-favorites-btn data-lang="ru"></div>
 ```
 
 Для большинства сайтов лучше оставить автоматический язык, особенно если страницы мультиязычные.
@@ -104,7 +114,7 @@ Deeplink особенно удобен:
 
 ```vue
 <template>
-  <div google-add-preferred-source-btn></div>
+  <div google-favorites-btn></div>
 </template>
 
 <script setup lang="ts">
@@ -142,7 +152,7 @@ add_action('wp_enqueue_scripts', function () {
 });
 
 add_shortcode('google_preferred_source', function () {
-    return '<div google-add-preferred-source-btn></div>';
+    return '<div google-favorites-btn></div>';
 });
 ```
 
@@ -208,4 +218,4 @@ Favorites имеет смысл продвигать сайтам с возвр�
 
 ## Миграция от 1 декабря 2026 года
 
-Google объединил прежние Preferred Sources и подписки Discover под названием Favorites; функция применяется также к Search Profiles. URL этой статьи сохранён. Стандартный JS-виджет обновляет оформление автоматически; атрибут google-add-preferred-source-btn и существующие имена API оставлены. Кастомные кнопки, изображения и deeplink нужно актуализировать. Используйте домен или поддерживаемый поддомен, а не подкаталог. Проверить локализацию, согласие на аналитику, CSP и доступность кнопки в WordPress, Laravel, VuePress и MediaWiki; клик не доказывает добавление в избранное. [Документация](https://developers.google.com/search/docs/appearance/favorites). Реальные браузерные проверки не выполнены.
+Google объединил прежние Preferred Sources и подписки Discover под названием Favorites; функция применяется также к Search Profiles. URL этой статьи сохранён. Стандартный JS-виджет обновляет оформление автоматически; старый атрибут google-add-preferred-source-btn и существующие имена API поддерживаются. Кастомные кнопки, изображения и deeplink нужно актуализировать. Используйте домен или поддерживаемый поддомен, а не подкаталог. Проверить локализацию, согласие на аналитику, CSP и доступность кнопки в WordPress, Laravel, VuePress и MediaWiki; клик не доказывает добавление в избранное. [Документация](https://developers.google.com/search/docs/appearance/favorites). Реальные браузерные проверки не выполнены.
