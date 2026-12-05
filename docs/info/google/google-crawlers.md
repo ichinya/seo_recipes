@@ -140,3 +140,5 @@ JSON описывает диапазоны инфраструктуры. Сам 
 - [User-triggered fetchers](https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers)
 - [APIs-Google](https://developers.google.com/crawling/docs/crawlers-fetchers/apis-user-agent)
 - [Проверка Google requests](https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests)
+
+- [Диагностика ошибок robots.txt](./robots-txt-error-handling.md): HTTP, DNS, WAF и мониторинг.

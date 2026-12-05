@@ -18,6 +18,10 @@ tag: [Google, Search Console, AI Mode, AI Overviews, Instagram, TikTok, YouTube,
 
 Основная версия материала проверена **28 сентября 2026 года**; раздел Search Analytics API дополнен по анонсу **16 ноября**. **24 ноября** уточнены Search generative AI control и причины отсутствия AI-отчёта. Остальные исторические сведения этим дополнением повторно не проверялись.
 
+## Обратная связь по ranking updates
+
+Дополнено 27 ноября по [документации Google от 24 ноября](https://developers.google.com/search/docs/ranking/submit-feedback). В подтверждённом свойстве используйте Submit Feedback и хештег конкретного существенного апдейта, например `#NovemberCoreUpdate2026`. Приложите данные Performance, запросы, локаль, примеры URL и описание воздействия. Это канал агрегированной обратной связи, не запрос ручного изменения позиций; при manual action действует отдельная процедура пересмотра. Подробный [план диагностики](./core-update-recovery.md) и [хронология](./search-ranking-updates-2026.md). Отправка реального обращения не выполнялась.
+
 ## Краткая хронология
 
 | Дата | Изменение |
@@ -54,7 +58,7 @@ tag: [Google, Search Console, AI Mode, AI Overviews, Instagram, TikTok, YouTube,
 
 ### Основная метрика
 
-Текущая версия отчёта сосредоточена на **показах** — количестве случаев, когда ссылка на сайт появилась в поддерживаемой генеративной функции.
+С 1 декабря 2026 года AI Performance включает показы, клики и CTR. Показы отражают присутствие ссылки по правилам отчёта; CTR — отношение кликов к показам, а не среднее арифметическое CTR строк.
 
 Доступные измерения:
 
@@ -463,3 +467,7 @@ Generative AI report в текущем виде ориентирован на в
 - [Глобальный rollout platform properties](https://developers.google.com/search/blog/2026/07/platform-properties-social-video-guide)
 - [Справка по platform properties](https://support.google.com/webmasters/answer/17148418)
 - [AI-powered configuration](https://developers.google.com/search/blog/2025/12/ai-powered-configuration)
+
+## Дополнение 1–2 декабря 2026 года
+
+[Анонс Google от 1 декабря](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights): новые метрики AI Performance, тематические AI Query Groups, аналитика platform properties и Property Groups. Группы объединяют семантически близкие запросы, не раскрывая полный журнал промптов. Impression Share — доля генеративных ответов по группе, содержащих хотя бы одну ссылку на property; показывается диапазонами 0–20, 20–40, 40–60, 60–80, 80–100% для групп с более чем 100 показами. Не заменять диапазон точной оценкой. Проверить доступность функций в конкретном property: rollout не гарантирует наличие данных. Property Groups объединяют связанные ресурсы; не складывать вручную перекрывающиеся свойства. Сравнивать одинаковые даты, фильтры и единицы агрегации, не вычитать AI из Web без подтверждения совместимости. Для страниц с высокой видимостью и низким CTR проверять интент, сниппеты и конверсии. Отсутствующие данные не считать нулём; поддержку новых метрик API проверять отдельно. [Атрибуция UK](../analytics/google-ai-traffic-attribution.md) и [AI Optimization Guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide). Реальные отчёты не проверялись.
