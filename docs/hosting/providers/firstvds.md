@@ -233,3 +233,7 @@ FirstVDS можно рассматривать как рабочий VPS/VDS-в�
 - [FirstVDS на Hosting101](https://hosting101.ru/firstvds.ru)
 - [Отзывы FirstVDS на Hosters](https://hosters.ru/firstvds/otzyvi.html)
 - [Отзыв на Otzovik, 2026](https://otzovik.com/review_18298321.html)
+
+## Базовая DDoS-защита — 1 декабря 2026
+
+[Анонс FirstVDS](https://firstvds.ru/blog/zapuskaem-bazovuyu-besplatnuyu-zashchitu-ot-ddos-atak-dlya-vsekh-tarifov-v-lokacii-moskva): бесплатная автоматическая L3/L4-защита виртуальных серверов в Москве, не L7; при длительных сложных атаках возможна временная блокировка IP. [Подробности и проверка](../changes/2026/firstvds.md). Категория «Норм» сохраняется; эффективность не измерена.
