@@ -37,3 +37,7 @@ tag: [Cloudflare, Тестирование]
 | Model alias при off | Проверить фактический provider отдельно |
 
 Использовать синтетический короткий prompt без секретов; ограничить число запросов и max_tokens, задать общий deadline и локальный бюджет с резервом на fallback. Сохранять request ID, фактический provider/model, статус, usage и оценку расходов. Не считать лог доказательством единственного списания: сверять с биллингом. При неожиданном маршруте остановить пилот, восстановить настройки и проверить незавершённые запросы. До 9 декабря проверить конфигурацию provisioning; после — повторить тест default. См. [Metadata](./cloudflare-ai-gateway-metadata.md) и [Billing controls](./cloudflare-agent-billing-controls.md). Живой Gateway не тестировался.
+
+## Уточнение 5 декабря
+
+Проверить [AI Gateway Policies](./cloudflare-ai-gateway-policies.md) при fallback и alias, включая фактического провайдера и совокупный бюджет. Не расширять allowlist автоматически.
