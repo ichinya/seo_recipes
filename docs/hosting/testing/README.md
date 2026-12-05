@@ -255,3 +255,9 @@ bash speedtest.sh -f
 - [Cloudflare WAN — проверка BGP redistribution](./cloudflare-bgp-route-redistribution.md)
 - [Cloudflare Turnstile — региональные проверки](./cloudflare-turnstile-regional-testing.md)
 - [Cloudflare R2 — лимиты пропускной способности](./cloudflare-r2-bandwidth-limits.md)
+
+## Дополнение 5 декабря
+
+- [Cloudflare AI Gateway — Policies и бюджеты](./cloudflare-ai-gateway-policies.md)
+- [Cloudflare — аварийное восстановление аккаунта](./cloudflare-account-recovery.md)
+- [Cloudflare Tunnel — ротация токена и отзыв реплик](./cloudflare-tunnel-token-rotation.md)
