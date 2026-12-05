@@ -217,3 +217,7 @@ TOKEN auth Cloud API не заменяет SQL-пользователя и па�
 - [PostgreSQL API v1 Decommissioning](https://status.ionos.cloud/incidents/2nwv8pmhc870)
 - [Cloud Support: Limited Phone Support Availability](https://status.ionos.cloud/incidents/qhqnj47m1j20)
 - [IONOS DBaaS migration checklist](../info/ionos-dbaas-migrations-2026.md)
+
+## Предупреждение 5 декабря 2026
+
+[Security Advisory от 3 декабря](https://status.ionos.cloud/incidents/3pxl5h24h79m): подтверждён несанкционированный доступ к публичному облаку; масштаб и компрометация конкретных данных не установлены. Категория «Рискованные / спорные» сохраняется. До прояснения рисков не переносить критичные нагрузки без отдельной оценки; проверить клиентские уведомления, доступы, независимые копии и аварийный план. [Хронология](../incidents/2026/ionos-december.md).
