@@ -333,3 +333,13 @@ RCA S3 уточняет начало воздействия **24 августа*
 - компенсация;
 - внешние резервные копии;
 - успешный restore-test.
+
+## Дополнение 5 декабря
+
+- [IONOS: отдельный Security Advisory и декабрьские работы](./ionos-december.md); [продолжение VPN/MK8s](./ionos-november.md).
+- [Timeweb Cloud: снимки 4–5 декабря](./timeweb-cloud.md); [обезличенные уведомления](../../changes/2026/timeweb-notices.md) с неподтверждённым отправителем.
+- [FirstVDS: календарь](./firstvds-december.md), [базовая DDoS-защита](../../changes/2026/firstvds.md).
+- [Selectel: сетевые работы](./selectel-december.md), [backup и обслуживание](../../changes/2026/selectel-december.md).
+- [Сетевой журнал](../../../info/internet-providers-network-2026.md): Dallas Resolved, девять новых карточек, Helsinki с противоречивой датой.
+
+Категории сохранены; клиентские измерения не выполнены.
