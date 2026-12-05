@@ -1,6 +1,6 @@
 ---
 title: Cloudflare WAF — регрессионная проверка после обновления правил
-description: Проверка публичных страниц, API, авторизации и поисковых роботов после изменения managed rules
+description: Проверка страниц, API, авторизации, поисковых роботов и multipart-загрузок после изменения WAF
 icon: fa-solid fa-shield-halved
 category: Хостинг
 tag: [Cloudflare, WAF, SEO, Тестирование]
@@ -8,7 +8,7 @@ tag: [Cloudflare, WAF, SEO, Тестирование]
 
 # Регрессионная проверка Cloudflare WAF
 
-**Документация проверена 25 ноября 2026 года.** [Обновление от 24 ноября](https://developers.cloudflare.com/changelog/post/2026-11-24-emergency-waf-release/) добавило два блокирующих правила Free Ruleset: Anomaly — Embedded Application Request (суффикс ID 63c3ebd4) и Generic Rules — Authentication Bypass (8a1681fb). Это не сообщение о подтверждённых ложных блокировках. Полные ID и доступность управления правилами проверяйте в своей зоне.
+**Документация проверена 30 ноября 2026 года.** [Обновление от 24 ноября](https://developers.cloudflare.com/changelog/post/2026-11-24-emergency-waf-release/) добавило два блокирующих правила Free Ruleset: Anomaly — Embedded Application Request (суффикс ID 63c3ebd4) и Generic Rules — Authentication Bypass (8a1681fb). Это не сообщение о подтверждённых ложных блокировках. Полные ID и доступность управления правилами проверяйте в своей зоне. [Дополнение от 27 ноября](https://developers.cloudflare.com/changelog/post/2026-11-27-multipart-inspection-fields/) касается пяти полей инспекции multipart; это отдельная возможность Enterprise, а не новые правила Free Ruleset.
 
 ## Матрица проверок
 
@@ -60,6 +60,109 @@ exit "$failed"
 
 Примерные маркеры и коды нужно адаптировать: sitemap может быть индексом или сжатым файлом, а редирект может быть штатным. Запускайте отдельно до и после изменения, из нескольких разрешённых сетей. HTTP 200 без ожидаемого тела не считается успехом. Не публикуйте сохранённые тела и заголовки без удаления секретов и персональных данных.
 
+## Multipart: загрузки файлов и формы
+
+На выделенном staging-маршруте сравните результат WAF и **реального multipart-парсера приложения**. Используйте небольшие текстовые файлы, тестовую учётную запись и обычную CSRF-защиту там, где они нужны. Маршрут должен проверять формат и возвращать диагностический результат без сохранения загрузки и других побочных действий. Не используйте рабочие документы или реальные секреты в частях запроса.
+
+### Доступность и смысл полей
+
+Новые поля требуют **Cloudflare Enterprise**. Проверяйте, что выражения доступны и валидируются в вашей зоне; больший лимит анализа тела на другом тарифе сам по себе не открывает эти поля. По [справочнику multipart headers](https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.body.multipart.headers/) внешний индекс соответствует одной и той же разобранной части в массивах заголовков и `http.request.body.multipart.values`.
+
+| Поле `http.request.body.multipart.*` | Что проверять |
+| --- | --- |
+| `headers` | Массив карт заголовков по частям. Ключи приведены к нижнему регистру, повторные значения одного имени остаются массивом в порядке появления. Проверяйте все допустимые значения, а не только `[0]` |
+| `headers.names` | Исходный регистр и порядок имён, включая повторы; `X-Upload-Tag` и `x-upload-tag` не должны обойти проверку дублей |
+| `headers.values` | Значения выровнены с `headers.names` внутри той же части; переносы folded headers разворачиваются. Нельзя сопоставлять имя из одной части со значением из другой |
+| `preamble` | Байты до первого boundary, включая перевод строки непосредственно перед ним. Пусто, если тело начинается с boundary; не делайте `trim()` перед сравнением тестовых ожиданий |
+| `empty_parts_count` | Только части одновременно без заголовков и с пустым телом, встреченные до остановки парсера. Они исключены из массивов и не учитываются в лимите частей, доступных через поля |
+
+Часть с заголовками и пустым телом **не** увеличивает `empty_parts_count`; тело из пробелов также не считается пустым. Часть с телом, но без заголовков, остаётся в массивах и имеет пустую карту/массив заголовков. Поэтому индекс `[0]` означает первую **разобранную** часть, а не обязательно первую секцию исходного тела. См. [семантику счётчика](https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.body.multipart.empty_parts_count/).
+
+### Матрица регрессии
+
+Для каждого варианта заранее задайте контракт приложения: допустимая форма или ожидаемый отказ без записи данных. Preamble, дубли заголовков и пустые части не являются самостоятельным доказательством атаки. Вводить блокировку по одному такому признаку без проверки легитимных клиентов нельзя.
+
+| Вариант | Наблюдение и критерий |
+| --- | --- |
+| Обычная форма: поле + небольшой файл | Штатный ответ и ожидаемое число частей; нет новой блокировки или challenge |
+| Повтор `X-Upload-Tag`, включая разный регистр и перестановку значений | В карте один lower-case ключ с двумя значениями; в `names` два исходных имени. Политика дублей одинакова для WAF и origin и не зависит от выбора «первого»/«последнего» |
+| Перестановка частей, одинаковый заголовок в разных частях | Значение остаётся связано со своей частью; фиксированный `[0]` не выдаётся за проверку всей формы |
+| Folded header на синтетическом запросе | Сравнить развёрнутое значение WAF с поведением парсера origin; контракт приложения может отклонять такой формат |
+| Preamble с `\r\n`, без preamble и с другим переводом строки | Сохранены исходные байты ожидаемого варианта; отказ по preamble вводится только если он запрещён контрактом клиента |
+| Headerless + empty, headers + empty, headerless + пробел | Первый вариант увеличивает счётчик и пропускается в массивах; остальные не увеличивают его. Отдельно проверить сохранение индексов последующих частей |
+| Несовпадающий/отсутствующий boundary, оборванный closing delimiter | Приложение отклоняет форму согласно своему контракту; отсутствие WAF match или пустые массивы не означают корректный multipart |
+| Полное тело чуть ниже/выше лимита инспекции зоны | Сверить `http.request.body.size` и `http.request.body.truncated`; маркер в хвосте после лимита нельзя считать проверенным |
+| Много частей, длинные заголовки, повреждённая часть перед контрольной последней частью | Сравнить известный состав fixture с наблюдаемыми полями и origin. Если парсер остановился, последующие части и пустые секции могут отсутствовать в полях; счётчик не описывает всё исходное тело |
+
+Для размера считайте **всё** тело с boundary и заголовками. На дату проверки документация указывает для Enterprise предел инспекции 128 KB; уточните применённый предел зоны. Ограничение полей не обрезает запрос, переданный origin. `http.request.body.truncated = true` означает неполный анализ; `false` не удостоверяет правильность структуры multipart или отсутствие других ограничений парсера. Численный предел числа частей здесь не фиксируется: официальные страницы новых полей его не указывают. Не путайте body inspection с отдельным антивирусным content scanning и его лимитами.
+
+Для маршрутов, требующих полной проверки, отдельно определите обработку неполного анализа: отказ либо проверка полного тела в приложении до сохранения. Пустое поле, отсутствие совпадения правила или отсутствие события в выборочных логах не дают оснований пропускать проверку origin. См. [`body.truncated`](https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.body.truncated/).
+
+### Воспроизводимые безвредные тела
+
+Python 3 создаёт локальные fixtures с CRLF. Заголовок запроса при отправке должен содержать именно `boundary=seo-regression-boundary`; файл `malformed-boundary.bin` намеренно использует другой delimiter. Значения заголовков служат маркерами теста и не являются credentials.
+
+```python
+from pathlib import Path
+import tempfile
+
+out = Path(tempfile.mkdtemp(prefix="seo-waf-multipart-"))
+boundary = b"seo-regression-boundary"
+
+def part(headers, body):
+    return (b"--" + boundary + b"\r\n"
+            + b"".join(h + b"\r\n" for h in headers)
+            + b"\r\n" + body + b"\r\n")
+
+def form(parts, preamble=b""):
+    return preamble + b"".join(parts) + b"--" + boundary + b"--\r\n"
+
+tag = [b'Content-Disposition: form-data; name="tag"',
+       b'X-Upload-Tag: baseline']
+field = part(tag, b"regression")
+file_part = part([
+    b'Content-Disposition: form-data; name="file"; filename="fixture.txt"',
+    b'Content-Type: text/plain',
+], b"harmless fixture")
+fixtures = {
+    "benign": form([field, file_part]),
+    "duplicate-case": form([
+        part(tag + [b'x-upload-tag: second'], b"regression"), file_part]),
+    "duplicate-reversed": form([
+        part([tag[0], b'x-upload-tag: second', tag[1]], b"regression"), file_part]),
+    "reordered": form([file_part, field]),
+    "preamble": form([field, file_part], b"test metadata\r\n"),
+    "headerless-empty": form([part([], b""), field]),
+    "headers-empty": form([part(tag, b""), field]),
+    "headerless-space": form([part([], b" "), field]),
+    "folded": form([part(tag + [b'X-Note: one\r\n two'], b"regression")]),
+    "malformed-boundary": form([field]).replace(boundary, b"other-boundary"),
+    "missing-close": field,
+}
+for name, body in fixtures.items():
+    (out / f"{name}.bin").write_bytes(body)
+print(out)
+```
+
+Отправьте выбранный fixture на свой диагностический маршрут. `curl -F` подходит для обычной загрузки, но не сохраняет эти намеренно заданные дубли, регистр и preamble; здесь используется `--data-binary`. Переменная `FIXTURES` — путь, напечатанный Python. Не добавляйте `-L`: сначала проверьте ответ и `Location`, чтобы POST с данными не ушёл на другой адрес.
+
+```bash
+FIXTURES='/tmp/seo-waf-multipart-REPLACE'
+CASE='duplicate-case'
+TARGET='https://staging.example.com/waf-multipart-fixture'
+RUN_ID="multipart-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+curl --silent --show-error --connect-timeout 10 --max-time 30 \
+  --request POST \
+  --header 'Content-Type: multipart/form-data; boundary=seo-regression-boundary' \
+  --header "X-Regression-ID: $RUN_ID" \
+  --data-binary "@$FIXTURES/$CASE.bin" \
+  --dump-header "$FIXTURES/$CASE.headers" \
+  --output "$FIXTURES/$CASE.response" \
+  --write-out '%{http_code}\n' "$TARGET"
+```
+
+Сопоставьте `X-Regression-ID`, UTC и CF-Ray с origin-логом и результатом парсинга. Для проверки полей используйте диагностические custom rules с поддерживаемым действием [Log](https://developers.cloudflare.com/ruleset-engine/rules-language/actions/), ограниченные staging-host, методом и маршрутом. Например, предикат `http.request.body.multipart.headers[0]["x-upload-tag"][1] eq "second"` проверяет второе значение в первом разобранном элементе fixture `duplicate-case`; это тест поля, а не готовое защитное правило для произвольной формы. Проверяйте также отрицательный fixture и не предполагайте, что Security Events автоматически выводит все multipart-поля. Затем повторите матрицу с фактическими правилами приложения; отсутствие диагностического match разбирайте отдельно от HTTP-результата.
+
 ## Определение причины и безопасное исправление
 
 1. Сопоставьте UTC, URL, метод, CF-Ray, HTTP-код и origin-логи с [Security Events](https://developers.cloudflare.com/waf/analytics/security-events/). Учитывайте ограничения тарифа и sampling.
@@ -77,5 +180,14 @@ exit "$failed"
 - [WAF Emergency Release 24.11.2026](https://developers.cloudflare.com/changelog/post/2026-11-24-emergency-waf-release/)
 - [Managed rules](https://developers.cloudflare.com/waf/managed-rules/)
 - [Security Events](https://developers.cloudflare.com/waf/analytics/security-events/)
+- [Multipart inspection fields: обновление 27.11.2026](https://developers.cloudflare.com/changelog/post/2026-11-27-multipart-inspection-fields/)
+- [Multipart headers: карта по частям](https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.body.multipart.headers/)
+- [Multipart header names](https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.body.multipart.headers.names/) и [values](https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.body.multipart.headers.values/)
+- [Multipart preamble](https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.body.multipart.preamble/) и [empty parts count](https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.body.multipart.empty_parts_count/)
+- [Request body truncated](https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.body.truncated/)
 
 Живые WAF-тесты и изменения правил при подготовке рецепта не выполнялись.
+
+## Смежная проверка response-side Rules
+
+Для новых полей Set-Cookie и списков IP/ASN от 27 ноября см. [отдельный рецепт](./cloudflare-response-rules-testing.md). Совпадение response filter не доказывает блокировку WAF, а IP/ASN не подтверждает подлинность робота.

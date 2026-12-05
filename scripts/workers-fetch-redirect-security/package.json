@@ -1,0 +1,12 @@
+{
+  "name": "seo-recipes-workers-fetch-redirect-security-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test audit.test.mjs",
+    "test:runtime": "node --test runtime.test.mjs"
+  },
+  "devDependencies": {
+    "miniflare": "4.20260730.0"
+  }
+}

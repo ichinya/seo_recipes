@@ -37,7 +37,17 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 
 [Cloudflare Polish: AVIF и WebP](./cloudflare-polish-avif.md) — матрица Accept, проверка MIME, кеша, размера и LCP.
 
-[Регрессионная проверка WAF](./cloudflare-waf-regression-testing.md) — HTTP-пробы, Security Events, авторизация и проверка поисковых роботов после изменения managed rules.
+[Регрессионная проверка WAF](./cloudflare-waf-regression-testing.md) — HTTP-пробы, Security Events, авторизация, поисковые роботы и multipart: заголовки частей, preamble, пустые части и границы парсинга.
+
+## Безопасность редиректов Workers и SEO-аудит
+
+[Cloudflare Workers Fetch Redirect Security](./cloudflare-workers-fetch-redirect-security.md) — `redirect: "error"`, compatibility flag, защита credentials и тесты HTTP 301/302/303/307/308/304. Отдельный режим `manual` проверяет цепочки публичных URL с разрешёнными origins, лимитом переходов и общим deadline; runtime-проверка и offline-тесты алгоритма разделены.
+
+## Управление подписками и ротация ключей
+
+[Cloudflare CLI/MCP: контроль подписок](./cloudflare-agent-billing-controls.md) — согласование расходов и сверка неоднозначных операций.
+
+[Cloudflare Pipelines: ротация credentials Sink](./cloudflare-pipelines-credential-rotation.md) — обновление зависимостей и проверка целостности событий.
 
 ## Диагностика R2 и CDN
 
@@ -226,3 +236,28 @@ bash speedtest.sh -f
 - вывод: это похоже на лимит тарифа, перегруженный маршрут или разовую проблему.
 
 Такой формат проще сравнивать между провайдерами и повторять через несколько недель.
+
+## Подпись origin и response-side Rules
+
+[Private S3/GCS: SigV4](./cloudflare-private-s3-origin-signing.md) — проверка подписи, доступа и кеша.
+
+[Response cookies и IP/ASN](./cloudflare-response-rules-testing.md) — проверка фаз, массивов cookies и изоляции сессий.
+
+## BYOIP и аналитика AI Gateway
+
+[Cloudflare BYOIP: собственный ASN](./cloudflare-byoip-asn-validation.md) — IRR, ROA, ASPA, независимые BGP/HTTP-пробы и план возврата.
+
+[AI Gateway: метаданные](./cloudflare-ai-gateway-metadata.md) — 10 полей, UTF-8 размер, fail-closed проверка, бюджеты и маршрутизация.
+
+## Дополнение 3 декабря — Cloudflare и S3
+
+- [Cloudflare AI Gateway — multi-provider routing](./cloudflare-ai-gateway-multi-provider-routing.md)
+- [Cloudflare WAN — проверка BGP redistribution](./cloudflare-bgp-route-redistribution.md)
+- [Cloudflare Turnstile — региональные проверки](./cloudflare-turnstile-regional-testing.md)
+- [Cloudflare R2 — лимиты пропускной способности](./cloudflare-r2-bandwidth-limits.md)
+
+## Дополнение 5 декабря
+
+- [Cloudflare AI Gateway — Policies и бюджеты](./cloudflare-ai-gateway-policies.md)
+- [Cloudflare — аварийное восстановление аккаунта](./cloudflare-account-recovery.md)
+- [Cloudflare Tunnel — ротация токена и отзыв реплик](./cloudflare-tunnel-token-rotation.md)
