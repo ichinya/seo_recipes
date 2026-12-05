@@ -16,7 +16,7 @@ tag: [интернет-провайдеры, сети, доступность, B
 | --- | --- | --- |
 | [Pages / Workers Builds](https://www.cloudflarestatus.com/incidents/8jwcgfoyvpej) | 02.12 02:20–02:30 | Resolved; ретроспективное сообщение, webhook не запускал сборку |
 | [Istanbul](https://www.cloudflarestatus.com/incidents/nebo0t3d5ylv) | 02.12 06:52–09:01 | Resolved |
-| [Dallas–Fort Worth](https://www.cloudflarestatus.com/incidents/90i6uc320kvj) | 02.12 18:57–19:48 | Monitoring; не финал |
+| [Dallas–Fort Worth](https://www.cloudflarestatus.com/incidents/90i6uc320kvj) | 02.12 18:57–03.12 19:11 | Monitoring 02.12 19:48; Resolved 03.12 19:11 (24 ч 14 мин между первой и последней публикациями) |
 | [R2 uploads Eastern North America](https://www.cloudflarestatus.com/incidents/0s1hpgsin7u8) | 01.12 23:54–02.12 02:14 | Resolved, HTTP 500/503 при PutObject/UploadPart; карточка повторно получена 3 декабря |
 
 Pages: отделить push, webhook, build, deployment и HTTP свежего контента; отказ ранее опубликованного сайта не установлен. Istanbul и DFW: сравнить независимые ASN и CF-Ray; региональная проблема не доказательство глобального сбоя. R2: сверить состояние записи и multipart перед повтором, потеря объектов не подтверждена.
@@ -408,3 +408,21 @@ ComNews приводит жалобы из 34 регионов за опреде
 Отсутствие проверки помечать как «не измерено», а не как «доступно» или нулевое время. Проверка из одной домашней сети не заменяет независимые пробы. Из публичного отчёта исключать cookies, токены, личные адреса абонентов и приватные адреса инфраструктуры; исходные чувствительные логи хранить в закрытом доступе.
 
 > **Ограничение:** это редакционный журнал подтверждённых уведомлений и осторожно отмеченных сигналов, а не сервис онлайн-мониторинга и не рейтинг качества интернет-провайдеров.
+
+## Дополнение 4–5 декабря — Cloudflare
+
+Проверено 5 декабря по отдельным официальным карточкам. Все часы UTC; прибавить 5 часов для Екатеринбурга. Предыдущая запись Dallas–Fort Worth обновлена на Resolved, не добавлена повторно.
+
+| Карточка | Воздействие или интервал | Публикации и статус |
+| --- | --- | --- |
+| [Dallas + Amsterdam](https://www.cloudflarestatus.com/incidents/ocom6bohjq7l) | 03.12 18:25–04.12 01:56 | Identified 18:25, Monitoring 20:34, Resolved 01:56; отдельный ID |
+| [Tel Aviv R2 / Stream](https://www.cloudflarestatus.com/incidents/pjdo8v7olx8x) | 03.12 17:45–19:05 | Ретроспективное Resolved 19:05, карточка обновлена 19:46; повышенные ошибки |
+| [Tunnel / WAN / IPsec / One](https://www.cloudflarestatus.com/incidents/wmdkamb5j18j) | 03.12 10:55–11:20 | Investigating 11:12, Monitoring 11:28, Resolved 12:28 |
+| [Workers Email](https://www.cloudflarestatus.com/incidents/d9zakjmbx6h6) | Проблема включения отправки для недавно переведённых на Paid с 03.12 11:30 | Investigating 20:51, Resolved 20:58 |
+| [Western North America](https://www.cloudflarestatus.com/incidents/7a387ufsxmo3) | 04.12 10:30–10:45 | Resolved 10:45; обслуживание Portland |
+| [Observability Dashboard / API](https://www.cloudflarestatus.com/incidents/d8gph0w0uzdx) | 04.12 12:52–15:29 | Resolved; управляющая аналитика, не CDN/edge security/Workers |
+| [R2 North America](https://www.cloudflarestatus.com/incidents/9g6zesv79jq6) | 04.12 15:36–19:54 | Monitoring 19:15, Resolved 19:54; повышенная upstream latency WNAM/ENAM |
+| [Helsinki](https://www.cloudflarestatus.com/incidents/2t8v134lo6g8) | Текст: 03.12 21:07–22:59; поля Started/Resolved: 04.12 21:07–22:59 | Resolved; Last updated 04.12 00:18, противоречие не устранено |
+| [Workers for Platforms](https://www.cloudflarestatus.com/incidents/8xps7rlanp4j) | 04.12 22:39–23:39 | Monitoring 23:33, Resolved 23:39; deploy новых скриптов Wrangler |
+
+Helsinki: не включать в датированные агрегаты до исправления источника. Региональные события не доказывают общероссийскую недоступность. Tunnel: проверить регистрацию новых соединений отдельно от существующих; Email — включение отправки отдельно от доставки уже работающей почты. Observability: пропуск данных UNKNOWN, не ноль. R2: измерять TTFB отдельно от CDN, не предполагать потерю данных. Workers: сверять опубликованную версию и состояние deploy перед retry. Интервалы публикаций не равны клиентскому простою; независимых измерений нет.
