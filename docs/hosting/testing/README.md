@@ -261,3 +261,8 @@ bash speedtest.sh -f
 - [Cloudflare AI Gateway — Policies и бюджеты](./cloudflare-ai-gateway-policies.md)
 - [Cloudflare — аварийное восстановление аккаунта](./cloudflare-account-recovery.md)
 - [Cloudflare Tunnel — ротация токена и отзыв реплик](./cloudflare-tunnel-token-rotation.md)
+
+## Дополнение 6 декабря
+
+- [Cloudflare — Post-Quantum TLS Readiness](./cloudflare-post-quantum-tls.md)
+- [Cloudflare K2 — транспорт событий](./cloudflare-k2-event-log.md)
