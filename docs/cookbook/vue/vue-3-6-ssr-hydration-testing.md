@@ -1,12 +1,12 @@
 ---
-title: Vue 3.6 RC17 — регрессионная проверка SSR и hydration
+title: Vue 3.6 RC17–RC18 — регрессионная проверка SSR и hydration
 description: Сравнение SSR HTML, DOM после hydration, SEO-метаданных и интерактивности через Playwright
 icon: fa-brands fa-vuejs
 category: Vue
 tag: [Vue, SSR, Hydration, Vapor, Playwright, SEO]
 ---
 
-# Vue 3.6 RC17: тестирование SSR и hydration
+# Vue 3.6 RC17–RC18: тестирование SSR и hydration
 
 [Vue 3.6.0-rc.17](https://github.com/vuejs/core/releases/tag/v3.6.0-rc.17) опубликован 27 ноября 2026, проверено 29 ноября. Это предварительный релиз, не рекомендация обновлять production. Детальный changelog тега при повторной проверке не загрузился; точные исправления RC17 не переаттестованы. Матрица ниже предназначена для проверки SSR, межрежимных slots, useId и отложенной гидратации независимо от конкретного fix. См. [Vue SSR](https://vuejs.org/guide/scaling-up/ssr.html).
 
@@ -138,3 +138,57 @@ BASE_URL=http://localhost:3001 FIXTURES=vdom,vapor,mixed,lazy npx playwright tes
 Приёмка: статус и SEO-контракт совпадают, нет потери текста или ссылок, ID уникальны, интерактивность работает, нет необъяснённых ошибок. Сохраняйте версии, отчёт и trace приватно. Успех тестов не гарантирует индексацию Google. При регрессии оставьте стабильную сборку, подготовьте минимальную репродукцию и повторите после исправления.
 
 Связанные материалы: [Nuxt migration](./nuxt-3-to-4.md), [Browser Run SEO Audit](../../hosting/testing/cloudflare-browser-run-seo-audit.md). Новый краулер не создаётся. Источник по тестам: [Playwright assertions](https://playwright.dev/docs/test-assertions). Живой стенд и браузерные тесты при подготовке не запускались.
+
+## Дополнение 7 декабря — RC18
+
+[Релиз 3.6.0-rc.18](https://github.com/vuejs/core/releases/tag/v3.6.0-rc.18), 04.12.2026; [changelog тега](https://github.com/vuejs/core/blob/v3.6.0-rc.18/CHANGELOG.md) проверен 07.12. Сохранить RC17 как baseline, RC18 как candidate и стабильную версию проекта как контроль. Все compiler/runtime/server-renderer должны совпадать по версии в каждом отдельном lockfile. Не менять зависимости SEO Recipes.
+
+| Fixture | Ожидаемый контракт |
+| --- | --- |
+| v-show (VDOM, Vapor и смешанный root) | Скрытый элемент после hydration остаётся скрытым, при переключении восстанавливается исходный display |
+| Vapor v-model | Начальное значение доступно в mounted hook |
+| useId в async и slot | Уникальность, стабильность ID и связей label/input; не сравнивать абсолютные ID между версиями |
+| Teleport | Корректная цель, содержимое и обработчики после hydration |
+| TransitionGroup | Сохранение идентичности keyed rows при перестановке, отдельно ShadowRoot |
+| Dynamic events in v-for | Нажатие строки вызывает обработчик именно её ID |
+| Vapor script setup без template | Компиляция пустого блока, без ложного содержимого |
+
+Источники конкретных исправлений: [v-show](https://github.com/vuejs/core/issues/16548), [v-model](https://github.com/vuejs/core/issues/16545), [useId](https://github.com/vuejs/core/issues/16541), [Teleport](https://github.com/vuejs/core/issues/16556), [TransitionGroup](https://github.com/vuejs/core/issues/16531), [events](https://github.com/vuejs/core/issues/16559), [SFC](https://github.com/vuejs/core/issues/16535).
+
+### Дополнительный браузерный контракт
+
+На локальном стенде создать маршруты /fixtures/show, /fixtures/model, /fixtures/events. На каждом сигнал hydrated=yes вне проверяемого компонента; show содержит panel с исходным display:inline-flex и кнопку toggle, model содержит input и mounted-value, events содержит row-a, row-b и selected. Начальные значения model — initial, selected — none. Дополнительный файл тестов:
+
+```javascript
+import { test, expect } from '@playwright/test';
+const base = process.env.BASE_URL || 'http://localhost:3000';
+async function open(page, name) {
+  expect((await page.goto(new URL('/fixtures/' + name, base).href))?.status()).toBe(200);
+  await expect(page.getByTestId('hydrated')).toHaveText('yes');
+}
+test('RC18 v-show restores display', async ({ page }) => {
+  await open(page, 'show');
+  const panel = page.getByTestId('panel');
+  await expect(panel).toBeHidden();
+  await page.getByTestId('toggle').click();
+  await expect(panel).toBeVisible();
+  await expect(panel).toHaveCSS('display', 'inline-flex');
+  await page.getByTestId('toggle').click();
+  await expect(panel).toBeHidden();
+});
+test('RC18 model initialized before mounted', async ({ page }) => {
+  await open(page, 'model');
+  await expect(page.getByTestId('input')).toHaveValue('initial');
+  await expect(page.getByTestId('mounted-value')).toHaveText('initial');
+});
+test('RC18 dynamic event per row', async ({ page }) => {
+  await open(page, 'events');
+  await expect(page.getByTestId('selected')).toHaveText('none');
+  await page.getByTestId('row-b').click();
+  await expect(page.getByTestId('selected')).toHaveText('b');
+  await page.getByTestId('row-a').click();
+  await expect(page.getByTestId('selected')).toHaveText('a');
+});
+```
+
+Повторить на RC17/RC18 в dev и production с прежним SEO-аудитором; неподдерживаемый Vapor в stable отмечать N/A, отсутствующий маршрут — NOTRUN, не PASS. Для оставшихся строк матрицы нужны отдельные компоненты и assertions; код стенда не входит в этот рецепт. Browser/runtime тесты NOTRUN.
