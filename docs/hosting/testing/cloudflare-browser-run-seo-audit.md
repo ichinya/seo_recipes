@@ -153,3 +153,9 @@ Offline-тесты проверяют конфигурацию до расход
 - [Журнал обновлений Google Search](../../info/google/search-ranking-updates-2026.md)
 
 Документация Cloudflare использована как источник возможностей API и версий. Схема ограниченного аудита, код и checklist — пример SEO Recipes, не гарантия поддержки или SLA Cloudflare.
+
+## Эксперимент 5 декабря — Kitesurf vs Chromium
+
+[Changelog 4 декабря](https://developers.cloudflare.com/changelog/post/2026-12-04-kitesurf-updates/): обновлены WebMCP, upgrade Custom Elements включая Shadow DOM, CSS-рендеринг, responsive images и состояние Playwright. WPT subtests 90,53% по данным поставщика — не доля корректных сайтов и не эквивалентность Googlebot.
+
+На одинаковых локальных fixtures и доверенных тестовых URL зафиксировать версии движков, viewport, locale, media settings, timeout, сеть и одинаковое состояние сессии без секретов. Выполнить раздельные прогоны cold/warm, сравнить итоговый DOM, title, robots, canonical, видимый текст, ссылки, selected image URL, геометрию, ошибки и p50/p95 времени. Fixtures: Custom Elements, Shadow DOM, responsive picture/sizes, CSS grid и hover navigation, dark mode, SSR/hydration, WebMCP waitForToolsUntil и toolactivated/toolcancel. Не исполнять consequential tools: только регистрация и безопасные mock events. Сохранять несовпадения как evidence; неподдерживаемая возможность = UNKNOWN, не PASS. Chromium — контрольный браузер, не точная копия Googlebot. При расхождениях направлять аудит в Chromium, не публиковать ложные SEO-ошибки. Не дублировать Vue SSR-рецепт из PR #242. Реальные Kitesurf/Chromium прогоны NOTRUN.
