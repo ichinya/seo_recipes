@@ -9,6 +9,61 @@ tag: [Хостинг, Инциденты, "2026"]
 
 # Инциденты хостингов в 2026 году
 
+## Дополнение 3 декабря 2026 года
+
+- [IONOS](./ionos-november.md): повторная деградация MK8s и частичная стабилизация provisioning.
+- [Timeweb Cloud](./timeweb-cloud.md): доступность бэкапов по снимкам 2–3 декабря.
+- [FirstVDS](./firstvds-december.md): закрытые записи 1–2 декабря и окна обслуживания.
+- [Beget](../../changes/2026/beget.md): этап тарификации, не технический финал.
+- [Сетевой журнал](../../../info/internet-providers-network-2026.md): Seoul подтверждён, новые события 2–3 декабря; все пять карточек из сводки 2 декабря повторно подтверждены по Status API.
+
+Категории сохранены, собственные измерения отсутствуют.
+
+## Дополнение 1 декабря 2026 года
+
+- [IONOS](./ionos-november.md): расширение прежнего VPN Gateway на provisioning VPN/LB и отдельная деградация MK8s control plane.
+- [FirstVDS](./firstvds-november.md): повторяющиеся идентичные строки sonn от 30 ноября, один наблюдаемый интервал.
+- [Сетевой журнал](../../../info/internet-providers-network-2026.md): четыре повторно подтверждённые карточки Cloudflare, Seoul требует повторной проверки; RIPE Atlas Completed и будущее окно RPKI Dashboard.
+
+Категории сохранены. Клиентские измерения не выполнялись.
+
+## Дополнение 30 ноября 2026 года
+
+- [IONOS VPN Gateway](./ionos-november.md): инцидент `5wm6hxsyvsmf` от 29 ноября; финал не опубликован на момент проверки.
+- [FirstVDS, Москва `k1335nt`](./firstvds-november.md): один закрытый эпизод 29 ноября, отдельно от прежних записей того же пула.
+- [Timeweb Cloud](./timeweb-cloud.md): уточнение снимка — облачные серверы `nsk-1` доступны, бэкапы `msk-1` по-прежнему полностью недоступны.
+- [Сетевой журнал](../../../info/internet-providers-network-2026.md): два события Cloudflare 28 ноября — Workers subrequests HTTP 403 / Error 1000 и задержки служебных писем Dashboard, оба `Resolved`.
+
+Старые снимки и категории сохранены. Дата дополнения не заменяет дату события; интервалы публикаций не считаются измеренным простоем каждого клиента.
+
+## Дополнение 29 ноября 2026 года
+
+- [Selectel S3 RU-6](./selectel-november.md): Monitoring, отдельные ошибки сохраняются.
+- [Selectel SPB-2](../../changes/2026/selectel-november.md): плановое снижение резервирования 2 декабря.
+- [Timeweb Cloud](./timeweb-cloud.md): датированный снимок состояния, не установленная дата аварии.
+- [Сетевой журнал](../../../info/internet-providers-network-2026.md): R2 Eastern Europe и Bangkok 5xx, оба Resolved.
+
+Категории сохранены.
+
+## Дополнение 28 ноября 2026 года
+
+- [FirstVDS](./firstvds-november.md): четыре закрытые записи и объявленные сетевые работы.
+- [IONOS](./ionos-november.md): отдельное ограничение телефонной поддержки.
+- [Cloud.ru](../../changes/2026/cloudru.md): договорная редакция и LLM-тарифы (изменения, не аварии).
+- [Сетевой журнал](../../../info/internet-providers-network-2026.md): будущий тест RIS/RIPEstat.
+
+Категории сохранены.
+
+## Дополнение 27 ноября 2026 года
+
+- [Contabo](./contabo-november.md): завершение установки исправлений 25 ноября, бэкапы и Object Storage отдельно.
+- [FirstVDS](./firstvds-november.md): новый закрытый эпизод sonn 26 ноября.
+- [IONOS](../../info/ionos-mongodb-api-v2-2026.md): объявлено окно Berlin 1 декабря.
+- [Selectel](../../changes/2026/selectel-november.md): объявления VMware и Veeam, расхождение времени Veeam.
+- [Сетевой журнал](../../../info/internet-providers-network-2026.md): финал Dashboard/API Cloudflare.
+
+Категории не пересматривались; плановые работы не считаются авариями.
+
 ## Дополнение 26 ноября 2026 года
 
 - [FirstVDS](./firstvds-november.md): три закрытые записи 25 ноября, отдельно от будущих окон.
@@ -224,7 +279,7 @@ RCA S3 уточняет начало воздействия **24 августа*
 | Selectel | [Годовая история](./selectel.md) · [Ноябрь](./selectel-november.md) | Provisioning, облачные пулы, сеть, диски, backup, управление и доступность публичного сайта |
 | Yandex Cloud | [Инциденты в 2026 году](./yandex-cloud.md) | Создание ресурсов, Managed Databases, VPC, AI Studio и внешняя связность |
 | IONOS Cloud | [Годовая история](./ionos.md) · [Ноябрь](./ionos-november.md) | Сеть, S3, Kubernetes, управление ресурсами и доступность Cloud Support |
-| Contabo | [Годовая история](./contabo.md) · [Ноябрь](./contabo-november.md) | Auto Backup, панель, сетевые проблемы отдельных узлов и неполная публичная история |
+| Contabo | [Годовая история](./contabo.md) · [Ноябрь](./contabo-november.md) · [Декабрь](./contabo-december.md) | Auto Backup, панель, сетевые проблемы отдельных узлов и неполная публичная история |
 | Beget | [Инциденты в 2026 году](./beget.md) | Ноябрьская атака, потеря данных и ограничения восстановления; прежняя фильтрация и зарубежная площадка |
 | REG.RU / Рег.облако | [Инциденты в 2026 году](./regru.md) | Повторные S3-сбои, ЦОД и серверная инфраструктура, электропитание, DNS и внешние узлы связи |
 | FirstVDS | [Годовая история](./firstvds.md) · [Ноябрь](./firstvds-november.md) | VMmanager, S3, вычислительные пулы, аварийное управление, обслуживание и инфраструктура ЦОД |
@@ -278,3 +333,13 @@ RCA S3 уточняет начало воздействия **24 августа*
 - компенсация;
 - внешние резервные копии;
 - успешный restore-test.
+
+## Дополнение 5 декабря
+
+- [IONOS: отдельный Security Advisory и декабрьские работы](./ionos-december.md); [продолжение VPN/MK8s](./ionos-november.md).
+- [Timeweb Cloud: снимки 4–5 декабря](./timeweb-cloud.md); [обезличенные уведомления](../../changes/2026/timeweb-notices.md) с неподтверждённым отправителем.
+- [FirstVDS: календарь](./firstvds-december.md), [базовая DDoS-защита](../../changes/2026/firstvds.md).
+- [Selectel: сетевые работы](./selectel-december.md), [backup и обслуживание](../../changes/2026/selectel-december.md).
+- [Сетевой журнал](../../../info/internet-providers-network-2026.md): Dallas Resolved, девять новых карточек, Helsinki с противоречивой датой.
+
+Категории сохранены; клиентские измерения не выполнены.
