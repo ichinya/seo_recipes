@@ -17,3 +17,4 @@ index: false
 - [Google Favorites](./preferred-sources.md)
 - [Атрибуция Google AI UK](../analytics/google-ai-traffic-attribution.md)
 - [Обработка ошибок robots.txt](./robots-txt-error-handling.md)
+- [Диакритика в мультиязычном поиске](./multilingual-search.md)
