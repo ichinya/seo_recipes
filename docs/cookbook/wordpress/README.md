@@ -12,3 +12,5 @@ icon: fa-brands fa-wordpress
 - [WordPress Playground](./playground.md)
 - [WordPress 7.0 и 7.1](./wordpress-7-0-7-1.md)
 - [WordPress Browser Extension](./browser-extension.md)
+- [WooCommerce — безопасность отложенных писем](./woocommerce-deferred-emails-security.md) — CVE-2026-103328, обновление и проверка очереди
+- [WooCommerce Multilingual — CVE-2026-141060](./woocommerce-multilingual-security.md)
