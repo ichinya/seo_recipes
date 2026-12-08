@@ -191,3 +191,7 @@ curl --silent --show-error --connect-timeout 10 --max-time 30 \
 ## Смежная проверка response-side Rules
 
 Для новых полей Set-Cookie и списков IP/ASN от 27 ноября см. [отдельный рецепт](./cloudflare-response-rules-testing.md). Совпадение response filter не доказывает блокировку WAF, а IP/ASN не подтверждает подлинность робота.
+
+## Schema Analytics (8 декабря)
+
+[Observe-before-enforce для API Shield](./cloudflare-api-shield-schema-analytics.md): sampled learned violations не заменяют OpenAPI и полноценную регрессию. Не включать production enforcement автоматически.
