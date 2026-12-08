@@ -14,13 +14,13 @@ tag: [Google, SEO, SERP, Structured Data, EEA, Türkiye, South Africa, "2026"]
 
 ## Какие региональные возможности Google документирует
 
-На момент проверки 13 сентября Google перечисляет следующие группы.
+Снимок от 13 сентября с выборочным уточнением 2–4 декабря для Aggregator, Supplier и Ecosystem Carousel.
 
 | Возможность | Регион | Типы запросов |
 | --- | --- | --- |
-| Aggregator unit | EEA | hotels, flights, ground transportation, products |
-| Supplier unit | EEA | hotels, flights, ground transportation, products |
-| Ecosystem carousel | EEA | weather, sports, finance, translate |
+| Aggregator unit (Search, AI Mode, AI Overviews) | EEA, South Africa | hotels, flights, ground transportation, products |
+| Supplier unit (Search, AI Mode, AI Overviews) | EEA, South Africa | hotels, flights, ground transportation, products |
+| Ecosystem carousel (Search, AI Mode) | EEA | weather, sports, finance, translate |
 | Job sites features | EEA | jobs |
 | Places sites features | Türkiye | hotels, local businesses |
 | South Africa badge/refinement chip | South Africa | travel, products, car hire, food delivery, ground transportation |
@@ -188,3 +188,18 @@ feature
 - [Google Search Central — Regional differences in Search experience](https://developers.google.com/search/docs/appearance/aggregator-features)
 - [Google Search Central — September 2026 documentation updates](https://developers.google.com/search/updates)
 - [Google Search Central — Aggregator unit](https://developers.google.com/search/docs/appearance/aggregator-unit)
+
+## Дополнение 3 декабря 2026 — Ecosystem Carousel
+
+[Google](https://developers.google.com/search/docs/appearance/ecosystem-carousel) расширил Ecosystem Carousel на AI Mode. Для ЕЭЗ проверять отдельно обычный Search и AI Mode по поддерживаемым темам (погода, спорт, финансы, переводы). 2 декабря также объявлено расширение aggregator/supplier units на ЮАР ([журнал документации](https://developers.google.com/search/updates)). Не отождествлять эти механизмы с rich results на основе structured data.
+
+| Регион | Поверхность | Что проверять |
+| --- | --- | --- |
+| ЕЭЗ | Search / AI Mode отдельно | Ecosystem Carousel, фактический интерфейс |
+| ЮАР | Search | Aggregator/supplier units, доступность для запроса |
+
+Сравнить одинаковые запросы, язык, устройство, страну, дату, состояние входа; сохранять скриншоты и различать эксперимент от устойчивого rollout. Не считать отсутствие элемента в одной пробе доказательством недоступности в стране. Реальные SERP-пробы не проводились.
+
+## Дополнение 4 декабря — Aggregator и Supplier в генеративном поиске
+
+[Журнал Google](https://developers.google.com/search/updates) сообщает о распространении Aggregator и Supplier на AI Mode и AI Overviews. Проверять eligibility и доступные вертикали отдельно для каждого региона по [документации Aggregator](https://developers.google.com/search/docs/appearance/aggregator-unit) и [региональному обзору](https://developers.google.com/search/docs/appearance/aggregator-features). Не переносить перечень вертикалей ЕЭЗ на ЮАР автоматически. Для каждого рынка и типа сайта сохранять отдельные наблюдения Search / AI Mode / AI Overviews, дату, язык, устройство, запрос, фактическое наличие блока и ссылок. Не считать отсутствие блока в одной пробе доказательством отсутствия поддержки. SERP-пробы не выполнялись.
