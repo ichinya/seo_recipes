@@ -266,3 +266,8 @@ bash speedtest.sh -f
 
 - [Cloudflare — Post-Quantum TLS Readiness](./cloudflare-post-quantum-tls.md)
 - [Cloudflare K2 — транспорт событий](./cloudflare-k2-event-log.md)
+
+## Дополнение 8 декабря
+
+- [API Shield Schema Analytics](./cloudflare-api-shield-schema-analytics.md)
+- [Basin SQL metadata benchmark](./cloudflare-basin-sql-benchmark.md)
