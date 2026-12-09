@@ -22,3 +22,7 @@ tag: [Cloudflare, Basin, Iceberg, Analytics]
 | Ошибка/timeout | Учитывать все попытки отдельно от successful latency |
 
 Предлагаемый протокол: 30 повторов на сценарий, одинаковые данные, SQL, регион и лимиты; чередовать варианты, фиксировать версии и время UTC. p50/p95/p99 с размером выборки (p99 при 30 наблюдениях нестабилен), error rate, scanned bytes, elapsed и metadata time только если доступно; отсутствие метрики UNKNOWN. Для freshness записать commit timestamp и первый успешный SELECT нового ID с ограниченным polling. Не обещать принудительный cache flush, если API его не предоставляет. DuckDB запускать с фиксированными ресурсами; локальная и удалённая задержка не эквивалентны. Сверить актуальный прайс, storage/queries/egress, лимит 100 MB синтетических данных и бюджет до запуска. Никаких рабочих логов и платных операций без согласования. Adopt/defer/reject по correctness, latency, freshness и полной стоимости. NOTRUN.
+
+## Тарифы R2 2027
+
+[Новая стоимость хранения](../info/cloudflare-r2-pricing-2027.md): фиксировать дату и тип подписки, отдельно storage GB-month, операции и расходы Basin. Сравнивать одинаковый retention и snapshot history; изменение цены не меняет результаты latency. Пересчитать baseline и candidate на обеих ставках.
