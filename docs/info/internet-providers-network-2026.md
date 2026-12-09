@@ -458,3 +458,15 @@ Helsinki: не включать в датированные агрегаты д�
 | [wjtx809605nc](https://www.cloudflarestatus.com/incidents/wjtx809605nc) | Объявлено 07.12 06:28; 07.12 23:00–08.12 03:30 Completed | Плановое DME Moscow, возможная перемаршрутизация и PNI/CNI failover; не авария |
 
 DME завершено 08.12 08:30 UTC+5, в отличие от утреннего снимка. Интервалы публикаций не downtime. Проверять RTT/loss/HTTP/TLS по независимым ASN, R2 download отдельно от CDN, состояние подписки отдельно от playback. Нет доказательства общей причины с российскими ISP или хостингами; независимые измерения NOTRUN.
+
+## Дополнение 9 декабря — Cloudflare
+
+Проверено 09.12.2026, отметки UTC.
+
+| Карточка | Публикация / завершение | Воздействие |
+| --- | --- | --- |
+| [nmqedpx9x5rc](https://www.cloudflarestatus.com/incidents/nmqedpx9x5rc) | 08.12 18:14 / 09.12 00:07 Resolved; Monitoring 19:54 | Изменение CNI configuration, существующие соединения не затронуты по заявлению провайдера; 353 мин |
+| iobqz9kw2ahz ([Status API](https://www.cloudflarestatus.com/api/v2/incidents.json)) | 09.12 00:27 / 00:48 Resolved | Повышенные ошибки Durable Objects и downstream services CDG: D1, Containers, Workflows, Workers Assets, Artifacts, AI Search; карточка недоступна, API подтверждает |
+| [uyxfli4eltgp](https://www.cloudflarestatus.com/incidents/uyxfli4eltgp) | 08.12 17:20 / 17:57 Resolved; Monitoring 17:47 | Задержка изменения приложений и политик Access; действующая аутентификация/enforcement не затронуты по заявлению оператора |
+
+Интервалы публикаций не клиентский downtime. CNI control plane отдельно от Paris Interconnect 07.12. Для CDG проверять динамические зависимости отдельно от кешированных ресурсов, не считать перечень компонентов доказательством полного отказа каждого сервиса. Access: проверять effective access после изменения политики. Общая причина с российскими ISP не установлена; независимые измерения NOTRUN.
