@@ -474,3 +474,9 @@ In-Memory DB
 - [IONOS Token Manager](https://docs.ionos.com/cloud/set-up-ionos-cloud/management/identity-access-management/token-manager)
 - [IONOS DBaaS documentation](https://docs.ionos.com/cloud/databases)
 - [IONOS In-Memory DB migration documentation](https://docs.ionos.com/cloud/databases/in-memory-db/how-tos/migrate-from-v1-v2)
+
+## 9 декабря — завершение поддержки PostgreSQL 14 и MariaDB 10.6
+
+[PostgreSQL](https://status.ionos.cloud/incidents/mhqy2qxhjvp9) и [MariaDB — официальная панель](https://status.ionos.cloud/): опубликовано 08.12.2026 07:33 UTC. Deprecation 31.12.2026; с 01.01.2027 провайдер начинает принудительные обновления до PostgreSQL 16 / MariaDB 10.11 с отдельным окном и кратким простоем каждого кластера. Старые кластеры остаются доступны, но операции управления блокируются. Восстановление старого backup в новый кластер создаёт целевую новую версию. Это не повтор октябрьского запрета создания кластеров.
+
+Обновление 08.12 16:31 UTC: DBaaS API на обслуживании, изменения кластеров и самостоятельное обновление PostgreSQL временно невозможны; ожидаемый финал 12.12, не подтверждён. Подготовить инвентаризацию SQL/extensions, collation, ORM, Terraform/SDK, независимый backup и проверку restore в целевую версию. После восстановления API согласовать окно до дедлайна, проверить приложение, очереди, транзакции, индексы и rollback посредством отдельно проверенной копии. Не считать обратный major upgrade допустимым rollback. Категория «Рискованные / спорные» сохраняется; реальные миграции NOTRUN.
