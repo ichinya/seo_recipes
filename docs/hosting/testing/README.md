@@ -271,3 +271,8 @@ bash speedtest.sh -f
 
 - [API Shield Schema Analytics](./cloudflare-api-shield-schema-analytics.md)
 - [Basin SQL metadata benchmark](./cloudflare-basin-sql-benchmark.md)
+
+## Дополнение 9 декабря
+
+- [R2 custom domain API migration](./cloudflare-r2-custom-domain-api-migration.md)
+- [R2 Pricing 2027](../info/cloudflare-r2-pricing-2027.md)
