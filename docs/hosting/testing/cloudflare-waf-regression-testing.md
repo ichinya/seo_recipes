@@ -195,3 +195,7 @@ curl --silent --show-error --connect-timeout 10 --max-time 30 \
 ## Schema Analytics (8 декабря)
 
 [Observe-before-enforce для API Shield](./cloudflare-api-shield-schema-analytics.md): sampled learned violations не заменяют OpenAPI и полноценную регрессию. Не включать production enforcement автоматически.
+
+## Model Drift Regression — 9 декабря
+
+[Changelog 8 декабря](https://developers.cloudflare.com/changelog/post/2026-12-08-ai-security-for-apps-prompt-injection-detection/): изменена модель детектирования, возможен сдвиг cf.llm.prompt.injection_score. Зафиксировать прежние thresholds, policy version и corpus: обычные вопросы, технический код, мультиязычные запросы, цитаты инструкций и синтетические неавторизованные инструкции без реальных секретов. Сравнить score distributions, FP/FN и фактические actions при одинаковых labels и настройках. Если исторические scores отсутствуют, отметить baseline UNKNOWN, не изобретать их. В observe/staging измерять missing scores отдельно; не менять порог автоматически, проверять легитимные запросы и rollback прежней политики. WAF не заменяет внутреннюю авторизацию. Живые тесты NOTRUN.
