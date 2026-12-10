@@ -122,3 +122,7 @@ Google [предупреждает](https://developers.google.com/search/docs/ap
 - [Диагностика падения трафика](https://developers.google.com/search/docs/monitor-debug/debugging-search-traffic-drops)
 
 Рекомендации Google Search Central пересказаны и адаптированы со ссылками на оригиналы; документация Google распространяется на условиях [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), если не указано иное. Шаблон журнала и порядок ведения — рекомендации SEO Recipes, не отчёт о фактическом влиянии апдейта на сайт.
+
+## December 2026 Spam Update — завершён
+
+[Карточка Google](https://status.search.google.com/incidents/heo3hA3QQ3rnMjqxFW5z), проверена 10.12: начало 08.12 00:29 PST, окончание 09.12 04:45 PST (28 ч 16 мин); сообщение о завершении 04:43 PST, расхождение две минуты сохранено. Глобально, все языки. Сравнить завершённые периоды до/после, сегменты, обычный и AI scope отдельно, учитывать сезонность и изменения сайта. Причина изменения метрик конкретного сайта не установлена.
