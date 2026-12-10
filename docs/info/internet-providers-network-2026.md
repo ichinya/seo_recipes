@@ -470,3 +470,22 @@ DME завершено 08.12 08:30 UTC+5, в отличие от утренне�
 | [uyxfli4eltgp](https://www.cloudflarestatus.com/incidents/uyxfli4eltgp) | 08.12 17:20 / 17:57 Resolved; Monitoring 17:47 | Задержка изменения приложений и политик Access; действующая аутентификация/enforcement не затронуты по заявлению оператора |
 
 Интервалы публикаций не клиентский downtime. CNI control plane отдельно от Paris Interconnect 07.12. Для CDG проверять динамические зависимости отдельно от кешированных ресурсов, не считать перечень компонентов доказательством полного отказа каждого сервиса. Access: проверять effective access после изменения политики. Общая причина с российскими ISP не установлена; независимые измерения NOTRUN.
+
+## Дополнение 10 декабря — Cloudflare
+
+Карточки повторно получены 10.12. Все события 09.12 UTC, Resolved.
+
+| ID | Воздействие | Интервал UTC |
+| --- | --- | --- |
+| [snoxwzsrkfqo](https://www.cloudflarestatus.com/incidents/snoxwzsrkfqo) | Workers/Pages uploads | 21:13–21:29 |
+| [1nr1elmmgf2x](https://www.cloudflarestatus.com/incidents/1nr1elmmgf2x) | Audit Logs v1 ingestion | 14:10–18:45, публикация 21:58 |
+| [g80h2zlfznd0](https://www.cloudflarestatus.com/incidents/g80h2zlfznd0) | EU Dashboard | 19:24–20:43 |
+| [rrefzjyk20ah](https://www.cloudflarestatus.com/incidents/rrefzjyk20ah) | Consumer WARP | 21:06–21:15 |
+| [t434k4xonhkg](https://www.cloudflarestatus.com/incidents/t434k4xonhkg) | HTTP errors LAX | 12:12–14:12, обновление 14:44 |
+| [4x5x2l0xduu8](https://www.cloudflarestatus.com/incidents/4x5x2l0xduu8) | HTTP errors ORN | 17:00–18:12, обновление 18:25 |
+
+Не приравнивать deployment и Dashboard к data plane. Audit backfill требует проверки полноты, WARP — не доказательство ограничений ISP. Сверять активную версию до retry, CF-Ray и origin отдельно. Клиентские измерения NOTRUN.
+
+## Билайн — 8–10 декабря
+
+[Интерфакс](https://www.interfax.ru/amp/1134262) 09.12 01:47 МСК передаёт заявление оператора о восстановлении домашнего интернета после сбоя; [Фонтанка 09.12](https://www.fontanka.ru/2026/12/09/76820594/) — сохранявшиеся ограничения отдельных сервисов. [Обновление 10.12](https://www.fontanka.ru/2026/12/10/76822639/) сообщает о восстановлении всех сервисов. Прямой пост оператора не получен; это заявления через СМИ. Жалобы не равны числу отключённых абонентов, масштаб Урала и причина BGP/DPI неизвестны. Разделять абонентский доступ, сайт оператора и кабинеты/API; независимые измерения NOTRUN.
