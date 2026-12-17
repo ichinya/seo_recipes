@@ -281,3 +281,11 @@ bash speedtest.sh -f
 
 - [Access Public Path Overrides](./cloudflare-access-public-path-overrides.md)
 - [Zaraz RUM и consent](../../info/analytics/cloudflare-zaraz-rum.md)
+
+## Дополнение 17 декабря
+
+- [GraphQL Analytics canonical names](../../info/analytics/cloudflare-graphql-canonical-names.md) — совместимость имён и обработка warnings в #226.
+- [Gateway WebSocket Upgrade diagnostics](./cloudflare-websocket-upgrade-diagnostics.md) — попытка Upgrade, policy и HTTP-результат в #253.
+- [Federated Credentials beta](./cloudflare-federated-credentials-beta.md) — fetch binding, issuer/subject и квалификация provider trust.
+- [Basin SQL automatic statistics](./cloudflare-basin-sql-benchmark.md) — невнесённая дельта #226 от 16 декабря.
+- [TLS metadata Workers/Rules/Logpush](./cloudflare-post-quantum-tls.md) — невнесённая дельта #253 с offline-классификацией.
