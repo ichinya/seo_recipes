@@ -474,4 +474,4 @@ Generative AI report в текущем виде ориентирован на в
 
 ## 9 декабря — API
 
-[Официальный релиз](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms): scope generativeAi, история с 18 мая, platform properties в Sites/Search Analytics и BigQuery bulk export. Подробный [рецепт импорта](../analytics/google-generative-ai-api.md). Query и position не доступны в AI scope; новые UI метрики не считать автоматически доступными через API.
+[Официальный релиз](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms), повторно проверен **17 декабря**: scope `generativeAi`, общая граница AI-истории с 18 мая, platform properties в Sites/Search Analytics и BigQuery bulk export. Для platform property история дополнительно ограничена датой verification: AI-backfill начинается не раньше `max(2026-05-18, verified_on)`; неизвестная дата означает неизвестное покрытие, а не нули. Подробный [рецепт импорта и regression fixtures](../analytics/google-generative-ai-api.md). Query breakdown и average position не доступны в AI scope; новые UI метрики, API-историю и полноту BigQuery-экспорта проверяйте отдельно.
