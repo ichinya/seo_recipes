@@ -289,3 +289,10 @@ bash speedtest.sh -f
 - [Federated Credentials beta](./cloudflare-federated-credentials-beta.md) — fetch binding, issuer/subject и квалификация provider trust.
 - [Basin SQL automatic statistics](./cloudflare-basin-sql-benchmark.md) — невнесённая дельта #226 от 16 декабря.
 - [TLS metadata Workers/Rules/Logpush](./cloudflare-post-quantum-tls.md) — невнесённая дельта #253 с offline-классификацией.
+
+## Дополнение 18–19 декабря
+
+- [WAF emergency для PHP и Node.js](./cloudflare-waf-regression-testing.md) — новые правила, обновление metadata и отдельная дата выпуска Free detection.
+- [Node.js runtime security](./nodejs-runtime-security-2026-12.md) — CVE-2026-143945, версии работающих процессов и безвредные JSON/SSR fixtures.
+- [Tunnel ML-DSA-44 beta](./cloudflare-tunnel-token-rotation.md) — строгий PQ по каждой реплике, rotation/reconnect и evidence для #247.
+- [CDN latency, 499 и WARP GeoIP](./cloudflare-network-path-diagnostics.md) — причинность, корректный знаменатель и отдельная квалификация dedicated egress в #253.

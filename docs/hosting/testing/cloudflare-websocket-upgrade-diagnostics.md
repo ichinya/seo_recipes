@@ -56,3 +56,7 @@ node --test scripts/cloudflare-december-regression/contracts.test.mjs
 5. Проверить обычные страницы, robots.txt и sitemap при неизменных прикладных правилах. Вернуть staging policy revision и сохранить обезличенный результат. Публичный SEO-трафик и трафик устройства через Gateway имеют разные пути.
 
 Реальный Gateway, handshake/echo, Logpush delivery и GraphQL queries **NOTRUN**. Проверка содержимого WebSocket frames не заявляется.
+
+## Продолжение диагностики 19 декабря
+
+[CDN latency, HTTP 499 и WARP GeoIP](./cloudflare-network-path-diagnostics.md) добавляет две независимые ветви #253: cache HIT при медленном ответе и dedicated egress с неверным third-party GeoIP. Попытка WebSocket Upgrade, cancellation в HTTP-логе и geographic policy не объединяются в одну причину по совпадению времени.
