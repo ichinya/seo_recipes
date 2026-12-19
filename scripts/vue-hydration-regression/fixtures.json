@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic-contract-fixtures",
+  "checked_on": "2026-12-19",
+  "qualification": "NOTRUN",
+  "profiles": [
+    {
+      "id": "stable-control",
+      "vue": "3.5.47",
+      "compiler_sfc": "3.5.47",
+      "server_renderer": "3.5.47",
+      "source": "https://github.com/vuejs/core/blob/v3.5.47/CHANGELOG.md",
+      "qualification": "NOTRUN"
+    },
+    {
+      "id": "stable-candidate",
+      "vue": "3.5.48",
+      "compiler_sfc": "3.5.48",
+      "server_renderer": "3.5.48",
+      "source": "https://github.com/vuejs/core/blob/v3.5.48/CHANGELOG.md",
+      "qualification": "NOTRUN"
+    },
+    {
+      "id": "rc18",
+      "vue": "3.6.0-rc.18",
+      "compiler_sfc": "3.6.0-rc.18",
+      "server_renderer": "3.6.0-rc.18",
+      "source": "https://github.com/vuejs/core/blob/v3.6.0-rc.18/CHANGELOG.md",
+      "qualification": "NOTRUN"
+    },
+    {
+      "id": "rc19",
+      "vue": "3.6.0-rc.19",
+      "compiler_sfc": "3.6.0-rc.19",
+      "server_renderer": "3.6.0-rc.19",
+      "source": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/CHANGELOG.md",
+      "qualification": "NOTRUN"
+    },
+    {
+      "id": "rc20",
+      "vue": "3.6.0-rc.20",
+      "compiler_sfc": "3.6.0-rc.20",
+      "server_renderer": "3.6.0-rc.20",
+      "source": "https://github.com/vuejs/core/blob/v3.6.0-rc.20/CHANGELOG.md",
+      "qualification": "NOTRUN"
+    }
+  ],
+  "baseline": {
+    "executed": true,
+    "profile": "rc20",
+    "mode": "vapor",
+    "build": "production",
+    "browser": "synthetic-browser",
+    "lockfile_id": "synthetic-not-a-lockfile",
+    "packages": {
+      "vue": "3.6.0-rc.20",
+      "@vue/compiler-sfc": "3.6.0-rc.20",
+      "@vue/server-renderer": "3.6.0-rc.20"
+    },
+    "hydrated": true,
+    "errors": [],
+    "route": "http://localhost:3000/fixtures/input-before-hydration",
+    "before": {
+      "status": 200,
+      "title": "SSR fixture",
+      "description": "Fixture description",
+      "canonical": "http://localhost:3000/fixtures/input-before-hydration",
+      "canonical_count": 1,
+      "robots": "index,follow",
+      "h1": [
+        "Fixture heading"
+      ],
+      "text": "Searchable fixture",
+      "links": [
+        "/about"
+      ],
+      "duplicate_ids": []
+    },
+    "after": {
+      "status": 200,
+      "title": "SSR fixture",
+      "description": "Fixture description",
+      "canonical": "http://localhost:3000/fixtures/input-before-hydration",
+      "canonical_count": 1,
+      "robots": "index,follow",
+      "h1": [
+        "Fixture heading"
+      ],
+      "text": "Searchable fixture",
+      "links": [
+        "/about"
+      ],
+      "duplicate_ids": []
+    }
+  },
+  "scenarios": [
+    {
+      "id": "input-before-hydration",
+      "observation": {
+        "typed_before": "typed-before",
+        "dom_value": "typed-before",
+        "model": "typed-before",
+        "focused": true
+      }
+    },
+    {
+      "id": "unchanged-html",
+      "observation": {
+        "node_same": true,
+        "replacement_mutations": 0
+      }
+    },
+    {
+      "id": "keepalive",
+      "observation": {
+        "ref_connected": [
+          true,
+          true
+        ],
+        "refs_per_activation": [
+          1,
+          1
+        ],
+        "state_retained": true,
+        "pruned_unmounted": true,
+        "duplicate_nodes": 0
+      }
+    },
+    {
+      "id": "teleport",
+      "observation": {
+        "target_count": 1,
+        "handler_calls": 1,
+        "text": "teleported fixture"
+      }
+    },
+    {
+      "id": "suspense",
+      "observation": {
+        "loader_resolved": true,
+        "mount_count": 1,
+        "pending_count": 0,
+        "discarded_cleanup_count": 1
+      }
+    },
+    {
+      "id": "v-show",
+      "observation": {
+        "hidden_initial": true,
+        "display_after_toggle": "inline-flex",
+        "hidden_after_toggle": true
+      }
+    },
+    {
+      "id": "select-rollback",
+      "observation": {
+        "dom_value": "a",
+        "model": "a"
+      }
+    },
+    {
+      "id": "custom-element-slot",
+      "observation": {
+        "slot_text": "slotted fixture",
+        "fallback_text": "fallback fixture",
+        "duplicate_nodes": 0
+      }
+    },
+    {
+      "id": "keyed-fragment",
+      "observation": {
+        "order": [
+          "b",
+          "a"
+        ],
+        "row_identity_preserved": true,
+        "static_identity_preserved": true
+      }
+    }
+  ],
+  "negative_cases": [
+    {
+      "id": "lost-dom-input",
+      "scenario": "input-before-hydration",
+      "changes": {
+        "dom_value": "initial"
+      }
+    },
+    {
+      "id": "model-does-not-follow-dom",
+      "scenario": "input-before-hydration",
+      "changes": {
+        "model": "initial"
+      }
+    },
+    {
+      "id": "focus-lost",
+      "scenario": "input-before-hydration",
+      "changes": {
+        "focused": false
+      }
+    },
+    {
+      "id": "matching-html-replaced",
+      "scenario": "unchanged-html",
+      "changes": {
+        "node_same": false
+      }
+    },
+    {
+      "id": "unnecessary-html-write",
+      "scenario": "unchanged-html",
+      "changes": {
+        "replacement_mutations": 1
+      }
+    },
+    {
+      "id": "ref-before-insertion",
+      "scenario": "keepalive",
+      "changes": {
+        "ref_connected": [
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "id": "duplicate-ref",
+      "scenario": "keepalive",
+      "changes": {
+        "refs_per_activation": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "state-leaked-or-lost",
+      "scenario": "keepalive",
+      "changes": {
+        "state_retained": false
+      }
+    },
+    {
+      "id": "unpruned-cache",
+      "scenario": "keepalive",
+      "changes": {
+        "pruned_unmounted": false
+      }
+    },
+    {
+      "id": "duplicate-teleport",
+      "scenario": "teleport",
+      "changes": {
+        "target_count": 2
+      }
+    },
+    {
+      "id": "duplicate-teleport-handler",
+      "scenario": "teleport",
+      "changes": {
+        "handler_calls": 2
+      }
+    },
+    {
+      "id": "async-pending-leaked",
+      "scenario": "suspense",
+      "changes": {
+        "pending_count": 1
+      }
+    },
+    {
+      "id": "discarded-child-not-cleaned",
+      "scenario": "suspense",
+      "changes": {
+        "discarded_cleanup_count": 0
+      }
+    },
+    {
+      "id": "show-display-lost",
+      "scenario": "v-show",
+      "changes": {
+        "display_after_toggle": "block"
+      }
+    },
+    {
+      "id": "select-model-diverged",
+      "scenario": "select-rollback",
+      "changes": {
+        "model": "b"
+      }
+    },
+    {
+      "id": "fallback-lost",
+      "scenario": "custom-element-slot",
+      "changes": {
+        "fallback_text": ""
+      }
+    },
+    {
+      "id": "keyed-static-node-replaced",
+      "scenario": "keyed-fragment",
+      "changes": {
+        "static_identity_preserved": false
+      }
+    }
+  ]
+}
