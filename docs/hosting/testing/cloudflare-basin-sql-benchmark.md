@@ -22,3 +22,33 @@ tag: [Cloudflare, Basin, Iceberg, Analytics]
 | Ошибка/timeout | Учитывать все попытки отдельно от successful latency |
 
 Предлагаемый протокол: 30 повторов на сценарий, одинаковые данные, SQL, регион и лимиты; чередовать варианты, фиксировать версии и время UTC. p50/p95/p99 с размером выборки (p99 при 30 наблюдениях нестабилен), error rate, scanned bytes, elapsed и metadata time только если доступно; отсутствие метрики UNKNOWN. Для freshness записать commit timestamp и первый успешный SELECT нового ID с ограниченным polling. Не обещать принудительный cache flush, если API его не предоставляет. DuckDB запускать с фиксированными ресурсами; локальная и удалённая задержка не эквивалентны. Сверить актуальный прайс, storage/queries/egress, лимит 100 MB синтетических данных и бюджет до запуска. Никаких рабочих логов и платных операций без согласования. Adopt/defer/reject по correctness, latency, freshness и полной стоимости. NOTRUN.
+
+## Тарифы R2 2027
+
+[Новая стоимость хранения](../info/cloudflare-r2-pricing-2027.md): фиксировать дату и тип подписки, отдельно storage GB-month, операции и расходы Basin. Сравнивать одинаковый retention и snapshot history; изменение цены не меняет результаты latency. Пересчитать baseline и candidate на обеих ставках.
+
+## Automatic statistics — 15 декабря
+
+Проверено **17.12.2026** по [анонсу](https://developers.cloudflare.com/changelog/post/2026-12-15-automatic-statistics/) и [warehouse settings](https://developers.cloudflare.com/basin-sql/sql-reference/#warehouse-settings). Это реализация ранее описанной дельты [#226 от 16 декабря](https://github.com/ichinya/seo_recipes/issues/226#issuecomment-7766131909), без второй задачи на benchmark.
+
+`stats.enabled` сохраняется на уровне warehouse и влияет на всех его пользователей. По умолчанию false; `SHOW stats.enabled;` читает значение, `SET` изменяет, `RESET stats.enabled;` возвращает false. RESET не документирован как удаление собранных statistics или очистка кеша. OFF/ON в этом протоколе означает состояние настройки, а не доказанное отсутствие/наличие статистики у планировщика.
+
+Предпосылка — включённая compaction в Basin Catalog. Текущий предел генерации — **100 GB на snapshot одной таблицы**. Для append-only первая генерация сканирует таблицу целиком, дальнейшие — изменённые файлы; update/delete требуют полного сканирования при каждой генерации. Дополнительной платы Basin SQL за включение нет, но чтения R2 оплачиваются. Опубликованные поставщиком 1.34× на TPC-DS 1 TB — заявленное среднее ускорение в его внутреннем benchmark, не результат нашего корпуса.
+
+### План контролируемого сравнения — NOTRUN
+
+Сначала записать `SHOW stats.enabled;`, выбранный warehouse, compaction, snapshot/hash данных, SQL revision, ресурсы и регион. Использовать отдельный warehouse и прежний лимит синтетического корпуса **100 MB**. Размер каждой таблицы/snapshot учитывать отдельно; лимит поставщика не является бюджетом эксперимента.
+
+| Вариант | Что сравнивать |
+| --- | --- |
+| DuckDB baseline и Basin с настройкой OFF/ON | Агрегаты, NULL, dedup при одинаковых данных и SQL; одинаковая конфигурация ресурсов внутри пары Basin |
+| Первая генерация | Отдельно затраты полного чтения и доступная телеметрия готовности statistics |
+| Новый append-only snapshot | Цена и задержка обновления; не смешивать с предыдущим snapshot |
+| Update/delete snapshot | Стоимость повторного полного сканирования и корректность агрегатов |
+| Повторные запросы | Все attempts/errors, latency и bytes; actual cache/statistics state UNKNOWN без наблюдения |
+
+Чередовать OFF/ON серии с сохранением истории warehouse. Если нельзя установить наличие уже собранных statistics или состояние кеша, не приписывать разницу исключительно настройке. EXPLAIN/plan, readiness и объём stats scan записывать только при наличии документированного способа измерения; иначе UNKNOWN. Не обещать принудительную пересборку/удаление stats.
+
+В конце восстановить **исходное** значение явным SET и проверить SHOW. Если оно было true, RESET с default false не является корректным восстановлением. Не менять настройку общего warehouse ради замера. Применить стоимость R2 из раздела выше к отдельным фазам сбора и запросов.
+
+[Offline gate](https://github.com/ichinya/seo_recipes/tree/main/scripts/cloudflare-december-regression) отклоняет shared warehouse, неподтверждённую compaction, превышение бюджета, разные snapshots/SQL/resources, замену NULL нулём и заявление «RESET доказал cold». Он не запускает SQL и не измеряет ускорение. Live Basin/DuckDB comparison и фактическая стоимость **NOTRUN**.

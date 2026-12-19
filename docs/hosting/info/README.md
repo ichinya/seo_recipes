@@ -67,3 +67,5 @@ icon: fa-solid fa-circle-info
 
 - [Провайдеры](../providers/)
 - [Скрипты](../scripts/)
+
+- [Cloudflare R2 — цены 2027](./cloudflare-r2-pricing-2027.md)

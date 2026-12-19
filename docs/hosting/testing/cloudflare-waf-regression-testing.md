@@ -195,3 +195,44 @@ curl --silent --show-error --connect-timeout 10 --max-time 30 \
 ## Schema Analytics (8 декабря)
 
 [Observe-before-enforce для API Shield](./cloudflare-api-shield-schema-analytics.md): sampled learned violations не заменяют OpenAPI и полноценную регрессию. Не включать production enforcement автоматически.
+
+## Model Drift Regression — 9 декабря
+
+[Changelog 8 декабря](https://developers.cloudflare.com/changelog/post/2026-12-08-ai-security-for-apps-prompt-injection-detection/): изменена модель детектирования, возможен сдвиг cf.llm.prompt.injection_score. Зафиксировать прежние thresholds, policy version и corpus: обычные вопросы, технический код, мультиязычные запросы, цитаты инструкций и синтетические неавторизованные инструкции без реальных секретов. Сравнить score distributions, FP/FN и фактические actions при одинаковых labels и настройках. Если исторические scores отсутствуют, отметить baseline UNKNOWN, не изобретать их. В observe/staging измерять missing scores отдельно; не менять порог автоматически, проверять легитимные запросы и rollback прежней политики. WAF не заменяет внутреннюю авторизацию. Живые тесты NOTRUN.
+
+## WAF 9 декабря — emergency и regular
+
+[Emergency](https://developers.cloudflare.com/changelog/post/2026-12-09-emergency-waf-release/) и [regular](https://developers.cloudflare.com/changelog/post/2026-12-09-waf-release/) проверены 10.12. Суффиксы ID (не полные ID): Free: 667b7886 (ASP.NET CVE-2026-142748), 0b5dd1c7 / 1cff6050 (HTTP.sys CVE-2026-145705); Managed: 2fb9f299, 19b07483 / 45fe2401 соответственно — новые Block. 9b19a3c6 и e82384ae переименованы без изменения detection/action. Regular: c85ea8a1 (CVE-2026-131914) Log→Block, beta 6f1885f2 объединено с e919cd31 (CVE-2026-21589). Сверить полные ID, версию ruleset, overrides, effective action и исключения; не переносить beta override автоматически. На staging проверять легитимные URL, REST, uploads, encoded paths и поисковые страницы без эксплуатации CVE. Сравнить Security Events, response codes и origin logs; при FP точечное согласованное исключение, не отключать весь WAF. Патчи Windows/IIS/.NET обязательны независимо от WAF; live NOTRUN.
+
+## TLS metadata и HTTP block — 17 декабря
+
+Для `cf.tls_client_key_exchange_group` и `request.cf.tlsClientKeyExchangeGroup` использовать [общую таблицу классов и fixtures](./cloudflare-post-quantum-tls.md) из #253. WAF читает признаки уже установленного клиентского TLS; HTTP 403 после handshake не превращать в handshake failure. При UNKNOWN, NONE, missing и unrecognized не применять неявную классификацию «классический клиент». Проверить легитимные SEO URL и фактическое matched rule/action. Offline-классификация не подтверждает работу live Rules; включение PQ-only block не предлагается.
+
+## Emergency WAF 17–18 декабря: PHP и Node.js
+
+Проверено **19.12.2026**. В [статье 17 декабря](https://developers.cloudflare.com/changelog/post/2026-12-17-emergency-waf-release/) есть отдельная отметка обновления **18 декабря, 07:25 UTC**: уточнены метаданные Managed-правила и добавлена Free-версия. Поэтому запись из ранней сводки с Generic Information Disclosure нельзя считать окончательным описанием или датой выпуска Free-правила.
+
+| Публикация / изменение | Ruleset | Суффикс ID | CVE | Действие |
+| --- | --- | --- | --- | --- |
+| 17 декабря; метаданные уточнены 18 декабря 07:25 UTC | Managed | `79d4c0a8` | CVE-2026-150728, PHP | Block |
+| Добавлено 18 декабря 07:25 UTC в обновление статьи от 17-го | Free | `e13e782e` | CVE-2026-150728, PHP | Block |
+| [Emergency 18 декабря](https://developers.cloudflare.com/changelog/post/2026-12-18-emergency-waf-release/) | Managed | `ee639fae` | CVE-2026-143945, Node.js | Block |
+| Тот же релиз 18 декабря | Managed | `dfed6ed0` | CVE-2026-143945, Node.js | Block |
+
+Это **суффиксы**, а не полные идентификаторы для API или исключения. Для конкретной зоны снять полный rule ID, ruleset/version, entitlement, overrides и эффективное действие. Наличие Free-правила для PHP не означает, что оба Node.js-правила также доступны в Free Ruleset. Метаданные CVE, detection и фактическое действие проверять отдельно.
+
+Исправление Node.js включено в **26.15.1 от 17 декабря**, а WAF-релиз датирован 18 декабря. Проверка выполняющегося runtime, старых контейнеров и безопасных JSON API описана в [отдельном рецепте](./nodejs-runtime-security-2026-12.md). WAF не устраняет уязвимость runtime.
+
+### Regression и квалификация
+
+Сначала выполнить локальный корпус:
+
+```bash
+node --test scripts/cloudflare-december-regression/security.test.mjs
+```
+
+В `security-2026-12-19.json` есть безвредные JSON, robots.txt, sitemap и SSR HTML, четыре раздельных release suffix, а также отрицательные наблюдения: HTTP 200 с challenge, неверный body, 403 без события, чужой CF-Ray, Log вместо Block, другой ruleset и попытка сопоставить только суффикс. Тесты не содержат эксплуатации PHP/Node.js и не проверяют detection Cloudflare.
+
+Для live-квалификации сохранить baseline перечисленных маршрутов и закрытого API; повторить их в staging с текущими правилами. Сопоставлять тот же CF-Ray с полным ID и действием из Security Events, затем с origin response. Успешный GET не подтверждает защиту всех JSON endpoints; отсутствие sampled event оставляет причину UNKNOWN. Отдельно проверить обычные webhooks, Unicode JSON и корректные небольшие POST с согласованным контрактом без записи рабочих данных. Зафиксировать правило, время, код, content marker и результат приложения до/после; latency собирать, а не генерировать. При подтверждённом FP применять только минимальное доступное исключение, повторив отрицательную авторизацию и контроль origin.
+
+Статус реальных правил, origin exposure и live-проб: **NOTRUN**. Изменения zone settings из корпуса не выполняются.
