@@ -5,12 +5,12 @@ fetch current status, establish GSC data completeness, or attribute site impact.
 """
 
 import json
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 
-DEFAULT_FIXTURE = Path(__file__).parent / "fixtures" / "2026-12-17.json"
+DEFAULT_FIXTURE = Path(__file__).parent / "fixtures" / "2026-12-19.json"
 TIMESTAMP_FIELDS = ("dashboard_began_at", "announced_at", "started_at", "confirmed_at",
                     "completed_at", "completion_reported_at")
 
@@ -160,3 +160,82 @@ def core_analysis_ready(event, evaluated_at):
     evaluated = instant(evaluated_at)
     return (evaluated >= instant(event["completed_at"]) + timedelta(days=7)
             and evaluated >= instant(event["completion_reported_at"]))
+
+
+def daily_comparison_plan(event, source_timezone):
+    """Plan seven complete reporting days; this is not observed future evidence."""
+    if event["kind"] != "core":
+        raise ValueError("daily core comparison requires a core event")
+    if event["completed_at"] is None or event["completion_reported_at"] is None:
+        return None
+    zone = ZoneInfo(source_timezone)
+    start = iso_day(event["effective_start"])
+    completed = instant(event["completed_at"]).astimezone(zone)
+    after_start = completed.date() + timedelta(days=1)
+    after_end = after_start + timedelta(days=6)
+    minimum_wait = (completed.astimezone(timezone.utc) + timedelta(days=7)).astimezone(zone)
+    # Exclude the partial completion day and wait for the seventh whole day to end.
+    full_window_end = datetime.combine(after_end + timedelta(days=1), time.min, zone)
+    earliest = max(minimum_wait, full_window_end,
+                   instant(event["completion_reported_at"]).astimezone(zone))
+    return {
+        "report_timezone": source_timezone,
+        "before_start": (start - timedelta(days=7)).isoformat(),
+        "before_end": (start - timedelta(days=1)).isoformat(),
+        "after_start": after_start.isoformat(),
+        "after_end": after_end.isoformat(),
+        "minimum_wait_until": minimum_wait.isoformat(),
+        "earliest_compare_at": earliest.isoformat(),
+    }
+
+
+def assess_daily_comparison(snapshot, core_id, evaluated_at, report_days, report_timezone):
+    """Fail closed on stale ranking evidence and incomplete daily report coverage.
+
+    ELIGIBLE_FOR_REVIEW is only a local gate, never causal attribution or proof
+    that this small incident fixture covers the entire ranking calendar.
+    """
+    validate_snapshot(snapshot)
+    events = {event["id"]: event for event in snapshot["events"]}
+    if core_id not in events:
+        raise ValueError("unknown core event")
+    if report_timezone != snapshot["source_timezone"]:
+        raise ValueError("normalize report days to the source timezone first")
+    evaluated = instant(evaluated_at)
+    if evaluated < instant(snapshot["checked_at"]):
+        raise ValueError("evaluation predates the source check")
+    statuses = {}
+    for row in report_days:
+        day = iso_day(row["date"]).isoformat()
+        if day in statuses:
+            raise ValueError("duplicate reporting day")
+        if row["status"] not in ("COMPLETE", "PARTIAL", "ERROR", "UNAVAILABLE", "UNKNOWN"):
+            raise ValueError("invalid reporting day status")
+        statuses[day] = row["status"]
+    plan = daily_comparison_plan(events[core_id], snapshot["source_timezone"])
+    reasons = []
+    if plan is None:
+        reasons.append("completion_not_confirmed")
+    else:
+        if not core_analysis_ready(events[core_id], evaluated_at):
+            reasons.append("minimum_wait_not_elapsed")
+        if evaluated < instant(plan["earliest_compare_at"]):
+            reasons.append("full_daily_window_not_elapsed")
+        zone = ZoneInfo(snapshot["source_timezone"])
+        # A check in the middle of the last post day cannot certify that day's end.
+        required_review = datetime.combine(iso_day(plan["after_end"]) + timedelta(days=1),
+                                           time.min, zone)
+        current_sources = instant(snapshot["checked_at"]) >= required_review
+        if not current_sources:
+            reasons.append("ranking_snapshot_too_old")
+        for prefix in ("before", "after"):
+            day, end = iso_day(plan[prefix + "_start"]), iso_day(plan[prefix + "_end"])
+            while day <= end:
+                label = day.isoformat()
+                if statuses.get(label) != "COMPLETE":
+                    reasons.append("report_not_complete:" + label)
+                if current_sources and day_events(snapshot, label):
+                    reasons.append("known_update_overlap:" + label)
+                day += timedelta(days=1)
+    return {"status": "NOT_READY" if reasons else "ELIGIBLE_FOR_REVIEW",
+            "reasons": reasons, "plan": plan, "causal_attribution": "UNDETERMINED"}

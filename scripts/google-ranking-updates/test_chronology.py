@@ -3,6 +3,7 @@
 import copy
 import unittest
 from datetime import timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from chronology import (core_analysis_ready, day_events, instant, load_snapshot,
@@ -16,7 +17,7 @@ JANUARY = "fU879N8NogSGvAqh2dqp"
 
 class ChronologyFixtures(unittest.TestCase):
     def setUp(self):
-        self.snapshot = load_snapshot()
+        self.snapshot = load_snapshot(Path(__file__).parent / "fixtures" / "2026-12-17.json")
         self.events = {event["id"]: event for event in self.snapshot["events"]}
 
     def test_snapshot_contains_three_distinct_source_events(self):
