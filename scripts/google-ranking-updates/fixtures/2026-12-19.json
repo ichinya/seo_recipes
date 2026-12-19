@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-12-19",
+  "checked_at": "2026-12-19T13:02:48+00:00",
+  "checked_date_timezone": "Asia/Yekaterinburg",
+  "source_timezone": "America/Los_Angeles",
+  "events": [
+    {
+      "id": "AXrqxXXdtSjj3672ux7X",
+      "name": "December 2026 core update",
+      "kind": "core",
+      "source_url": "https://status.search.google.com/incidents/AXrqxXXdtSjj3672ux7X",
+      "state": "COMPLETED",
+      "dashboard_began_at": "2026-11-24T07:02:00-08:00",
+      "announced_at": "2026-11-24T07:03:00-08:00",
+      "scheduled_month": "2026-12",
+      "effective_start": "2026-12-02",
+      "start_precision": "day",
+      "started_at": null,
+      "confirmed_at": "2026-12-16T08:35:00-08:00",
+      "completed_at": "2026-12-18T02:10:00-08:00",
+      "completion_reported_at": "2026-12-18T02:09:00-08:00",
+      "estimated_max_days": 21
+    },
+    {
+      "id": "heo3hA3QQ3rnMjqxFW5z",
+      "name": "December 2026 spam update",
+      "kind": "spam",
+      "source_url": "https://status.search.google.com/incidents/heo3hA3QQ3rnMjqxFW5z",
+      "state": "COMPLETED",
+      "dashboard_began_at": "2026-12-08T00:29:00-08:00",
+      "announced_at": null,
+      "scheduled_month": null,
+      "effective_start": "2026-12-08",
+      "start_precision": "minute",
+      "started_at": "2026-12-08T00:29:00-08:00",
+      "confirmed_at": "2026-12-08T00:29:00-08:00",
+      "completed_at": "2026-12-09T04:45:00-08:00",
+      "completion_reported_at": "2026-12-09T04:43:00-08:00",
+      "estimated_max_days": 7
+    },
+    {
+      "id": "fU879N8NogSGvAqh2dqp",
+      "name": "January 2027 core update",
+      "kind": "core",
+      "source_url": "https://status.search.google.com/incidents/fU879N8NogSGvAqh2dqp",
+      "state": "ANNOUNCED",
+      "dashboard_began_at": "2026-12-16T10:00:00-08:00",
+      "announced_at": "2026-12-16T14:51:00-08:00",
+      "scheduled_month": "2027-01",
+      "effective_start": null,
+      "start_precision": null,
+      "started_at": null,
+      "confirmed_at": null,
+      "completed_at": null,
+      "completion_reported_at": null,
+      "estimated_max_days": null
+    }
+  ]
+}
