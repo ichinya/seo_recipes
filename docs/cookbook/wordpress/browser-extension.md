@@ -1,9 +1,9 @@
 ---
 title: WordPress Browser Extension
-description: Официальное расширение WordPress для Chrome, Chromium и Safari как инструмент проверки и работы с сайтами
+description: Официальное расширение WordPress для Chrome, Chromium, Safari и Firefox Desktop; проверка функций, разрешений и сохранения сессии
 icon: fa-brands fa-wordpress
 category: Wordpress
-tag: [Wordpress, Browser Extension, Chrome, Safari, Разработка, Тестирование, SEO]
+tag: [Wordpress, Browser Extension, Chrome, Safari, Firefox, Разработка, Тестирование, SEO]
 ---
 
 # WordPress Browser Extension
@@ -13,6 +13,8 @@ tag: [Wordpress, Browser Extension, Chrome, Safari, Разработка, Тес
 - Google Chrome;
 - Chromium-based browsers;
 - Safari на macOS.
+
+17 декабря 2026 года опубликован [анонс Firefox Desktop](https://wordpress.org/news/2026/12/wp-browser-extension-firefox/). Минимальная версия — Firefox 140. Это расширение на общей кодовой базе с Chrome/Safari; дата анонса не равна дате загрузки пакета в магазин. При проверке 19 декабря [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/wordpress-browser-extension/) показывал версию 1.1.0 и обновление 12 декабря. Поддержка Firefox Android этим анонсом не подтверждена.
 
 Расширение работает с уже существующими WordPress-сайтами и не требует устанавливать отдельный plugin на каждый сайт.
 
@@ -43,7 +45,8 @@ tag: [Wordpress, Browser Extension, Chrome, Safari, Разработка, Тес
 - отображать block boundaries на готовой странице;
 - открывать phone-sized preview;
 - reload с cache busting;
-- очищать cookies и localStorage для текущего сайта.
+- очищать данные текущего сайта с сохранением входа в WordPress;
+- открывать Random Post в версии 1.1, когда сайт поддерживает random redirect WordPress 7.2.
 
 ## Где установить
 
@@ -51,6 +54,7 @@ tag: [Wordpress, Browser Extension, Chrome, Safari, Разработка, Тес
 
 - Chrome Web Store;
 - Mac App Store;
+- [Firefox Add-ons — WordPress Browser Extension](https://addons.mozilla.org/en-US/firefox/addon/wordpress-browser-extension/);
 - исходный код расширения на GitHub.
 
 Перед установкой лучше переходить именно из официального материала WordPress.org или репозитория проекта, чтобы не перепутать расширение с одноимённой копией.
@@ -167,7 +171,31 @@ service worker / PWA cache
 - local preferences;
 - A/B experiments.
 
-Перед очисткой production-domain стоит понимать, какие данные будут потеряны локально: можно выйти из аккаунта и удалить сохраненное состояние приложения.
+Функция Clear site data рассчитана на сохранение WordPress login, но удаляет другое локальное состояние. Проверяйте отдельно корзину, consent и custom SSO cookies на staging: сохранение обычного WordPress входа не гарантирует сохранение каждой дополнительной сессии. Отдельная команда Clear all extension data в настройках удаляет preferences, detection cache и My Sites самого расширения.
+
+## Firefox: квалификация версии 1.1.0
+
+Сначала зафиксируйте browser/OS/extension build, WordPress/theme/plugins и manifest permissions. Используйте отдельный профиль со staging-сайтами `site-a.example.test` и `site-b.example.test`, без production cookie. Профиль без расширения — контроль. Для каждого опыта сохраняйте обезличенный результат и время; расширение при подготовке рецепта не устанавливалось, browser qualification **NOTRUN**.
+
+| Сценарий | Наблюдаемый результат |
+| --- | --- |
+| Firefox 140 и актуальный Desktop | Popup открывается и прокручивается; все действия доступны при клавиатурной навигации |
+| Firefox 139 / неизвестная платформа | Не выдавать результат поддерживаемой конфигурации; мобильную версию отдельно квалифицировать |
+| Admin bar выключена | Shortcuts остаются доступны; anonymous HTML/SEO проверены отдельной сессией |
+| Post/page/template | Editor URL соответствует текущему объекту и сайту, без перехода на другой staging |
+| Clear site data на A | Вход A сохранён, synthetic localStorage A удалён; cookie/storage B не затронуты |
+| My Sites / popup icons | Сетевые запросы к сайтам/аватарам описаны; чувствительные URL, cookies и данные аккаунта не попадают в публичный отчёт |
+| Random Post поддерживается | Redirect ведёт только на разрешённый опубликованный объект; проверяется существующим `check_redirect.py` |
+| Random Post отсутствует | Отсутствие capability не трактуется как неисправность всего расширения |
+
+Заявление «нет analytics» не означает отсутствие сети: [privacy policy от 14 декабря](https://wordpress.github.io/browser-extension/privacy-policy/) описывает обращения к самому WordPress-сайту, изображениям аватаров и иконок. Браузер может добавлять cookies назначения. Перед установкой сверяйте именно пакет из официального магазина и список разрешений, а не только название.
+
+Офлайн-файлы [`scripts/wp72-regression/browser_extension.py`](https://github.com/ichinya/seo_recipes/blob/docs/wp72-stable-2026-12-09/scripts/wp72-regression/browser_extension.py), `browser-extension-fixtures.json` и `test_browser_extension.py` проверяют интерпретацию synthetic evidence: потеря login, изменение чужого storage и отсутствие anonymous control не получают PASS. Тесты не управляют Firefox и не подтверждают работоспособность расширения.
+
+```bash
+python3 -B -m unittest discover -s scripts/wp72-regression -p 'test_*.py' -v
+python3 -B scripts/wp72-regression/check_redirect.py
+```
 
 ## SEO-сценарий после публикации статьи
 
@@ -301,5 +329,8 @@ Browser Extension
 ## Источники
 
 - [Introducing the WordPress Browser Extension — 13 августа 2026](https://wordpress.org/news/2026/08/browser-extension/)
+- [WordPress Browser Extension для Firefox — 17 декабря 2026](https://wordpress.org/news/2026/12/wp-browser-extension-firefox/)
+- [Firefox Add-ons: официальный пакет и permissions](https://addons.mozilla.org/en-US/firefox/addon/wordpress-browser-extension/)
+- [Privacy policy — 14 декабря 2026](https://wordpress.github.io/browser-extension/privacy-policy/)
 - [Исходный код WordPress Browser Extension](https://github.com/WordPress/browser-extension)
 - [WordPress Playground](./playground.md)

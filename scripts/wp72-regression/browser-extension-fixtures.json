@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic-contract-fixtures",
+  "checked_on": "2026-12-19",
+  "qualification": "NOTRUN",
+  "sources": [
+    "https://wordpress.org/news/2026/12/wp-browser-extension-firefox/",
+    "https://addons.mozilla.org/en-US/firefox/addon/wordpress-browser-extension/",
+    "https://wordpress.github.io/browser-extension/privacy-policy/"
+  ],
+  "baseline": {
+    "executed": true,
+    "browser": "firefox-desktop",
+    "browser_major": 140,
+    "official_package": true,
+    "popup_scroll": true,
+    "editor_correct_site": true,
+    "admin_bar_toggle": true,
+    "anonymous_control": true,
+    "login_preserved": true,
+    "site_a_storage_cleared": true,
+    "site_b_unchanged": true,
+    "permissions_reviewed": true,
+    "network_reviewed": true
+  },
+  "cases": [
+    {"id": "complete-synthetic-observation", "changes": {}, "expected": "PASS"},
+    {"id": "no-browser-run", "changes": {"executed": false}, "expected": "NOTRUN"},
+    {"id": "firefox-139", "changes": {"browser_major": 139}, "expected": "UNSUPPORTED"},
+    {"id": "android-not-qualified", "changes": {"browser": "firefox-android"}, "expected": "UNKNOWN"},
+    {"id": "missing-version", "changes": {"browser_major": null}, "expected": "UNKNOWN"},
+    {"id": "login-lost", "changes": {"login_preserved": false}, "expected": "FAIL"},
+    {"id": "wrong-site-cleared", "changes": {"site_b_unchanged": false}, "expected": "FAIL"},
+    {"id": "hidden-bar-is-not-anonymous", "changes": {"anonymous_control": null}, "expected": "UNKNOWN"},
+    {"id": "no-network-evidence", "changes": {"network_reviewed": null}, "expected": "UNKNOWN"},
+    {"id": "wrong-editor", "changes": {"editor_correct_site": false}, "expected": "FAIL"},
+    {"id": "popup-scroll-regression", "changes": {"popup_scroll": false}, "expected": "FAIL"},
+    {"id": "untrusted-package", "changes": {"official_package": false}, "expected": "FAIL"}
+  ]
+}
