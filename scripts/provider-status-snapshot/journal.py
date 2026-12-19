@@ -74,7 +74,7 @@ def validate_record(record: dict) -> None:
     elif record["evidence"] != "provider_notice":
         raise ValueError("a measurement/snapshot cannot be promoted to a provider incident")
     if kind == "change" and record["impact"] != "unknown":
-        raise ValueError("a commercial announcement is not an impact assessment")
+        raise ValueError("an announcement is not an impact assessment")
     urls = record["source_urls"]
     if not isinstance(urls, list) or not urls or len(set(urls)) != len(urls):
         raise ValueError("one or more unique source URLs are required")
@@ -169,9 +169,29 @@ def confirmed_impact_records(bundle: dict) -> list[dict]:
             and record["status"] != "CANCELLED_NO_CUSTOMER_IMPACT"]
 
 
+def compare_snapshots(previous: dict, current: dict) -> dict[str, list[tuple[str, str]]]:
+    """Classify editorial deltas without treating omitted events as resolved.
+
+    A repeated provider ID is one event, even if its status or revised aggregate
+    changed. These are selections of reviewed facts, not complete status feeds.
+    """
+    before = {key(record): record for record in validate(previous)}
+    after = {key(record): record for record in validate(current)}
+    if date.fromisoformat(current["checked_on"]) <= date.fromisoformat(previous["checked_on"]):
+        raise ValueError("comparison requires a later checked_on date")
+    shared = before.keys() & after.keys()
+    return {
+        "new": sorted(after.keys() - before.keys()),
+        "updated": sorted(identity for identity in shared if before[identity] != after[identity]),
+        "unchanged": sorted(identity for identity in shared if before[identity] == after[identity]),
+        "not_reobserved": sorted(before.keys() - after.keys()),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fixture", type=Path)
+    parser.add_argument("--previous", type=Path, help="compare with an earlier editorial snapshot")
     args = parser.parse_args()
     try:
         bundle = json.loads(args.fixture.read_text(encoding="utf-8"))
@@ -179,6 +199,12 @@ def main() -> None:
         print(f"Validated {len(records)} editorial records; "
               f"{len(confirmed_impact_records(bundle))} provider-reported impact records. "
               "No downtime or uptime computed; no network requests made.")
+        if args.previous:
+            previous = json.loads(args.previous.read_text(encoding="utf-8"))
+            changes = compare_snapshots(previous, bundle)
+            print("Snapshot comparison: " + ", ".join(
+                f"{name}={len(identities)}" for name, identities in changes.items()) + ".")
+            print("Omitted events have unknown current state; no completion inferred.")
     except (ValueError, TypeError, OSError) as exc:
         parser.exit(1, f"Invalid journal fixture: {exc}\n")
 
