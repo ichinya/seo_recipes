@@ -1,12 +1,14 @@
 ---
-title: Vue 3.6 RC17–RC18 — регрессионная проверка SSR и hydration
+title: Vue 3.5.48 и 3.6 RC17–RC20 — регрессионная проверка SSR и hydration
 description: Сравнение SSR HTML, DOM после hydration, SEO-метаданных и интерактивности через Playwright
 icon: fa-brands fa-vuejs
 category: Vue
 tag: [Vue, SSR, Hydration, Vapor, Playwright, SEO]
 ---
 
-# Vue 3.6 RC17–RC18: тестирование SSR и hydration
+# Vue 3.5.48 и 3.6 RC17–RC20: тестирование SSR и hydration
+
+Актуальная дельта проверена 19 декабря 2026 года: [stable 3.5.48](https://github.com/vuejs/core/releases/tag/v3.5.48) и [3.6.0-rc.20](https://github.com/vuejs/core/releases/tag/v3.6.0-rc.20) выпущены 18 декабря. Ниже сохранена история RC17/RC18; раздел «18 декабря» добавляет отсутствующую RC19-матрицу из [задачи №266](https://github.com/ichinya/seo_recipes/issues/266) и новые RC20/stable проверки. Зависимости самого SEO Recipes не обновляются.
 
 [Vue 3.6.0-rc.17](https://github.com/vuejs/core/releases/tag/v3.6.0-rc.17) опубликован 27 ноября 2026, проверено 29 ноября. Это предварительный релиз, не рекомендация обновлять production. Детальный changelog тега при повторной проверке не загрузился; точные исправления RC17 не переаттестованы. Матрица ниже предназначена для проверки SSR, межрежимных slots, useId и отложенной гидратации независимо от конкретного fix. См. [Vue SSR](https://vuejs.org/guide/scaling-up/ssr.html).
 
@@ -192,3 +194,57 @@ test('RC18 dynamic event per row', async ({ page }) => {
 ```
 
 Повторить на RC17/RC18 в dev и production с прежним SEO-аудитором; неподдерживаемый Vapor в stable отмечать N/A, отсутствующий маршрут — NOTRUN, не PASS. Для оставшихся строк матрицы нужны отдельные компоненты и assertions; код стенда не входит в этот рецепт. Browser/runtime тесты NOTRUN.
+
+## Дополнение 18 декабря — stable 3.5.48, RC19 и RC20
+
+[Changelog stable 3.5.48](https://github.com/vuejs/core/blob/v3.5.48/CHANGELOG.md) подтверждает исправления scheduler при hydration, повторной записи неизменённого HTML, v-show, перемещения static content с keyed fragment и очистки async Suspense. Отдельно исправлен обход ошибки Safari JIT; успешный Chromium-прогон не квалифицирует Safari. Не используйте `data-allow-mismatch` для сокрытия дефекта в контрольной фикстуре.
+
+[RC19 от 11 декабря](https://github.com/vuejs/core/blob/v3.6.0-rc.19/CHANGELOG.md) добавил важные для Vapor исправления ввода до hydration, DOM identity при v-html, KeepAlive/cache pruning и момента вызова function refs. [RC20 от 18 декабря](https://github.com/vuejs/core/blob/v3.6.0-rc.20/CHANGELOG.md) продолжает работу с Teleport hydration cursor, native slot/fallback в SSR custom elements, ожиданием async loaders в Suspense и rollback значения select. Это подтверждённые release-note изменения; отсутствие регрессии в конкретном приложении проверяется стендом.
+
+### Сопоставимые профили
+
+| Профиль | Версии vue / compiler-sfc / server-renderer | Назначение |
+| --- | --- | --- |
+| stable-control | 3.5.47 / 3.5.47 / 3.5.47 | Контроль перед stable patch |
+| stable-candidate | 3.5.48 / 3.5.48 / 3.5.48 | Кандидат в стабильной ветке |
+| rc18 | 3.6.0-rc.18 / 3.6.0-rc.18 / 3.6.0-rc.18 | Предыдущий RC baseline |
+| rc19 | 3.6.0-rc.19 / 3.6.0-rc.19 / 3.6.0-rc.19 | Промежуточная локализация |
+| rc20 | 3.6.0-rc.20 / 3.6.0-rc.20 / 3.6.0-rc.20 | Новый prerelease candidate |
+
+Каждый профиль получает собственный lockfile и идентичные fixture inputs. Запишите Node, compiler options, Vue plugin/SSR adapter, браузер и build mode. Root lockfile этого репозитория не подходит как доказательство запуска перечисленных профилей. Vapor в stable — N/A; отсутствие Vapor adapter в RC — NOTRUN. VDOM, Vapor и оба направления interop не объединяйте в один результат.
+
+### Наблюдаемые регрессии
+
+| Fixture ID | Действия | Условие приёмки |
+| --- | --- | --- |
+| `input-before-hydration` | Задержать hydration именно input-компонента, ввести `typed-before`, затем активировать | Совпадают DOM value и bound model, фокус остаётся в input |
+| `unchanged-html` | Сохранить ссылку на DOM child до hydration, наблюдать subtree через MutationObserver | Тот же child, нет повторной замены совпадающего HTML |
+| `keepalive` | Ввести локальное состояние, переключить A→B→A, сменить key и выполнить pruning | Возврат сохраняет identity/state; удалённая запись размонтирована; function ref вызывается после вставки один раз на активацию |
+| `teleport` | Hydrate с внешней target и перейти в соседнюю ветку | В target ровно один узел, обработчик срабатывает один раз; родитель hydration не потерян |
+| `suspense` | Управляемый async loader; отдельный запуск с timeout/unmount до resolve | Ожидание заканчивается, mount не дублируется, pending dependency очищена |
+| `v-show` | Исходно скрытый `display:inline-flex`, toggle туда и обратно | Исходный display восстановлен, финальное скрытие работает |
+| `select-rollback` | Изменить select, отклонить изменение моделью | DOM selected value и модель возвращены к прежнему значению |
+| `custom-element-slot` | SSR custom element с переданным native slot и отдельный с fallback | Оба варианта содержат ожидаемый текст без лишних узлов |
+| `keyed-fragment` | Переставить keyed rows со static descendants | Меняется порядок, сохраняется identity строк и static descendants |
+
+Основной SSR-контракт из начала статьи сохраняется для каждого маршрута: код ответа, indexable text, title/description/canonical, robots, ссылки, уникальные ID, отсутствие утечки между запросами. Для проверки v-html используйте только фиксированную строку собственного fixture; sanitization пользовательского HTML — отдельная задача.
+
+### Файлы regression набора
+
+В `scripts/vue-hydration-regression/` добавлены:
+
+- `fixtures.json` — пять точных профилей, девять сценариев и synthetic observations;
+- `contracts.mjs` и `contracts.test.mjs` — исполняемый офлайн-контракт для SEO и частичной/противоречивой evidence;
+- `components/DeferredInput.vue` и `components/ContentIdentity.vue` — исходные компоненты для isolated SSR fixture app;
+- `browser.spec.mjs` — Playwright assertions для pre-hydration input и HTML identity;
+- `README.md` — контракт host adapter и последовательность квалификации.
+
+```bash
+node --test scripts/vue-hydration-regression/contracts.test.mjs
+```
+
+Компоненты подключаются к отдельному SSR-приложению на `/fixtures/input-before-hydration` и `/fixtures/unchanged-html`. Adapter обязан выдать SSR HTML до hydration и выполнить hydration только после `window.startFixtureHydration()`; тест проверяет этот барьер. Нельзя имитировать задержку одним `setTimeout` и считать гарантированным ввод до hydration. Для Vapor используется квалифицированный compiler adapter соответствующего RC; эти VDOM SFC сами по себе не доказывают запуск Vapor.
+
+Сначала собрать все профили без изменения сайта, затем выполнить dev/production в Chromium и Firefox, WebKit и отдельный Safari для Safari JIT. Добавить оставшиеся маршруты матрицы на том же adapter; JSON-контракты уже фиксируют необходимые observations. Отдельно снять network/console, raw SSR HTML, DOM snapshots и версии с digest lockfile. После дефекта сохранять минимальный case и профиль, не переносить результат между браузерами.
+
+Офлайн-тесты проходят на synthetic data и проверяют оценку evidence, а не исправления Vue. Сборка isolated SSR app, установка новых версий Vue и browser matrix при подготовке **NOTRUN**. Решение adopt/defer принимается после этих прогонов; ни RC20, ни PASS контракта не меняет stable policy проекта.

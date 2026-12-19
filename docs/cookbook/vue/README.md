@@ -11,7 +11,7 @@ icon: fa-brands fa-vuejs
 
 ## Vue
 
-- [Vue 3.6 RC17: SSR и hydration regression testing](./vue-3-6-ssr-hydration-testing.md)
+- [Vue 3.5.48 и 3.6 RC17–RC20: SSR и hydration regression testing](./vue-3-6-ssr-hydration-testing.md)
 
 ## Nuxt
 
