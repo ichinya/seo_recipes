@@ -296,3 +296,9 @@ bash speedtest.sh -f
 - [Node.js runtime security](./nodejs-runtime-security-2026-12.md) — CVE-2026-143945, версии работающих процессов и безвредные JSON/SSR fixtures.
 - [Tunnel ML-DSA-44 beta](./cloudflare-tunnel-token-rotation.md) — строгий PQ по каждой реплике, rotation/reconnect и evidence для #247.
 - [CDN latency, 499 и WARP GeoIP](./cloudflare-network-path-diagnostics.md) — причинность, корректный знаменатель и отдельная квалификация dedicated egress в #253.
+
+## Дополнение 20 декабря — Browser Run и bot analytics
+
+- [Browser Run: managed crawl и SEO-инварианты](./cloudflare-browser-run-seo-audit.md) — `ownedZoneCrawl`, checkpoint/resume/cancel, полнота результатов и матрица нагрузки origin.
+- [Precursor: исходы interstitial](../../info/analytics/cloudflare-precursor-outcome-analytics.md) — четыре request outcomes, семь дней, явные знаменатели и локальные fixtures.
+- [Legacy Anomaly Detection: bot-score drift](./cloudflare-waf-regression-testing.md) — неизменный корпус, score/source/action и квалификация model update без автоматического изменения WAF.

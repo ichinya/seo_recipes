@@ -1,0 +1,17 @@
+{
+  "url": "https://site.example/",
+  "approvedOrigin": "https://site.example",
+  "ownedZoneCrawl": true,
+  "limit": 10,
+  "depth": 2,
+  "render": true,
+  "source": "links",
+  "maxAge": 0,
+  "maxPolls": 5,
+  "pollIntervalMs": 1000,
+  "maxResultPages": 10,
+  "maxRecords": 100,
+  "maxResponseBytes": 1048576,
+  "requestTimeoutMs": 10000,
+  "maxElapsedMs": 30000
+}

@@ -236,3 +236,35 @@ node --test scripts/cloudflare-december-regression/security.test.mjs
 Для live-квалификации сохранить baseline перечисленных маршрутов и закрытого API; повторить их в staging с текущими правилами. Сопоставлять тот же CF-Ray с полным ID и действием из Security Events, затем с origin response. Успешный GET не подтверждает защиту всех JSON endpoints; отсутствие sampled event оставляет причину UNKNOWN. Отдельно проверить обычные webhooks, Unicode JSON и корректные небольшие POST с согласованным контрактом без записи рабочих данных. Зафиксировать правило, время, код, content marker и результат приложения до/после; latency собирать, а не генерировать. При подтверждённом FP применять только минимальное доступное исключение, повторив отрицательную авторизацию и контроль origin.
 
 Статус реальных правил, origin exposure и live-проб: **NOTRUN**. Изменения zone settings из корпуса не выполняются.
+
+## Legacy Anomaly Detection и bot-score drift — 20 декабря
+
+[Объявление 18 декабря](https://developers.cloudflare.com/changelog/post/2026-12-18-anomaly-detection-retired/) завершило работу legacy Anomaly Detection для Enterprise Bot Management. Существующие правила, dashboards и Logpush продолжают работать. Источник score `Behavioral Analysis` остаётся у новых поведенческих детекторов; его наличие после этой даты не доказывает работу старого AD. Heuristics по-прежнему может выставлять 1, а запросы, ранее получавшие AD score 1, могут перейти к ML scores 2–99. Название score source и само число недостаточны для атрибуции движка.
+
+Cloudflare выделяет зоны, где legacy AD использовался при выключенном Auto-update machine learning. Проверьте прежнюю конфигурацию зоны, исторические `BotScoreSrc`/`BotScore` и текущее Auto-update в Security → Settings → Bot Management. Для таких зон поставщик рекомендует Auto-update; по [описанию моделей](https://developers.cloudflare.com/bots/reference/machine-learning-models/) переход с фиксированной модели может сразу изменить распределение score. Скрипты этого рецепта настройки не меняют. Сначала сохраните baseline, затем квалифицируйте отдельное изменение модели и отдельно — возможное изменение WAF policy.
+
+### Сопоставимый корпус
+
+Зафиксируйте zone, UTC, corpus/filter revision, WAF policy revision, состояние Auto-update и доступные сведения о модели. Если точная revision не раскрыта, сохраните `modelRevision: null` и отдельную `observationRevision`: время наблюдения не заменяет версию модели. Это неполное сравнение, а не доказанный model-only эффект.
+
+| Когорта / контроль | Проверка |
+| --- | --- |
+| Легитимные публичные HTML, robots.txt, sitemap, JSON и нужные POST staging | Ожидаемые code/body и action, отсутствие новой блокировки либо interstitial |
+| Независимо размеченные legitimate/abusive образцы | Тот же corpus key и label до/после; labels не выводятся из BotScore |
+| Score 1 от Heuristics и `Behavioral Analysis` | Сохранять source; не объявлять любую единицу следом legacy AD |
+| ML score 2–99 и score 0 | Ноль — [Not computed](https://developers.cloudflare.com/bots/concepts/bot-score/), исключается из score-threshold расчёта; missing сохраняется UNKNOWN |
+| Verified bot и неподтверждённая строка User-Agent | Отдельный признак проверки и фактический доступ к контенту; score/UA не доказывают Google identity |
+| Непарные записи, другая policy/filter, неизвестная модель | `INCOMPLETE_COMPARISON`, без причинного вывода и автоматического нового порога |
+
+`scripts/cloudflare-december-regression/bot-analytics.mjs` экспортирует `describeBotObservation` и `compareBotSnapshots`. Локальный JSON содержит `before`/`after` с одинаковыми corpus keys, labels, score/source и отдельно наблюдаемым `observedAction`. Это нормализованный контракт SEO Recipes, не поля нового Cloudflare API или схема Logpush.
+
+```bash
+node --test scripts/cloudflare-december-regression/bot-analytics.test.mjs
+node scripts/cloudflare-december-regression/bot-analytics-cli.mjs scripts/cloudflare-december-regression/bot-analytics-2026-12-20.json
+```
+
+Число `threshold: 30` в синтетическом корпусе — пример локального предиката `score < threshold`, не рекомендация production. Выход показывает пересечения порога и confusion counts для размеченных scored-записей. Они оценивают выбранный предикат, а не весь WAF ruleset. `observedActionChanged` опирается на сохранённое действие; совпадение порога само по себе не означает Block. Отдельно сопоставьте distributions, missing/zero, долю подтверждённых false positives и результат приложения при одинаковых cohorts. Рост score не является основанием автоматически поднимать порог: это может расширить блокировку легитимных запросов.
+
+Для живой проверки нужны сохранённые настройки и доступная история, фиксированный безопасный corpus, реальные score/source/action и обычные HTTP/SEO-контроли. Если одновременно изменились Precursor, WAF rules, контент или состав трафика, разделите эти периоды. Возврат прежней policy не восстанавливает retired AD; он не доказывает откат модели Adaptive Intelligence. Live model drift и применение настройки — **NOTRUN**.
+
+Связанные [Precursor outcome charts](../../info/analytics/cloudflare-precursor-outcome-analytics.md) используют другие знаменатели и отдельно показывают interstitial friction. Аналитическая основа остаётся в [#226](https://github.com/ichinya/seo_recipes/issues/226); это дополнение с fixtures входит в [#259](https://github.com/ichinya/seo_recipes/pull/259), новая дублирующая задача не требуется.

@@ -37,3 +37,4 @@ icon: fa-solid fa-chart-line
 - [Рекламные метрики CrUX](./crux-ad-metrics.md) — реальные пользовательские данные, ads.txt, p75, CrUX API и History API без подмены пропусков нулями.
 - [Атрибуция Google AI UK](./google-ai-traffic-attribution.md) — точный query parameter, редиректы и аналитика.
 - [Cloudflare GraphQL canonical names](./cloudflare-graphql-canonical-names.md) — миграция selection/filter/orderBy, warnings отдельно от данных и ошибок, regression fixtures для #226.
+- [Cloudflare Precursor: outcome analytics](./cloudflare-precursor-outcome-analytics.md) — Passed, Failed, Bypassed и Suppressed, семидневное окно, request denominators и regression fixtures без автоматической настройки WAF.
