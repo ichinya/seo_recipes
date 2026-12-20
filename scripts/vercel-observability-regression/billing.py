@@ -5,13 +5,25 @@ import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 COUNT_KEYS = {"cdn_requests", "isr_writes", "image_cache_writes", "other_plus_events"}
+TIMESTAMP_PATTERN = re.compile(
+    r"(?P<base>[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2})"
+    r"(?:\.(?P<fraction>[0-9]{1,6}))?(?P<offset>[Zz]|[+-][0-9]{2}:[0-9]{2})"
+)
 
 
 def timestamp(value):
     if not isinstance(value, str):
         raise ValueError("timestamp must be an RFC3339 string with an offset")
+    match = TIMESTAMP_PATTERN.fullmatch(value)
+    if match is None:
+        raise ValueError("timestamp needs seconds, an explicit offset and at most six fractional digits")
+    normalized = match["base"]
+    if match["fraction"]:
+        normalized += "." + match["fraction"].ljust(6, "0")
+    offset = match["offset"]
+    normalized += "+00:00" if offset.upper() == "Z" else offset
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(normalized)
     except ValueError as exc:
         raise ValueError("invalid timestamp") from exc
     if parsed.tzinfo is None or parsed.utcoffset() is None:

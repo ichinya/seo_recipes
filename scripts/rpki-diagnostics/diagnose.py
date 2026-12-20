@@ -5,16 +5,33 @@ This is an offline evidence combiner, not an RPKI relying party or a live probe.
 import argparse
 import ipaddress
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 
 STATES = {"Valid", "Invalid", "NotFound"}
+TIMESTAMP_PATTERN = re.compile(
+    r"(?P<base>[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2})"
+    r"(?:\.(?P<fraction>[0-9]{1,6}))?(?P<offset>[Zz]|[+-][0-9]{2}:[0-9]{2})"
+)
+
+
+def implementation_key(value):
+    return value.strip().casefold() if isinstance(value, str) else None
 
 
 def moment(raw):
     if not isinstance(raw, str):
         raise ValueError("a timestamp with timezone is required")
-    value = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    match = TIMESTAMP_PATTERN.fullmatch(raw)
+    if match is None:
+        raise ValueError("timestamp requires seconds, an offset and at most six fractional digits")
+    normalized = match["base"]
+    if match["fraction"]:
+        normalized += "." + match["fraction"].ljust(6, "0")
+    offset = match["offset"]
+    normalized += "+00:00" if offset.upper() == "Z" else offset
+    value = datetime.fromisoformat(normalized)
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError("a timestamp with timezone is required")
     return value
@@ -68,9 +85,8 @@ def validator_view(record, target, now, max_age):
         reasons.append("state_unknown")
     if not all(isinstance(record.get(k), str) and record[k].strip() for k in ("implementation", "version")):
         reasons.append("implementation_unknown")
-    implementation = record.get("implementation")
     return {
-        "id": record.get("id"), "implementation": implementation.strip().casefold() if isinstance(implementation, str) else None,
+        "id": record.get("id"), "implementation": implementation_key(record.get("implementation")),
         "measured_at": record.get("measured_at"),
         "reported_state": record.get("reported_state"), "freshness": fresh,
         "reviewed_state": "UNKNOWN" if reasons else record["reported_state"],
@@ -121,11 +137,12 @@ def analyze(snapshot):
     if not isinstance(collectors, list) or any(not isinstance(x, dict) for x in collectors):
         raise ValueError("collectors must be observation objects")
     identities = [(c.get("collector"), c.get("peer_asn")) for c in collectors]
+    target_identities = [identity for c, identity in zip(collectors, identities) if same_route(c, target)]
     usable, excluded = [], 0
     for c, identity in zip(collectors, identities):
         if (not isinstance(identity[0], str) or not identity[0].strip()
                 or type(identity[1]) is not int or not 1 <= identity[1] <= 4294967295
-                or identities.count(identity) != 1 or c.get("session") != "STABLE"
+                or target_identities.count(identity) != 1 or c.get("session") != "STABLE"
                 or c.get("complete") is not True or type(c.get("visible")) is not bool
                 or not same_route(c, target) or freshness(c, now, max_age) != "FRESH"):
             excluded += 1
@@ -179,8 +196,11 @@ def compare(before, after):
     lv, rv = left["validator_consensus"], right["validator_consensus"]
     def cohort(snapshot, collection, fields):
         # JSON keys retain malformed values without mixed-type sort failures.
-        return sorted(json.dumps([record.get(k) for k in fields], sort_keys=True)
-                      for record in snapshot.get(collection, []))
+        return sorted(json.dumps([
+            implementation_key(record.get(k)) if collection == "validators" and k == "implementation"
+            else record.get(k) for k in fields
+        ], sort_keys=True) for record in snapshot.get(collection, [])
+                      if collection != "collectors" or same_route(record, route_key(snapshot["route"])))
     def context(snapshot):
         return (snapshot["max_age_seconds"], sorted(snapshot["expected_validator_ids"]),
                 cohort(snapshot, "validators", ("id", "implementation", "version")),

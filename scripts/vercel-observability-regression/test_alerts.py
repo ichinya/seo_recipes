@@ -120,6 +120,37 @@ class AlertsTests(unittest.TestCase):
     def test_duplicate_capture_read_once(self):
         self.assertEqual(len(deduplicate_attempts([BASE["receipt"], copy.deepcopy(BASE["receipt"])])), 1)
 
+    def test_report_deduplicates_capture_but_keeps_real_retry(self):
+        retry = {**copy.deepcopy(BASE["receipt"]), "attempt_id": "capture_2"}
+        report = destination_report("webhook_old", [], None,
+                                    [BASE["receipt"], copy.deepcopy(BASE["receipt"]), retry], BASE["scope"])
+        self.assertEqual([r["attempt_id"] for r in report["receipts"]], ["capture_1", "capture_2"])
+        self.assertEqual(report["delivery_states"], ["PROCESSED", "PROCESSED"])
+
+    def test_report_retains_conflicting_capture_versions_as_inconsistent(self):
+        conflicting = {**copy.deepcopy(BASE["receipt"]), "http_status": 500}
+        report = destination_report("webhook_old", [], None,
+                                    [BASE["receipt"], copy.deepcopy(BASE["receipt"]), conflicting], BASE["scope"])
+        self.assertEqual(report["delivery_states"], ["INCONSISTENT", "INCONSISTENT"])
+        self.assertEqual([r["raw_record"]["http_status"] for r in report["receipts"]], [202, 500])
+        self.assertTrue(all("same capture" in r["evidence_error"] for r in report["receipts"]))
+
+    def test_report_rejects_conflicting_facts_across_retry_attempts(self):
+        conflicting = {**copy.deepcopy(BASE["receipt"]), "attempt_id": "capture_2"}
+        conflicting["event_facts"]["severity"] = "critical"
+        report = destination_report("webhook_old", [], None, [BASE["receipt"], conflicting], BASE["scope"])
+        self.assertEqual(report["delivery_states"], ["INCONSISTENT", "INCONSISTENT"])
+        self.assertEqual([r["attempt_id"] for r in report["receipts"]], ["capture_1", "capture_2"])
+
+    def test_report_keeps_unknown_identity_and_facts_visible(self):
+        missing_id = {**copy.deepcopy(BASE["receipt"]), "delivery_id": None}
+        missing_facts = {**copy.deepcopy(BASE["receipt"]), "event_facts": None}
+        missing_destination = {**copy.deepcopy(BASE["receipt"]), "destination_id": None}
+        report = destination_report("webhook_old", [], None,
+                                    [missing_id, missing_facts, missing_destination], BASE["scope"])
+        self.assertEqual(report["delivery_states"], ["UNKNOWN_ID", "UNKNOWN_EVENT_FACTS", "UNKNOWN_SCOPE"])
+        self.assertEqual(len(report["receipts"]), 3)
+
     def test_retry_attempts_remain_separate(self):
         second = {**BASE["receipt"], "attempt_id": "capture_2"}
         self.assertEqual(len(deduplicate_attempts([BASE["receipt"], second])), 2)

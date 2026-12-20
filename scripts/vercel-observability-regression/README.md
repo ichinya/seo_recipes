@@ -10,6 +10,15 @@ The host needs IANA timezone data for `zoneinfo` (normally included with the OS)
 No Vercel account, credentials, subscription changes, deployments or outgoing
 notifications are used. Live qualification remains **NOTRUN**.
 
+Timestamp inputs use `YYYY-MM-DDTHH:MM:SS[.fraction]` with an explicit `Z` or
+`+/-HH:MM` offset. Fractions contain one to six digits and are padded to six
+before `fromisoformat`, preserving the instant and numeric offset. This fits
+the [Python 3.10 parser contract](https://docs.python.org/3.10/library/datetime.html#datetime.datetime.fromisoformat).
+More than six fractional digits are rejected rather than silently truncated;
+this helper does not claim nanosecond precision. The compatibility tests exercise
+that legacy precision constraint on Python 3.12.16; native Python 3.9/3.10 runs
+were unavailable in the qualification environment.
+
 ## Billing model
 
 `billing.estimate(window, context, rate, credit)` accepts one project interval
@@ -72,6 +81,13 @@ an initial publication from a later escalation. Audit targeting is not joined
 to a particular receipt automatically. Conflicting known `group_id` and payload
 `event_facts.groupId` are INCONSISTENT (or ValueError during deduplication).
 An absent optional payload group is preserved as absent, not reconstructed.
+The report applies the same capture-identity/equality checks as
+`deduplicate_attempts`: identical captures appear once, distinct retry attempts
+remain separate. Conflicting capture versions or delivery facts remain visible
+as INCONSISTENT with the original normalized record and an error. Missing
+identities/scope stay UNKNOWN; missing event facts are UNKNOWN_EVENT_FACTS and
+are not promoted to confirmed processing. Unknown destination scope is retained
+for review, while explicitly different destinations belong in their own report.
 
 Primary sources and live qualification plans are in:
 

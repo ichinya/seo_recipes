@@ -26,6 +26,11 @@ The recipe lists the evidence that a collector must establish.
   the time an old file was downloaded again. `fetched_at` is never a freshness
   substitute. `max_age_seconds` is a declared operational budget, not an RPKI
   certificate lifetime or protocol timer.
+- Timestamps use `YYYY-MM-DDTHH:MM:SS[.fraction]Z` or an explicit `±HH:MM`
+  offset, with one to six fractional digits. Fractions are padded to six digits
+  before parsing for Python 3.9/3.10 compatibility; higher precision is rejected
+  without rounding. Tests ran on Python 3.12.16; older interpreters were not
+  available for a runtime qualification.
 - Validator IDs are explicit and unique. A missing or duplicate expected
   observation is UNKNOWN. Blank implementation/version labels are rejected;
   implementation labels are compared after trimming and case normalization.
@@ -37,9 +42,11 @@ The recipe lists the evidence that a collector must establish.
 - An established RTR connection is reported separately. It does not prove that a
   router has applied the expected VRPs or policy. This script does not read a RIB.
 - BGP observations are matched by exact prefix plus origin ASN. Duplicate
-  `(collector, peer_asn)` observations, unstable sessions, unknown visibility and
+  `(collector, peer_asn)` observations for that target route, unstable sessions, unknown visibility and
   incomplete/stale windows are excluded. Peer observations and unique peer ASNs
-  are separate counts; neither is global reachability.
+  are separate counts; neither is global reachability. Records for other prefixes
+  or origins are excluded without suppressing a valid target-route peer or
+  changing its comparison cohort.
 - Probe results retain target, source ASN, IP family and measurement time. DNS/TCP/TLS/HTTP and expected
   content are separate. A 403 is an HTTP response, and 200 with a challenge or wrong
   body does not meet the expected-content check.

@@ -1,10 +1,13 @@
 import copy
+from datetime import datetime, timedelta
 from decimal import Decimal
 import json
 from pathlib import Path
+import re
 import unittest
+from unittest.mock import patch
 
-from billing import estimate
+from billing import estimate, timestamp
 
 DATA = json.loads(Path(__file__).with_name("fixtures.json").read_text())
 BASE = DATA["billing"]
@@ -24,6 +27,34 @@ def inputs(case):
 
 
 class BillingTests(unittest.TestCase):
+    def test_fractional_timestamps_reach_parser_with_compatible_precision(self):
+        native_parse = datetime.fromisoformat
+
+        def legacy_precision_parse(value):
+            fraction = re.search(r"\.([0-9]+)", value)
+            if fraction and len(fraction[1]) not in (3, 6):
+                raise ValueError("Python 3.9/3.10 fractional precision contract")
+            return native_parse(value)
+
+        with patch("billing.datetime") as parser:
+            parser.fromisoformat.side_effect = legacy_precision_parse
+            for fraction in ("1", "12", "123", "1234", "12345", "123456"):
+                for suffix, minutes in (("Z", 0), ("+05:30", 330), ("-03:30", -210)):
+                    with self.subTest(fraction=fraction, suffix=suffix):
+                        result = timestamp("2027-01-20T00:00:00." + fraction + suffix)
+                        self.assertEqual(result.microsecond, int(fraction.ljust(6, "0")))
+                        self.assertEqual(result.utcoffset(), timedelta(minutes=minutes))
+
+    def test_submicrosecond_timestamp_is_not_silently_truncated(self):
+        for fraction in ("1234567", "1234560", "000000001"):
+            with self.subTest(fraction=fraction), self.assertRaises(ValueError):
+                timestamp("2027-01-20T00:00:00." + fraction + "Z")
+
+    def test_timestamp_profile_requires_seconds_and_offset(self):
+        for value in ("2027-01-20T00:00Z", "2027-01-20T00:00:00.1", "2027-01-20"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                timestamp(value)
+
     def test_synthetic_boundary_not_provider_evidence(self):
         self.assertEqual(DATA["live_qualification"], "NOTRUN")
         self.assertIn("SYNTHETIC", BASE["context"]["isr_boundary"]["evidence"])

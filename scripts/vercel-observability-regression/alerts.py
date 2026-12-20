@@ -5,6 +5,14 @@ from datetime import timedelta
 from billing import timestamp
 
 
+def capture_identity(record):
+    if not isinstance(record, dict):
+        return None
+    identity = tuple(record.get(key) for key in
+                     ("team_id", "project_id", "destination_id", "delivery_id", "attempt_id"))
+    return identity if all(isinstance(value, str) and value for value in identity) else None
+
+
 def group_conflicts(record):
     """Compare known identities without filling an absent optional payload field."""
     facts = record.get("event_facts")
@@ -70,7 +78,7 @@ def delivery_state(record, expected_scope):
         return "UNVERIFIED"
     if group_conflicts(record):
         return "INCONSISTENT"
-    if not record.get("delivery_id") or not record.get("attempt_id"):
+    if capture_identity(record) is None:
         return "UNKNOWN_ID"
     try:
         attempted = timestamp(record.get("attempted_at"))
@@ -105,9 +113,8 @@ def deduplicate_attempts(records):
     seen = {}
     deliveries = {}
     for record in records:
-        identity = tuple(record.get(key) for key in
-                         ("team_id", "project_id", "destination_id", "delivery_id", "attempt_id"))
-        if not all(isinstance(value, str) and value for value in identity):
+        identity = capture_identity(record)
+        if identity is None:
             raise ValueError("missing identity; cannot safely deduplicate")
         event_facts = record.get("event_facts")
         if not isinstance(event_facts, dict) or not event_facts:
@@ -125,18 +132,61 @@ def deduplicate_attempts(records):
     return list(seen.values())
 
 
+def report_attempts(records):
+    """Use strict deduplication per delivery; keep unresolved evidence visible."""
+    groups, results = {}, []
+    for index, record in enumerate(records):
+        identity = capture_identity(record)
+        if identity is None:
+            results.append((index, record, None, None))
+        else:
+            groups.setdefault(identity[:-1], []).append((index, record))
+    for group in groups.values():
+        try:
+            unique = deduplicate_attempts([record for _, record in group])
+            for record in unique:
+                index = next(index for index, original in group if original == record)
+                results.append((index, record, None, None))
+        except ValueError as exc:
+            # Missing facts cannot be upgraded to a successful receipt; distinct
+            # conflicting versions must survive for review instead of choosing one.
+            state = "UNKNOWN_EVENT_FACTS" if any(
+                not isinstance(record.get("event_facts"), dict) or not record["event_facts"]
+                for _, record in group
+            ) else "INCONSISTENT"
+            if any(group_conflicts(record) for _, record in group):
+                state = "INCONSISTENT"
+            retained = []
+            for index, record in group:
+                if any(record == original for original in retained):
+                    continue
+                retained.append(record)
+                results.append((index, record, state, str(exc)))
+    return sorted(results, key=lambda result: result[0])
+
+
 def destination_report(destination_id, current_ids, audit_ids, receipts, scope):
     """Configuration, publication targeting and delivery evidence remain independent."""
-    receipt_views = []
+    selected = []
     for record in receipts:
-        if record.get("destination_id") != destination_id:
+        observed_destination = record.get("destination_id") if isinstance(record, dict) else None
+        if (isinstance(observed_destination, str) and observed_destination
+                and observed_destination != destination_id):
             continue
-        view = {key: record.get(key) for key in (
+        selected.append(record)
+    receipt_views = []
+    for _, record, override, error in report_attempts(selected):
+        fields = record if isinstance(record, dict) else {}
+        view = {key: fields.get(key) for key in (
             "team_id", "project_id", "destination_id", "group_id",
             "delivery_id", "attempt_id", "attempted_at",
         )}
-        view["event_facts"] = deepcopy(record.get("event_facts"))
-        view["state"] = delivery_state(record, {**scope, "destination_id": destination_id})
+        view["event_facts"] = deepcopy(fields.get("event_facts"))
+        view["state"] = override or delivery_state(record, {**scope, "destination_id": destination_id})
+        if error or not isinstance(record, dict):
+            view["raw_record"] = deepcopy(record)
+        if error:
+            view["evidence_error"] = error
         receipt_views.append(view)
     return {
         "currently_configured": None if current_ids is None else destination_id in current_ids,

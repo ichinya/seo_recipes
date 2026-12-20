@@ -5,10 +5,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
-from diagnose import analyze, compare
+from diagnose import analyze, compare, moment
 
 HERE = Path(__file__).parent
 
@@ -100,6 +101,20 @@ class EvidenceTests(unittest.TestCase):
                 self.assertEqual(analyze(self.before)["validators"][0]["freshness"], expected)
                 self.assertEqual(analyze(self.before)["validator_consensus"], "INSUFFICIENT_EVIDENCE")
 
+    def test_fractional_seconds_keep_the_same_instant_and_legacy_parser_width(self):
+        for digits in ("1", "12", "123", "1234", "12345", "123456"):
+            with self.subTest(digits=digits), patch("diagnose.datetime", wraps=datetime) as parser:
+                result = moment("2026-12-20T04:29:00." + digits + "Z")
+                expected = "2026-12-20T04:29:00." + digits.ljust(6, "0") + "+00:00"
+                self.assertEqual(result, datetime.fromisoformat(expected))
+                self.assertEqual(parser.fromisoformat.call_args.args[0], expected)
+                self.assertEqual(moment("2026-12-20t09:29:00." + digits + "+05:00"), result)
+
+    def test_timestamp_precision_is_explicit_and_never_rounded(self):
+        for stamp in ("2026-12-20T04:29:00.1234567Z", "2026-12-20T04:29Z", "2026-12-20T04:29:00.1"):
+            with self.subTest(stamp=stamp), self.assertRaises(ValueError):
+                moment(stamp)
+
     def test_zero_empty_and_failed_snapshots_are_not_trusted(self):
         for field, value in (("vrp_count", 0), ("vrp_count", True), ("vrp_count", -1), ("complete", False), ("health", "ERROR")):
             with self.subTest(field=field, value=value):
@@ -137,6 +152,31 @@ class EvidenceTests(unittest.TestCase):
         result = analyze(self.before)["bgp_visibility"]
         self.assertEqual(result["stable_peer_observations"], 1)
         self.assertEqual(result["excluded"], 2)
+
+    def test_other_routes_do_not_suppress_target_peer_or_change_its_cohort(self):
+        for route in ({"prefix": "192.0.2.0/24", "origin_asn": 64500},
+                      {"prefix": "198.51.100.0/24", "origin_asn": 64496}):
+            with self.subTest(route=route):
+                after = copy.deepcopy(self.before)
+                after["evaluated_at"] = "2026-12-20T04:35:00Z"
+                other = copy.deepcopy(after["collectors"][0])
+                other["route"] = route
+                after["collectors"].append(other)
+                result = compare(self.before, after)
+                bgp = result["after"]["bgp_visibility"]
+                self.assertEqual((bgp["stable_peer_observations"], bgp["visible"], bgp["excluded"]), (2, 1, 1))
+                self.assertFalse(result["context_changed"])
+
+    def test_equivalent_implementation_labels_preserve_comparison_context(self):
+        after = copy.deepcopy(self.before)
+        after["evaluated_at"] = "2026-12-20T04:35:00Z"
+        for v in after["validators"]:
+            v["measured_at"] = "2026-12-20T04:34:00Z"
+            v["reported_state"] = "NotFound"
+        after["validators"][0]["implementation"] = " " + after["validators"][0]["implementation"].upper() + " "
+        result = compare(self.before, after)
+        self.assertFalse(result["context_changed"])
+        self.assertEqual(result["transition"], "Invalid_TO_NotFound")
 
     def test_same_peer_asn_in_two_collectors_is_one_asn(self):
         self.before["collectors"][1]["peer_asn"] = self.before["collectors"][0]["peer_asn"]
