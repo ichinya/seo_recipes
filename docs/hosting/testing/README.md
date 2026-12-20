@@ -45,6 +45,10 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 
 ## Управление подписками и ротация ключей
 
+[Vercel Observability Plus: CDN Requests и ISR Writes](./vercel-observability-billing.md) — раздельные events, граница тарифа 20 января 2027 года, credit и regression fixtures без смешения с инфраструктурными units.
+
+[Vercel Alerts: timeline, audit log и доставка](./vercel-alerts-evidence.md) — текущие и исторические destinations, receipt собственного receiver, retries и неполная evidence.
+
 [Cloudflare CLI/MCP: контроль подписок](./cloudflare-agent-billing-controls.md) — согласование расходов и сверка неоднозначных операций.
 
 [Cloudflare Pipelines: ротация credentials Sink](./cloudflare-pipelines-credential-rotation.md) — обновление зависимостей и проверка целостности событий.
@@ -253,6 +257,7 @@ bash speedtest.sh -f
 
 - [Cloudflare AI Gateway — multi-provider routing](./cloudflare-ai-gateway-multi-provider-routing.md)
 - [Cloudflare WAN — проверка BGP redistribution](./cloudflare-bgp-route-redistribution.md)
+- [RPKI: отказ валидатора, VRP и видимость BGP](./rpki-validator-failure-diagnostics.md)
 - [Cloudflare Turnstile — региональные проверки](./cloudflare-turnstile-regional-testing.md)
 - [Cloudflare R2 — лимиты пропускной способности](./cloudflare-r2-bandwidth-limits.md)
 
