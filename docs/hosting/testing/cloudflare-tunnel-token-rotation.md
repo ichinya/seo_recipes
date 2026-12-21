@@ -67,3 +67,7 @@ node --test scripts/cloudflare-december-regression/security.test.mjs
 `reviewTunnelPq()` проверяет **нормализованный checklist**, а не запускает cloudflared и не парсит vendor-логи. Синтетический PASS требует все объявленные реплики, свежие evidence после restart, оба crypto-признака, transport, CA fetch и независимый HTTP. Корпус содержит mixed replicas, дубли/пропуски inventory, старую версию, classical fallback, отсутствие сертификатного evidence, заблокированный egress и ложный зелёный HTTP. Исторический корпус 17 декабря сохранён отдельно.
 
 Продолжение [#247](https://github.com/ichinya/seo_recipes/issues/247); диагностика связана с [#253](https://github.com/ichinya/seo_recipes/issues/253), проверка certificate chain — с [#270](https://github.com/ichinya/seo_recipes/issues/270). Новая задача не создаётся. **Live beta, disconnect, rotation, reconnect и измерение p95 — NOTRUN.**
+
+## Hostname routing — дополнение 21 декабря
+
+[Exact/suffix routes и hostname targets beta](./cloudflare-hostname-route-authorization.md) проверяются отдельно от token rotation: выбранный connector не подтверждает Access decision, а старые активные соединения не квалифицируют новое правило маршрута. Рецепт содержит selector, независимые IPv4/IPv6/Local DNS fixtures и план проверки новых соединений. Региональная Gateway TLS inspection и доверие её сертификатам описаны в [отдельном материале](./cloudflare-regional-gateway-tls.md); это другой участок обработки трафика.

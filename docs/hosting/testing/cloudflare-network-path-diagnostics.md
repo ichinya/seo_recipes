@@ -67,3 +67,7 @@ node --test scripts/cloudflare-december-regression/security.test.mjs
 `diagnoseHttpLatency()` не выводит причину из cache status/OriginIP и запрещает автоматический retry. `summarize499Cohort()` требует явной полноты группы, проверяет weights, duplicates и одинаковую cohort identity. `diagnoseWarpGeoip()` связывает lookup только с наблюдаемым egress IP; сохраняет UNKNOWN при отсутствии времени/ожидаемой страны и не связывает consumer WARP с dedicated-egress incident.
 
 `security-2026-12-19.json` — синтетические observations, не Logpush capture. `fixture-*`, documentation IPs и указанные latency служат только входами отрицательных тестов. Реальный origin, Cloudflare logs и производительность не квалифицированы.
+
+## Hostname paths и региональная TLS inspection — 21 декабря
+
+[Hostname route/target qualification](./cloudflare-hostname-route-authorization.md) разделяет exact/longest-suffix selection, Gateway DNS и авторизацию; прямые IPv4/IPv6 и Local Domain Fallback требуют независимого evidence. [Regional Gateway TLS](./cloudflare-regional-gateway-tls.md) добавляет certificate/trust inventory, свежие соединения после ручного переключения и rollback. Processing region не подменяет ingress PoP, DNS/network-policy location или GeoIP. Новый исполняемый корпус — `network-2026-12-21.test.mjs`; исторические latency/499/WARP fixtures сохранены.

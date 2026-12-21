@@ -302,3 +302,9 @@ bash speedtest.sh -f
 - [Browser Run: managed crawl и SEO-инварианты](./cloudflare-browser-run-seo-audit.md) — `ownedZoneCrawl`, checkpoint/resume/cancel, полнота результатов и матрица нагрузки origin.
 - [Precursor: исходы interstitial](../../info/analytics/cloudflare-precursor-outcome-analytics.md) — четыре request outcomes, семь дней, явные знаменатели и локальные fixtures.
 - [Legacy Anomaly Detection: bot-score drift](./cloudflare-waf-regression-testing.md) — неизменный корпус, score/source/action и квалификация model update без автоматического изменения WAF.
+
+## Дополнение 21 декабря — Network и Access
+
+- [Hostname routes и authorization](./cloudflare-hostname-route-authorization.md) — exact/suffix precedence, hostname targets beta и отдельная проверка альтернативных IP-путей.
+- [Access Device Authorization Grant](./cloudflare-access-device-authorization.md) — browser authorization context, polling, slow-down и expiration; локальный executable corpus.
+- [Regional Gateway TLS](./cloudflare-regional-gateway-tls.md) — региональные сертификаты, client trust, наблюдаемое использование и квалификация ручного failover.
