@@ -62,3 +62,5 @@ Regression cases: конец 19 января, начало 20-го, эквива
 4. Если рассматривается исключение проекта из Plus, отдельно проверить утрату retention/Query и остановку зависящих от Plus alerts. [Управление Plus](https://vercel.com/docs/observability/observability-plus#managing-projects) меняет наблюдаемость проекта, поэтому это самостоятельное эксплуатационное решение.
 
 Чтение платёжного аккаунта, изменение подписки и сверка реального счёта при подготовке **NOTRUN**. См. также [проверку Vercel Alerts](./vercel-alerts-evidence.md). Задача [№246](https://github.com/ichinya/seo_recipes/issues/246) остаётся про Bot-Aware CDN Cache; этот материал добавляет методику измерения расходов и не подменяет её cache-bypass эксперимент.
+
+[Экспорт CLI logs](./vercel-log-export-diagnostics.md) помогает разбирать конкретные CDN requests и background ISR invocations. Сохранённые строки, уникальные request IDs, invocation IDs, Plus events и инфраструктурные write units имеют разные единицы. Из-за best-effort pagination, runtime caps и retention этот export не подставляется в калькулятор как полная usage-выгрузка; billing counts требуют своего подтверждения полноты.

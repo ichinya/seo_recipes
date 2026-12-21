@@ -49,6 +49,8 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 
 [Vercel Alerts: timeline, audit log и доставка](./vercel-alerts-evidence.md) — текущие и исторические destinations, receipt собственного receiver, retries и неполная evidence.
 
+[Vercel CLI: экспорт логов и полнота evidence](./vercel-log-export-diagnostics.md) — `--fields`, `--records-only`, metadata в stderr, request/invocation correlation и исполняемые fixtures без ложной дедупликации.
+
 [Cloudflare CLI/MCP: контроль подписок](./cloudflare-agent-billing-controls.md) — согласование расходов и сверка неоднозначных операций.
 
 [Cloudflare Pipelines: ротация credentials Sink](./cloudflare-pipelines-credential-rotation.md) — обновление зависимостей и проверка целостности событий.
