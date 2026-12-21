@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -25,7 +26,8 @@ TIME_FIELDS = {"published_at", "last_update_at", "closed_at", "impact_started_at
 FIELDS = {"provider", "id", "identity_kind", "kind", "status", "provider_status",
           "evidence", "impact", "scope", "source_urls", "source_timezone", "times",
           "source_clock", "impact_start_precision", "effective_on", "announced_on",
-          "metrics", "document", "note"}
+          "metrics", "document", "note", "checked_at", "source_updated_at",
+          "source_document"}
 REQUIRED = {"provider", "id", "identity_kind", "kind", "status", "provider_status",
             "evidence", "impact", "scope", "source_urls", "source_timezone",
             "times", "document", "note"}
@@ -84,6 +86,35 @@ def validate_record(record: dict) -> None:
         parsed = urlparse(url)
         if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
             raise ValueError("expected a public HTTPS source URL without credentials")
+    provenance_times = {name: moment(record[name]) for name in ("checked_at", "source_updated_at")
+                        if record.get(name) is not None}
+    if "source_updated_at" in provenance_times:
+        if "checked_at" not in provenance_times:
+            raise ValueError("source update time needs a separate retrieval time")
+        if provenance_times["source_updated_at"] > provenance_times["checked_at"]:
+            raise ValueError("source update time follows retrieval time")
+    if "source_document" in record:
+        source_document = record["source_document"]
+        if kind != "change" or not isinstance(source_document, dict) or set(source_document) != {
+                "url", "edition_on", "body_verified", "sha256", "previous_sha256",
+                "independent_diff_verified"}:
+            raise ValueError("invalid source-document provenance for a change")
+        if source_document["url"] not in urls or type(source_document["body_verified"]) is not bool:
+            raise ValueError("source document needs a cited URL and explicit verification state")
+        if source_document["edition_on"] is not None:
+            date.fromisoformat(source_document["edition_on"])
+        for field in ("sha256", "previous_sha256"):
+            value = source_document[field]
+            if value is not None and (not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None):
+                raise ValueError("document fingerprint must be SHA-256 or unknown/null")
+        if source_document["body_verified"] and (
+                source_document["sha256"] is None or source_document["edition_on"] is None):
+            raise ValueError("verified document body needs its fingerprint and edition date")
+        comparison = source_document["independent_diff_verified"]
+        if comparison is not None and type(comparison) is not bool:
+            raise ValueError("independent document comparison must be boolean or unknown/null")
+        if comparison and (not source_document["body_verified"] or source_document["previous_sha256"] is None):
+            raise ValueError("an independent document diff requires both verified editions")
     document = Path(record["document"])
     if document.is_absolute() or ".." in document.parts or document.suffix != ".md":
         raise ValueError("document must be a relative Markdown repository path")
@@ -180,10 +211,14 @@ def compare_snapshots(previous: dict, current: dict) -> dict[str, list[tuple[str
     if date.fromisoformat(current["checked_on"]) <= date.fromisoformat(previous["checked_on"]):
         raise ValueError("comparison requires a later checked_on date")
     shared = before.keys() & after.keys()
+    # A new retrieval alone is not a changed source fact. Source update times,
+    # statuses, metrics and document evidence remain part of the comparison.
+    def facts(record):
+        return {name: value for name, value in record.items() if name != "checked_at"}
     return {
         "new": sorted(after.keys() - before.keys()),
-        "updated": sorted(identity for identity in shared if before[identity] != after[identity]),
-        "unchanged": sorted(identity for identity in shared if before[identity] == after[identity]),
+        "updated": sorted(identity for identity in shared if facts(before[identity]) != facts(after[identity])),
+        "unchanged": sorted(identity for identity in shared if facts(before[identity]) == facts(after[identity])),
         "not_reobserved": sorted(before.keys() - after.keys()),
     }
 
