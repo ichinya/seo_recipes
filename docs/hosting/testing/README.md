@@ -51,6 +51,10 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 
 [Vercel CLI: экспорт логов и полнота evidence](./vercel-log-export-diagnostics.md) — `--fields`, `--records-only`, metadata в stderr, request/invocation correlation и исполняемые fixtures без ложной дедупликации.
 
+[Vercel BotID: classificationCategory](./vercel-botid-classification.md) — verdict отдельно от diagnostic category, Priority eligibility, unknown values и корреляция с CDN observations.
+
+[Vercel httpstat: HTTP latency](./vercel-http-latency-diagnostics.md) — curl fallback, cumulative timings, deployment identity, cache/TLS/timeout и subprocess-fixtures.
+
 [Cloudflare CLI/MCP: контроль подписок](./cloudflare-agent-billing-controls.md) — согласование расходов и сверка неоднозначных операций.
 
 [Cloudflare Pipelines: ротация credentials Sink](./cloudflare-pipelines-credential-rotation.md) — обновление зависимостей и проверка целостности событий.
