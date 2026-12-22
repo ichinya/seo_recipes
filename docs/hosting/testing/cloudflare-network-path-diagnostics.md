@@ -58,6 +58,27 @@ Latency завершившихся запросов считать отдель�
 
 Provider report, собственный GeoIP mismatch и transport failure остаются отдельными результатами. Live WARP и внешние GeoIP lookup при подготовке **NOTRUN**.
 
+## WARP transport и Conditional Access — 22 декабря
+
+Успешные TCP/TLS и получение HTTP-ответа подтверждают соединение с наблюдаемым endpoint. Они не доказывают, что IdP разрешил доступ или приложение вернуло ожидаемую страницу. Cloudflare документирует [Conditional Access policies Entra ID в Access](https://developers.cloudflare.com/cloudflare-one/tutorials/entra-id-conditional-access/) и [повторную аутентификацию client sessions](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/configure/client-sessions/). Доступность IdP и team domain необходима для аутентификации, но не гарантирует прохождение policy.
+
+| Наблюдение | Transport | Conditional Access | Содержимое приложения |
+| --- | --- | --- | --- |
+| Успешные TCP/TLS, HTTP 403 и связанный IdP policy deny | AVAILABLE | DENIED | Проверяется отдельно |
+| HTTP 403 без связанного IdP evidence | AVAILABLE при подтверждённых TCP/TLS | UNKNOWN | Не подтверждено одним status |
+| HTTP 200 с login/challenge page | AVAILABLE при подтверждённых TCP/TLS | По IdP evidence | Ожидаемый marker отсутствует |
+| Успешный контрольный URL другого приложения | Не подтверждает transport нужного приложения | UNKNOWN для нужного flow | UNKNOWN |
+
+Сопоставлять обезличенные flow/request, application, device и UTC с correlation evidence IdP. Нормализованное общее `observedAt` в fixture — идентификатор связанного эпизода; сырые события разных систем не обязаны иметь одинаковые timestamps. При сборе нужна явная карта корреляции, а не соединение любых событий в одном минутном окне. Generic 403, geolocation lookup, PoP или физическая страна не определяют решение Conditional Access. При противоречивых наблюдениях сохранить независимые результаты и исследовать корреляцию; не отключать WARP или policy как автоматическое исправление.
+
+`warp-conditional-access.mjs` возвращает отдельные `transport`, `conditionalAccess` и `application`; raw IdP token, email и device IDs не попадают в отчёт. Регрессии проверяют успешный transport с отказом, login page, чужое/устаревшее evidence и TLS failure:
+
+```bash
+node --test scripts/cloudflare-december-regression/warp-conditional-access.test.mjs
+```
+
+Live qualification **NOT_RUN**: на собственном staging связать разрешённый и отклонённый policy flow с client trace, redacted IdP sign-in outcome и ожидаемым content marker; повторить для того же приложения и клиента через согласованные пути. Отдельно записать transport, authorization, content и GeoIP. Локальные synthetic inputs не подтверждают отказ Microsoft/Cloudflare и не атрибутируют его provider incident.
+
 ## Regression fixtures
 
 ```bash

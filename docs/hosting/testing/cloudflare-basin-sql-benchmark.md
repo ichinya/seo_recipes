@@ -8,6 +8,8 @@ tag: [Cloudflare, Basin, Iceberg, Analytics]
 
 [Changelog 7 декабря 2026](https://developers.cloudflare.com/changelog/post/2026-12-07-basin-sql-query-latency-improvements/), проверено 08.12: оптимизирована загрузка referenced snapshots для read/DESCRIBE, кеширование metadata рядом с вычислением с проверкой изменения каталога, сжатие ответов. Метрики успешных запросов поставщика не являются SLA или независимым benchmark.
 
+[SQL Analytics account-scoped endpoints, 21 декабря](./cloudflare-sql-account-scoping.md) относятся к отдельному Analytics API. Его Account/Zone Analytics permissions и CLI flags не определяют доступ к Basin warehouse, Catalog или R2; этот benchmark сохраняет собственную модель ресурсов и авторизации.
+
 ## Изолированный эксперимент #226
 
 Использовать одинаковый синтетический corpus из [K2](./cloudflare-k2-event-log.md), зафиксировать schema, Parquet hashes и ожидаемые агрегаты. K2 — транспорт, здесь сравниваются Basin SQL и DuckDB как аналитические backend. Catalog RBAC и storage permissions остаются отдельным gate, не повторять прежний тест.

@@ -11,6 +11,8 @@ tag: [Cloudflare, GraphQL, Analytics, Regression]
 
 Это дополнение к существующей [задаче #226](https://github.com/ichinya/seo_recipes/issues/226), без новой задачи на сборщик. GraphQL остаётся одним из источников аналитики: его покрытие не доказывает полноту серверных логов, подлинность бота или использование контента для обучения.
 
+Дополнение **22 декабря**: [SQL Analytics account scoping](../../hosting/testing/cloudflare-sql-account-scoping.md) и [Observability permissions](../../hosting/testing/cloudflare-observability-permissions.md) описывают отдельные REST endpoints, effective account и изоляцию токенов. GraphQL warnings/data/errors не заменяются SQL envelope; доступность одного API не доказывает доступность другого.
+
 ## Что мигрировать
 
 | Warning code | Полезные поля | Действие |

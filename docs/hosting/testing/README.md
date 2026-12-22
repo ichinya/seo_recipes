@@ -308,3 +308,9 @@ bash speedtest.sh -f
 - [Hostname routes и authorization](./cloudflare-hostname-route-authorization.md) — exact/suffix precedence, hostname targets beta и отдельная проверка альтернативных IP-путей.
 - [Access Device Authorization Grant](./cloudflare-access-device-authorization.md) — browser authorization context, polling, slow-down и expiration; локальный executable corpus.
 - [Regional Gateway TLS](./cloudflare-regional-gateway-tls.md) — региональные сертификаты, client trust, наблюдаемое использование и квалификация ручного failover.
+
+## Дополнение 22 декабря — SQL Analytics и Observability
+
+- [SQL Analytics: account scoping](./cloudflare-sql-account-scoping.md) — effective account, account-path endpoints, CLI flags и изоляция collector credentials.
+- [Observability permissions](./cloudflare-observability-permissions.md) — минимальные роли, scope всех/отдельных зон и исполняемые отрицательные проверки.
+- [WARP и Conditional Access](./cloudflare-network-path-diagnostics.md#warp-transport-и-conditional-access-22-декабря) — независимые transport, IdP decision и проверка содержимого приложения.

@@ -1,4 +1,4 @@
-# Cloudflare — offline regression contracts, 17–21 December 2026
+# Cloudflare — offline regression contracts, 17–22 December 2026
 
 Синтетический корпус для дополнений PR #259 к существующим #226/#253: GraphQL canonical names, Gateway WebSocket Upgrade, Federated Credentials beta, Workers TLS metadata и Basin automatic statistics. Новые задачи не создаются.
 
@@ -7,6 +7,8 @@
 Дополнение **20 декабря** продолжает #226: four-outcome Precursor analytics и Bot Score drift после retirement legacy Anomaly Detection. `bot-analytics-2026-12-20.json` — отдельный synthetic snapshot; корпуса 17 и 19 декабря не переписаны.
 
 Дополнение **21 декабря** продолжает Network/Access в #247/#253: exact/suffix routes, hostname targets beta, regional Gateway TLS и Device Authorization Grant. Исторические корпуса сохраняются; live qualification по-прежнему отдельная.
+
+Дополнение **22 декабря** продолжает #226/#258: account-scoped SQL Analytics, effective account, CLI flags и Observability permissions. WARP diagnostics в #253 получает отдельные transport/Conditional Access/content verdicts. Корпуса 17–21 декабря сохранены.
 
 ## Запуск
 
@@ -21,6 +23,8 @@ node --test scripts/cloudflare-december-regression/device-authorization.test.mjs
 node scripts/cloudflare-december-regression/device-authorization-cli.mjs
 node --test scripts/cloudflare-december-regression/network-2026-12-21.test.mjs
 node scripts/cloudflare-december-regression/network-2026-12-21-cli.mjs scripts/cloudflare-december-regression/network-2026-12-21.json
+node --test scripts/cloudflare-december-regression/sql-observability.test.mjs scripts/cloudflare-december-regression/warp-conditional-access.test.mjs
+node scripts/cloudflare-december-regression/sql-observability-cli.mjs scripts/cloudflare-december-regression/sql-observability-2026-12-22.json
 ```
 
 Проверено на Node **v24.24.0**: **87/87 PASS**. Это результат локального корпуса, не результат API/runtime квалификации. `globalThis.fetch` в тестах заменён отказом; единственный I/O интерфейс примера федерации — внедрённый fake binding.
@@ -30,6 +34,8 @@ node scripts/cloudflare-december-regression/network-2026-12-21-cli.mjs scripts/c
 Корпус 20 декабря `bot-analytics.test.mjs`: **56/56 PASS**, вместе с файлами 17–19 декабря **234/234 PASS**. CLI читает один локальный JSON до 4 MiB с envelope `{precursor, before, after, threshold}` и выдаёт `{precursor, botScoreDrift}`; сеть, изменение zone settings и SDK отсутствуют. Поля `modelRevision`, `observationRevision`, `completePopulation`, `requestKey` и `label` — наши нормализованные evidence, **не** выдуманные GraphQL/Logpush поля. Источник/окно/конфигурацию нужно подтвердить отдельными артефактами; недоступная model revision остаётся `null` и делает сравнение неполным.
 
 Корпус 21 декабря: **75 Device Grant + 68 Network/TLS = 143 новых PASS**; весь каталог — **377/377 PASS**. В 68 Network входят настоящие loopback TLS connections с двумя эфемерными CA, обязательной проверкой trust/hostname и удалением временных ключей. Это локальная функциональная проверка, не измерение Geo Key Manager или Cloudflare deployment. Если OpenSSL 3 недоступен, интеграционный тест явно SKIP/NOTRUN; в проверенной среде пропусков нет. Browser Run и Python path/consent остаются отдельными корпусами.
+
+Корпус 22 декабря: **72 SQL/Observability + 14 WARP = 86 новых PASS**. Весь каталог **463/463 PASS**, вместе с **97 Browser Run + 8 Python path/consent — 568/568 PASS**, без пропусков. Исходные 482 проверки сохранены. Collector исполняет fixed-template GET/POST через injected fake transport, параллельно проверяет изоляцию A/B credentials и различает HTTP 403, malformed envelope и валидную пустую выборку. Account/zone owner, scoped dataset/field evidence, data-backed attributes discovery, member-only role и forbidden operations проверяются до запроса. WARP transport, IdP decision и content не объединяются в общий PASS. CLI не читает environment credentials; provider qualification **NOT_RUN**.
 
 Precursor: Passed/(Passed+Failed), доля показов среди четырёх outcomes и явные denominators. Missing, invalid, overflow и нулевой denominator не превращаются в нулевой rate. Scope — запросы, показанные в выбранной полной Precursor выборке; это не автоматически все HTTP-запросы сайта. Top-path charts нельзя суммировать ещё раз или выдавать за zone total. Уникальные sessions/visitors, identity и conversions не вычисляются.
 
@@ -62,6 +68,10 @@ Bot drift: пары одного labelled corpus с известными scope/p
 | `network-2026-12-21.json` | Synthetic route inventory, hostname/IPv4/IPv6/Local DNS observations, preparation/switch/rollback snapshots |
 | `network-2026-12-21.mjs` / CLI | Exact/longest suffix, create/PATCH semantics, независимая авторизация альтернативных путей; региональные settings, certificate и trust evidence |
 | `network-2026-12-21.test.mjs` | 68 проверок, включая fresh connections, mismatched Access event, непроконтролированный IPv6, Selected/In-use, expiry, Earth и реальные loopback TLS проверки |
+| `sql-observability-2026-12-22.json` | Synthetic profiles, account/zone inventory, scoped query evidence, SQL/role cases и WARP flow; primary sources и live NOT_RUN |
+| `sql-observability.mjs` / CLI | Account resolver, CLI migration, fixed-template request builder, immutable credential binding и redacted response summary; no default fetch |
+| `sql-observability.test.mjs` | 72 проверки: аккаунт/зона, attributes dataset gate, partial/403≠empty, role boundaries, parallel credentials и partition keys |
+| `warp-conditional-access.mjs` / `.test.mjs` | 14 проверок независимых transport/IdP/content outcomes; correlation, login page, stale evidence и отсутствие raw IdP данных |
 
 `security.mjs` принимает нашу нормализованную аннотацию, **не** заявленный vendor API/log schema. Synthetic `fixture-*` IDs не подходят для Cloudflare API или rule overrides. `completePopulation`, `processEvidence`, `connection.recordId` и `afterRestart` должны подтверждаться реальными артефактами коллектора при отдельной квалификации. Входные timing values служат проверке логики, а не benchmark. Из API/логов нельзя автоматически объявлять их истинными.
 
@@ -84,3 +94,6 @@ Trust checklist работает с нашей нормализованной м
 - [Access Device Authorization Grant](../../docs/hosting/testing/cloudflare-access-device-authorization.md) — browser context и expiration; helper не является готовым OAuth SDK, transport должен отдельно соблюдать deadline/abort.
 - [Hostname routes и authorization](../../docs/hosting/testing/cloudflare-hostname-route-authorization.md)
 - [Regional Gateway TLS](../../docs/hosting/testing/cloudflare-regional-gateway-tls.md)
+- [SQL Analytics account scoping](../../docs/hosting/testing/cloudflare-sql-account-scoping.md)
+- [Observability permissions](../../docs/hosting/testing/cloudflare-observability-permissions.md)
+- [WARP и Conditional Access](../../docs/hosting/testing/cloudflare-network-path-diagnostics.md)
