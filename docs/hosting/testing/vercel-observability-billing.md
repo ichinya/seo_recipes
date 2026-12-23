@@ -64,3 +64,17 @@ Regression cases: конец 19 января, начало 20-го, эквива
 Чтение платёжного аккаунта, изменение подписки и сверка реального счёта при подготовке **NOTRUN**. См. также [проверку Vercel Alerts](./vercel-alerts-evidence.md). Задача [№246](https://github.com/ichinya/seo_recipes/issues/246) остаётся про Bot-Aware CDN Cache; этот материал добавляет методику измерения расходов и не подменяет её cache-bypass эксперимент.
 
 [Экспорт CLI logs](./vercel-log-export-diagnostics.md) помогает разбирать конкретные CDN requests и background ISR invocations. Сохранённые строки, уникальные request IDs, invocation IDs, Plus events и инфраструктурные write units имеют разные единицы. Из-за best-effort pagination, runtime caps и retention этот export не подставляется в калькулятор как полная usage-выгрузка; billing counts требуют своего подтверждения полноты.
+
+## 22 декабря: отдельный биллинг Vercel Agent Investigations
+
+[Changelog 22.12](https://vercel.com/changelog/updates-to-vercel-agent-investigations-in-observability-plus), [Agent pricing](https://vercel.com/docs/agent/pricing), [Investigation](https://vercel.com/docs/agent/investigation).
+
+| Когорта | Включённый объём | Сверх allowance |
+| --- | --- | --- |
+| Команда создана с 22.12.2026 включительно | 0 | Provider inference + $0.25 / млн input, output и cached tokens с первого полного investigation |
+| Существующая команда с подтверждённым grandfathered allowance | Сохраняет текущий allowance (анонс указывает прежние 10 на billing cycle) | Provider inference + $0.30 за investigation |
+| Дата/условия не подтверждены | UNKNOWN | UNKNOWN, не считать бесплатным или платным автоматически |
+
+Проверить provider-confirmed дату создания именно team, entitlement Observability Plus, Agent billing, фактическое allowance/usage за цикл. Не использовать дату проекта или подписки; час и timezone отсечки не опубликованы, timestamp рядом с границей требует подтверждения провайдера. Автоматическая и ручная работа, включая повторные расследования, может тарифицироваться. Первоначальная severity High+ — default для новых команд; проект и threshold настраиваются отдельно. Отключение automation не запрещает ручной запуск. Не смешивать charge с Plus CDN/ISR events, инфраструктурными units или delivery attempts.
+
+Локальный estimator принимает подтверждённый календарный cohort, число уже исчерпанных включённых investigations и Decimal inference cost; не резервирует allowance при параллельных запусках и не заменяет invoice. Сверить уникальные investigation IDs, usage/credits и billing cycle в read-only export. Offline: `python3 -B -m unittest discover -s scripts/vercel-observability-regression -v`; live billing и изменение Agent settings **NOTRUN**.
