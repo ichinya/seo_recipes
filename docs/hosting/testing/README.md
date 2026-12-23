@@ -314,3 +314,5 @@ bash speedtest.sh -f
 - [SQL Analytics: account scoping](./cloudflare-sql-account-scoping.md) — effective account, account-path endpoints, CLI flags и изоляция collector credentials.
 - [Observability permissions](./cloudflare-observability-permissions.md) — минимальные роли, scope всех/отдельных зон и исполняемые отрицательные проверки.
 - [WARP и Conditional Access](./cloudflare-network-path-diagnostics.md#warp-transport-и-conditional-access-22-декабря) — независимые transport, IdP decision и проверка содержимого приложения.
+
+[Cloudflare Observability: freshness и полнота](./cloudflare-observability-freshness.md) — ingestion lag, watermark и late arrivals.

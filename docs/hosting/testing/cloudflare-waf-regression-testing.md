@@ -268,3 +268,11 @@ node scripts/cloudflare-december-regression/bot-analytics-cli.mjs scripts/cloudf
 Для живой проверки нужны сохранённые настройки и доступная история, фиксированный безопасный corpus, реальные score/source/action и обычные HTTP/SEO-контроли. Если одновременно изменились Precursor, WAF rules, контент или состав трафика, разделите эти периоды. Возврат прежней policy не восстанавливает retired AD; он не доказывает откат модели Adaptive Intelligence. Live model drift и применение настройки — **NOTRUN**.
 
 Связанные [Precursor outcome charts](../../info/analytics/cloudflare-precursor-outcome-analytics.md) используют другие знаменатели и отдельно показывают interstitial friction. Аналитическая основа остаётся в [#226](https://github.com/ichinya/seo_recipes/issues/226); это дополнение с fixtures входит в [#259](https://github.com/ichinya/seo_recipes/pull/259), новая дублирующая задача не требуется.
+
+## Autonomous WAF — рекомендации, 22 декабря 2026
+
+[Анонс Cloudflare](https://blog.cloudflare.com/autonomous-waf): закрытая beta через account team, зональный анализ последовательностей запросов, alert и рекомендуемое custom rule; блокировка по умолчанию отсутствует. Провайдер описывает replay предшествующих семи дней; benchmark провайдера не является SLA или результатом собственного сайта. Managed Rules остаются отдельным механизмом.
+
+Сохранить alert ID, account/zone, ruleset revision, expression/action, период replay и знаменатели attack/benign. Переиграть на размеченных запросах (включая легитимные кампании, verified crawlers, HTML, robots.txt, sitemap, canonical, redirects, assets, checkout), оценить FP/FN и origin 429/5xx/timeouts. Неполный replay и любое нарушение SEO-инварианта блокируют переход; локальный пример требует нулевого benign match, не заявляя это порогом Cloudflare. Хеш рекомендации и replay связывается с явным согласованием, владельцем и сроком; изменение target, ruleset revision или expression требует нового approval. Даже PASS разрешает только отдельный staging/canary по согласованному change plan с rollback и повторной проверкой. Не включать beta и не применять правила автоматически.
+
+Offline: `node --test scripts/cloudflare-december-regression/december23.test.mjs`. Enterprise/closed beta entitlement, реальный replay, staging mutation и production — **NOTRUN**.
