@@ -34,3 +34,7 @@ class Intake(unittest.TestCase):
     def test_bound(self):
         (self.root/"big.txt").write_bytes(b"x"*2000001)
         self.assertEqual(assess(self.root,self.release),"QUARANTINE")
+
+    def test_hardlink(self):
+        os.link(self.root/"SKILL.md",self.root/"duplicate.md")
+        self.assertEqual(assess(self.root,self.release),"QUARANTINE")

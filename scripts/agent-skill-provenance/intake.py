@@ -11,12 +11,14 @@ def inventory(root):
         raise ValueError("invalid root")
     records = {}
     total = 0
-    for p in sorted(root.rglob("*")):
+    for count,p in enumerate(root.rglob("*"),1):
+        if count>MAX_FILES:
+            raise ValueError("entry bound exceeded")
         if p.is_symlink():
             raise ValueError("symlink not accepted")
         if p.is_dir():
             continue
-        if not p.is_file():
+        if not p.is_file() or p.stat().st_nlink != 1:
             raise ValueError("special file")
         if len(records)>=MAX_FILES or p.stat().st_size>MAX_BYTES-total:
             raise ValueError("inventory bound exceeded")
