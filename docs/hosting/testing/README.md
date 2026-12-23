@@ -271,3 +271,5 @@ bash speedtest.sh -f
 
 - [API Shield Schema Analytics](./cloudflare-api-shield-schema-analytics.md)
 - [Basin SQL metadata benchmark](./cloudflare-basin-sql-benchmark.md)
+
+[Agent skills: проверка происхождения](./agent-skill-provenance.md) — статический intake без исполнения.
