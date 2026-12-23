@@ -1,0 +1,636 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic-local-contract-fixtures",
+  "checked_on": "2026-12-20",
+  "live_qualification": "NOTRUN",
+  "sources": {
+    "billing": "https://vercel.com/changelog/observability-plus-no-longer-counts-cache-writes-as-cdn-requests",
+    "flat_rate": "https://vercel.com/changelog/flat-rate-cdn-is-now-ga-for-pro-teams",
+    "plus": "https://vercel.com/docs/observability/observability-plus",
+    "isr_units": "https://vercel.com/docs/incremental-static-regeneration/limits-and-pricing",
+    "alerts": "https://vercel.com/changelog/timelines-and-audit-logs-for-vercel-alerts",
+    "webhooks": "https://vercel.com/docs/webhooks/webhooks-api"
+  },
+  "billing": {
+    "window": {
+      "start": "2027-01-20T00:00:00Z",
+      "end": "2027-01-21T00:00:00Z",
+      "unit": "events",
+      "taxonomy": "separate-post-change-events",
+      "complete": true,
+      "counts": {
+        "cdn_requests": 4000000,
+        "isr_writes": 2000000,
+        "image_cache_writes": 3000000,
+        "other_plus_events": 500000
+      }
+    },
+    "context": {
+      "plan": "pro",
+      "cdn_mode": "flat_rate",
+      "plus_enabled": true,
+      "project_included": true,
+      "configuration_stable": true,
+      "isr_boundary": {
+        "confirmed": true,
+        "at": "2027-01-20T00:00:00Z",
+        "timezone": "UTC",
+        "evidence": "SYNTHETIC UTC boundary for algorithm tests; not a Vercel-confirmed instant"
+      }
+    },
+    "rate": {
+      "currency": "USD",
+      "unit": "per_million_events",
+      "value": "1.20",
+      "confirmed": true,
+      "evidence": "SYNTHETIC rate snapshot using the public announced rate"
+    },
+    "credit": {
+      "currency": "USD",
+      "value": "1.00",
+      "allocated": true,
+      "evidence": "SYNTHETIC allocation to this line, not a real account balance"
+    },
+    "cases": [
+      {
+        "id": "post-boundary-separate-events",
+        "expected": {
+          "status": "NET_ESTIMATE",
+          "billable_events": 2500000,
+          "gross_usd": "3.00",
+          "net_usd": "2.00"
+        }
+      },
+      {
+        "id": "included-through-before-boundary",
+        "window": {
+          "start": "2027-01-19T00:00:00Z",
+          "end": "2027-01-20T00:00:00Z"
+        },
+        "expected": {
+          "status": "NET_ESTIMATE",
+          "billable_events": 500000,
+          "gross_usd": "0.60",
+          "net_usd": "0"
+        }
+      },
+      {
+        "id": "equivalent-yekaterinburg-offset",
+        "window": {
+          "start": "2027-01-20T05:00:00+05:00",
+          "end": "2027-01-21T05:00:00+05:00"
+        },
+        "expected": {
+          "billable_events": 2500000,
+          "gross_usd": "3.00"
+        }
+      },
+      {
+        "id": "spanning-window-needs-split",
+        "window": {
+          "start": "2027-01-19T23:00:00Z",
+          "end": "2027-01-20T01:00:00Z"
+        },
+        "expected": {
+          "status": "NEEDS_SPLIT",
+          "gross_usd": null
+        }
+      },
+      {
+        "id": "announcement-has-no-exact-boundary",
+        "context": {
+          "isr_boundary": null
+        },
+        "expected": {
+          "status": "UNKNOWN_BOUNDARY",
+          "gross_usd": null
+        }
+      },
+      {
+        "id": "unconfirmed-boundary",
+        "context": {
+          "isr_boundary": {
+            "confirmed": false
+          }
+        },
+        "expected": {
+          "status": "UNKNOWN_BOUNDARY"
+        }
+      },
+      {
+        "id": "unknown-billing-timezone",
+        "context": {
+          "isr_boundary": {
+            "timezone": null
+          }
+        },
+        "expected": {
+          "status": "UNKNOWN_BOUNDARY"
+        }
+      },
+      {
+        "id": "wrong-cutover-date",
+        "context": {
+          "isr_boundary": {
+            "at": "2027-01-19T00:00:00Z"
+          }
+        },
+        "expected": {
+          "status": "UNKNOWN_BOUNDARY"
+        }
+      },
+      {
+        "id": "explicit-yekaterinburg-cutover",
+        "context": {
+          "isr_boundary": {
+            "at": "2027-01-19T19:00:00Z",
+            "timezone": "Asia/Yekaterinburg"
+          }
+        },
+        "window": {
+          "start": "2027-01-19T19:00:00Z",
+          "end": "2027-01-19T20:00:00Z"
+        },
+        "expected": {
+          "billable_events": 2500000,
+          "gross_usd": "3.00"
+        }
+      },
+      {
+        "id": "naive-period-rejected",
+        "window": {
+          "start": "2027-01-20T00:00:00"
+        },
+        "expected": {
+          "status": "INVALID_PERIOD"
+        }
+      },
+      {
+        "id": "reversed-period-rejected",
+        "window": {
+          "start": "2027-01-22T00:00:00Z"
+        },
+        "expected": {
+          "status": "INVALID_PERIOD"
+        }
+      },
+      {
+        "id": "isr-units-not-events",
+        "window": {
+          "unit": "8KB_write_units"
+        },
+        "expected": {
+          "status": "UNKNOWN_UNIT",
+          "gross_usd": null
+        }
+      },
+      {
+        "id": "mixed-legacy-cdn-counts",
+        "window": {
+          "taxonomy": "cdn-includes-cache-writes"
+        },
+        "expected": {
+          "status": "UNKNOWN_TAXONOMY"
+        }
+      },
+      {
+        "id": "partial-usage-not-zero",
+        "window": {
+          "complete": false
+        },
+        "expected": {
+          "status": "PARTIAL_USAGE"
+        }
+      },
+      {
+        "id": "negative-count",
+        "window": {
+          "counts": {
+            "isr_writes": -1
+          }
+        },
+        "expected": {
+          "status": "INVALID_COUNTS"
+        }
+      },
+      {
+        "id": "boolean-count",
+        "window": {
+          "counts": {
+            "isr_writes": true
+          }
+        },
+        "expected": {
+          "status": "INVALID_COUNTS"
+        }
+      },
+      {
+        "id": "fractional-count",
+        "window": {
+          "counts": {
+            "isr_writes": 0.5
+          }
+        },
+        "expected": {
+          "status": "INVALID_COUNTS"
+        }
+      },
+      {
+        "id": "usage-based-has-no-new-grace",
+        "context": {
+          "cdn_mode": "usage_based",
+          "isr_boundary": null
+        },
+        "window": {
+          "start": "2027-01-19T00:00:00Z",
+          "end": "2027-01-20T00:00:00Z"
+        },
+        "expected": {
+          "billable_events": 6500000,
+          "gross_usd": "7.80",
+          "net_usd": "6.80"
+        }
+      },
+      {
+        "id": "enterprise-explicit-contract-rate",
+        "context": {
+          "plan": "enterprise",
+          "cdn_mode": "usage_based"
+        },
+        "rate": {
+          "value": "0.90"
+        },
+        "credit": null,
+        "expected": {
+          "status": "GROSS_ESTIMATE",
+          "gross_usd": "5.85",
+          "net_usd": null
+        }
+      },
+      {
+        "id": "enterprise-no-pro-flat-rate",
+        "context": {
+          "plan": "enterprise"
+        },
+        "expected": {
+          "status": "INVALID_PLAN"
+        }
+      },
+      {
+        "id": "unknown-plan",
+        "context": {
+          "plan": "custom"
+        },
+        "expected": {
+          "status": "UNKNOWN_PLAN"
+        }
+      },
+      {
+        "id": "hobby-cannot-enable-plus",
+        "context": {
+          "plan": "hobby"
+        },
+        "expected": {
+          "status": "INVALID_PLAN"
+        }
+      },
+      {
+        "id": "disabled-plus-not-infrastructure-free",
+        "context": {
+          "plus_enabled": false
+        },
+        "expected": {
+          "status": "NO_PLUS_CHARGE",
+          "gross_usd": "0",
+          "infrastructure": "NOT_ESTIMATED"
+        }
+      },
+      {
+        "id": "excluded-project-no-plus",
+        "context": {
+          "project_included": false
+        },
+        "expected": {
+          "status": "NO_PLUS_CHARGE",
+          "net_usd": "0"
+        }
+      },
+      {
+        "id": "config-changed-within-window",
+        "context": {
+          "configuration_stable": false
+        },
+        "expected": {
+          "status": "NEEDS_SPLIT"
+        }
+      },
+      {
+        "id": "unknown-rate-not-zero",
+        "rate": null,
+        "expected": {
+          "status": "UNKNOWN_RATE",
+          "gross_usd": null
+        }
+      },
+      {
+        "id": "wrong-rate-unit",
+        "rate": {
+          "unit": "per_gigabyte"
+        },
+        "expected": {
+          "status": "UNKNOWN_RATE"
+        }
+      },
+      {
+        "id": "wrong-currency",
+        "rate": {
+          "currency": "EUR"
+        },
+        "expected": {
+          "status": "UNKNOWN_RATE"
+        }
+      },
+      {
+        "id": "floating-rate-rejected",
+        "rate": {
+          "value": 1.2
+        },
+        "expected": {
+          "status": "UNKNOWN_RATE"
+        }
+      },
+      {
+        "id": "unknown-credit-keeps-gross",
+        "credit": null,
+        "expected": {
+          "status": "GROSS_ESTIMATE",
+          "gross_usd": "3.00",
+          "net_usd": null
+        }
+      },
+      {
+        "id": "credit-must-be-allocated",
+        "credit": {
+          "allocated": false
+        },
+        "expected": {
+          "status": "UNKNOWN_CREDIT",
+          "gross_usd": "3.00",
+          "net_usd": null
+        }
+      },
+      {
+        "id": "credit-clamped-once",
+        "credit": {
+          "value": "99"
+        },
+        "expected": {
+          "status": "NET_ESTIMATE",
+          "credit_applied_usd": "3.00",
+          "net_usd": "0"
+        }
+      },
+      {
+        "id": "one-event-not-rounded-to-million",
+        "window": {
+          "counts": {
+            "cdn_requests": 0,
+            "isr_writes": 1,
+            "image_cache_writes": 0,
+            "other_plus_events": 0
+          }
+        },
+        "credit": null,
+        "expected": {
+          "billable_events": 1,
+          "gross_usd": "0.00000120"
+        }
+      },
+      {
+        "id": "image-cache-only-not-billed",
+        "window": {
+          "counts": {
+            "cdn_requests": 0,
+            "isr_writes": 0,
+            "image_cache_writes": 1000000,
+            "other_plus_events": 0
+          }
+        },
+        "rate": null,
+        "context": {
+          "isr_boundary": null
+        },
+        "credit": null,
+        "expected": {
+          "billable_events": 0,
+          "gross_usd": "0",
+          "net_usd": null
+        }
+      }
+    ]
+  },
+  "alerts": {
+    "scope": {
+      "team_id": "team_fixture",
+      "project_id": "project_fixture",
+      "destination_id": "webhook_old",
+      "group_id": "ag_fixture"
+    },
+    "receipt": {
+      "team_id": "team_fixture",
+      "project_id": "project_fixture",
+      "destination_id": "webhook_old",
+      "group_id": "ag_fixture",
+      "delivery_id": "delivery_fixture",
+      "attempt_id": "capture_1",
+      "event_type": "alerts.triggered",
+      "signature_verified": true,
+      "attempted_at": "2026-12-18T12:06:01Z",
+      "http_status": 202,
+      "response_seconds": 0.2,
+      "durably_stored": true,
+      "stored_at": "2026-12-18T12:06:01.100Z",
+      "consumer_processed": true,
+      "processed_at": "2026-12-18T12:06:02Z",
+      "event_facts": {
+        "groupId": "ag_fixture",
+        "severity": "high",
+        "alertIds": [
+          "al_fixture"
+        ]
+      }
+    },
+    "cases": [
+      {
+        "id": "complete-receiver-result",
+        "changes": {},
+        "expected": "PROCESSED"
+      },
+      {
+        "id": "stored-waiting-for-consumer",
+        "changes": {
+          "consumer_processed": false
+        },
+        "expected": "STORED"
+      },
+      {
+        "id": "raw-200-is-not-durable",
+        "changes": {
+          "http_status": 200,
+          "durably_stored": false,
+          "stored_at": null,
+          "consumer_processed": false,
+          "processed_at": null
+        },
+        "expected": "HTTP_ACK_ONLY"
+      },
+      {
+        "id": "stored-but-response-failed",
+        "changes": {
+          "http_status": 500,
+          "consumer_processed": false
+        },
+        "expected": "STORED_ACK_MISSING"
+      },
+      {
+        "id": "late-200-can-retry",
+        "changes": {
+          "http_status": 200,
+          "response_seconds": 30.1,
+          "consumer_processed": false
+        },
+        "expected": "STORED_ACK_MISSING"
+      },
+      {
+        "id": "ack-at-timeout-boundary-not-assumed",
+        "changes": {
+          "response_seconds": 30,
+          "consumer_processed": false
+        },
+        "expected": "STORED_ACK_MISSING"
+      },
+      {
+        "id": "unknown-response-time",
+        "changes": {
+          "response_seconds": null,
+          "consumer_processed": false
+        },
+        "expected": "STORED_ACK_MISSING"
+      },
+      {
+        "id": "processed-but-unsaved-contradiction",
+        "changes": {
+          "durably_stored": false
+        },
+        "expected": "INCONSISTENT"
+      },
+      {
+        "id": "unknown-durable-time",
+        "changes": {
+          "stored_at": null
+        },
+        "expected": "UNKNOWN_TIME"
+      },
+      {
+        "id": "processing-before-storage",
+        "changes": {
+          "processed_at": "2026-12-18T12:05:00Z"
+        },
+        "expected": "INCONSISTENT"
+      },
+      {
+        "id": "storage-before-attempt",
+        "changes": {
+          "stored_at": "2026-12-18T12:05:00Z"
+        },
+        "expected": "INCONSISTENT"
+      },
+      {
+        "id": "unverified-signature",
+        "changes": {
+          "signature_verified": false
+        },
+        "expected": "UNVERIFIED"
+      },
+      {
+        "id": "cross-team-receipt",
+        "changes": {
+          "team_id": "team_other"
+        },
+        "expected": "REJECTED"
+      },
+      {
+        "id": "cross-project-receipt",
+        "changes": {
+          "project_id": "project_other"
+        },
+        "expected": "REJECTED"
+      },
+      {
+        "id": "cross-destination-receipt",
+        "changes": {
+          "destination_id": "webhook_other"
+        },
+        "expected": "REJECTED"
+      },
+      {
+        "id": "cross-group-receipt",
+        "changes": {
+          "group_id": "ag_other"
+        },
+        "expected": "REJECTED"
+      },
+      {
+        "id": "missing-group-for-correlated-alert",
+        "changes": {
+          "group_id": null
+        },
+        "expected": "UNKNOWN_SCOPE"
+      },
+      {
+        "id": "wrong-event-type",
+        "changes": {
+          "event_type": "deployment.ready"
+        },
+        "expected": "REJECTED"
+      },
+      {
+        "id": "missing-delivery-id",
+        "changes": {
+          "delivery_id": null
+        },
+        "expected": "UNKNOWN_ID"
+      },
+      {
+        "id": "naive-attempt-time",
+        "changes": {
+          "attempted_at": "2026-12-18T12:06:01"
+        },
+        "expected": "UNKNOWN_TIME"
+      },
+      {
+        "id": "negative-response-duration",
+        "changes": {
+          "response_seconds": -1,
+          "consumer_processed": false
+        },
+        "expected": "STORED_ACK_MISSING"
+      },
+      {
+        "id": "timeout-no-storage",
+        "changes": {
+          "http_status": null,
+          "durably_stored": false,
+          "consumer_processed": false
+        },
+        "expected": "NO_CONFIRMED_RECEIPT"
+      }
+    ],
+    "timeline": {
+      "started_at": "2026-12-18T12:00:00Z",
+      "detected_at": "2026-12-18T12:05:00Z",
+      "published_at": "2026-12-18T12:06:00Z",
+      "resolved_at": "2026-12-18T13:00:00Z"
+    }
+  }
+}
