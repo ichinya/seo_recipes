@@ -10,7 +10,7 @@ tag: [Cloudflare, Observability, Analytics, Regression]
 
 Записать event timestamp/ID, первое успешное обнаружение, точный account/zone/dataset, query window [start,end), параметры sampling, cursor, warnings, errors и query completion. Wall-clock query latency отдельно от event→first-visible (это верхняя граница при polling). Использовать синхронизированные часы и ограниченные повторные read-only запросы. Partial/error/timeout не превращать в пустой результат.
 
-Watermark — локально установленная граница проверенного окна с учётом допустимой задержки и повторного чтения; не вычислять её из p99. Late arrivals сохранять как новые observation revisions, дедупликация только по стабильному event identity в scope, не по timestamp или телу. Неполные окна, sampling, пропущенные expected IDs, неизвестная watermark и пагинация без terminal evidence дают NOT_ESTABLISHED. Даже полный контролируемый набор не устанавливает полноту всей популяции; настоящие SEO denominators требуют доказанной coverage.
+Watermark — локально установленная граница проверенного окна с учётом допустимой задержки и повторного чтения; не вычислять её из p99. Late arrival определяется относительно отдельно зафиксированного предыдущего watermark и времени его capture; без них lateness неизвестна. Late arrivals сохранять как новые observation revisions, дедупликация только по стабильному event identity в scope, не по timestamp или телу. Неполные окна, sampling, пропущенные expected IDs, неизвестная watermark и пагинация без terminal evidence дают NOT_ESTABLISHED. Даже полный контролируемый набор не устанавливает полноту всей популяции; настоящие SEO denominators требуют доказанной coverage.
 
 ## Квалификация
 
