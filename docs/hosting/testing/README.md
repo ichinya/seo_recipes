@@ -286,6 +286,7 @@ bash speedtest.sh -f
 
 - [GraphQL Analytics canonical names](../../info/analytics/cloudflare-graphql-canonical-names.md) — совместимость имён и обработка warnings в #226.
 - [Gateway WebSocket Upgrade diagnostics](./cloudflare-websocket-upgrade-diagnostics.md) — попытка Upgrade, policy и HTTP-результат в #253.
+- [gRPC в Workers, HTTP/2 и региональные 522](./cloudflare-grpc-workers.md) — streaming, trailers и контрольные запросы из двух colo.
 - [Federated Credentials beta](./cloudflare-federated-credentials-beta.md) — fetch binding, issuer/subject и квалификация provider trust.
 - [Basin SQL automatic statistics](./cloudflare-basin-sql-benchmark.md) — невнесённая дельта #226 от 16 декабря.
 - [TLS metadata Workers/Rules/Logpush](./cloudflare-post-quantum-tls.md) — невнесённая дельта #253 с offline-классификацией.
