@@ -271,3 +271,49 @@ bash speedtest.sh -f
 
 - [API Shield Schema Analytics](./cloudflare-api-shield-schema-analytics.md)
 - [Basin SQL metadata benchmark](./cloudflare-basin-sql-benchmark.md)
+
+## Дополнение 9 декабря
+
+- [R2 custom domain API migration](./cloudflare-r2-custom-domain-api-migration.md)
+- [R2 Pricing 2027](../info/cloudflare-r2-pricing-2027.md)
+
+## Дополнение 10 декабря
+
+- [Access Public Path Overrides](./cloudflare-access-public-path-overrides.md)
+- [Zaraz RUM и consent](../../info/analytics/cloudflare-zaraz-rum.md)
+
+## Дополнение 17 декабря
+
+- [GraphQL Analytics canonical names](../../info/analytics/cloudflare-graphql-canonical-names.md) — совместимость имён и обработка warnings в #226.
+- [Gateway WebSocket Upgrade diagnostics](./cloudflare-websocket-upgrade-diagnostics.md) — попытка Upgrade, policy и HTTP-результат в #253.
+- [gRPC в Workers, HTTP/2 и региональные 522](./cloudflare-grpc-workers.md) — streaming, trailers и контрольные запросы из двух colo.
+- [Federated Credentials beta](./cloudflare-federated-credentials-beta.md) — fetch binding, issuer/subject и квалификация provider trust.
+- [Basin SQL automatic statistics](./cloudflare-basin-sql-benchmark.md) — невнесённая дельта #226 от 16 декабря.
+- [TLS metadata Workers/Rules/Logpush](./cloudflare-post-quantum-tls.md) — невнесённая дельта #253 с offline-классификацией.
+
+## Дополнение 18–19 декабря
+
+- [WAF emergency для PHP и Node.js](./cloudflare-waf-regression-testing.md) — новые правила, обновление metadata и отдельная дата выпуска Free detection.
+- [Node.js runtime security](./nodejs-runtime-security-2026-12.md) — CVE-2026-143945, версии работающих процессов и безвредные JSON/SSR fixtures.
+- [Tunnel ML-DSA-44 beta](./cloudflare-tunnel-token-rotation.md) — строгий PQ по каждой реплике, rotation/reconnect и evidence для #247.
+- [CDN latency, 499 и WARP GeoIP](./cloudflare-network-path-diagnostics.md) — причинность, корректный знаменатель и отдельная квалификация dedicated egress в #253.
+
+## Дополнение 20 декабря — Browser Run и bot analytics
+
+- [Browser Run: managed crawl и SEO-инварианты](./cloudflare-browser-run-seo-audit.md) — `ownedZoneCrawl`, checkpoint/resume/cancel, полнота результатов и матрица нагрузки origin.
+- [Precursor: исходы interstitial](../../info/analytics/cloudflare-precursor-outcome-analytics.md) — четыре request outcomes, семь дней, явные знаменатели и локальные fixtures.
+- [Legacy Anomaly Detection: bot-score drift](./cloudflare-waf-regression-testing.md) — неизменный корпус, score/source/action и квалификация model update без автоматического изменения WAF.
+
+## Дополнение 21 декабря — Network и Access
+
+- [Hostname routes и authorization](./cloudflare-hostname-route-authorization.md) — exact/suffix precedence, hostname targets beta и отдельная проверка альтернативных IP-путей.
+- [Access Device Authorization Grant](./cloudflare-access-device-authorization.md) — browser authorization context, polling, slow-down и expiration; локальный executable corpus.
+- [Regional Gateway TLS](./cloudflare-regional-gateway-tls.md) — региональные сертификаты, client trust, наблюдаемое использование и квалификация ручного failover.
+
+## Дополнение 22 декабря — SQL Analytics и Observability
+
+- [SQL Analytics: account scoping](./cloudflare-sql-account-scoping.md) — effective account, account-path endpoints, CLI flags и изоляция collector credentials.
+- [Observability permissions](./cloudflare-observability-permissions.md) — минимальные роли, scope всех/отдельных зон и исполняемые отрицательные проверки.
+- [WARP и Conditional Access](./cloudflare-network-path-diagnostics.md#warp-transport-и-conditional-access-22-декабря) — независимые transport, IdP decision и проверка содержимого приложения.
+
+[Cloudflare Observability: freshness и полнота](./cloudflare-observability-freshness.md) — ingestion lag, watermark и late arrivals.

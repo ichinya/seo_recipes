@@ -2,6 +2,6 @@
   "name": "seo-recipes-browser-run-audit-example",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test audit.test.mjs" },
+  "scripts": { "test": "node --test *.test.mjs", "crawl:plan": "node crawl-cli.mjs plan crawl.config.example.json" },
   "dependencies": { "@cloudflare/puppeteer": "1.4.0" }
 }

@@ -424,3 +424,13 @@ curl --max-time 30 -sS -A 'SEO-Recipes-Policy-Test/1.0' \
 - [Cloudflare: Web Bot Auth](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/)
 
 При проверке часть общей документации ещё содержала предварительные формулировки. Для изменений 15 сентября использован более поздний датированный анонс; он не подменён утверждением о лично проверенном завершении миграции всех zones.
+
+## Дополнение 20 декабря: retirement legacy Anomaly Detection
+
+[Cloudflare объявила 18 декабря](https://developers.cloudflare.com/changelog/post/2026-12-18-anomaly-detection-retired/) прекращение legacy Anomaly Detection для Enterprise Bot Management. Это касается старого механизма baseline; название score source **Behavioral Analysis остаётся действующим** для более новых поведенческих детекторов. По одному имени source и score `1` нельзя определить, работал ли именно выведенный механизм.
+
+Часть запросов, раньше получавших `1` от legacy AD, теперь может получать ML score в диапазоне `2–99`. Другие движки, включая Heuristics, по-прежнему могут присваивать `1`; score `0` означает «не вычислен», а отсутствующее поле остаётся неизвестным. Проверяйте [описание движков](https://developers.cloudflare.com/bots/concepts/bot-detection-engines/) и [семантику score](https://developers.cloudflare.com/bots/concepts/bot-score/) с доступностью полей для тарифа.
+
+**Bot Score не подтверждает личность crawler.** Verified identity, self-declared User-Agent и UNKNOWN сохраняются отдельно. Даже verified crawler не получает автоматически право на любой путь: продолжают действовать выбранные Search/Agent/Training policy, robots.txt, Content Signals, WAF и авторизация приложения.
+
+Перед изменением [model auto-update](https://developers.cloudflare.com/bots/reference/machine-learning-models/) или WAF-порога сохраните доступную model/config revision, sources, фактические actions и размеченный корпус до/после. Если vendor не раскрывает revision, запишите UNKNOWN и время наблюдения; не придумывайте поле экспорта. Сравнение распределений и FP/FN описано в [WAF regression](../../hosting/testing/cloudflare-waf-regression-testing.md), а четыре разных outcomes interstitial — в [Precursor analytics](../analytics/cloudflare-precursor-outcome-analytics.md). Для задачи [№226](https://github.com/ichinya/seo_recipes/issues/226) подготовлены runnable offline fixtures в PR #259; live-прогоны остаются **NOTRUN**.

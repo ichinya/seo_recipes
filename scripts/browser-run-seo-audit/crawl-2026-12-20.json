@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "kind": "synthetic_api_response",
+  "checkedOn": "2026-12-20",
+  "liveQualification": "NOTRUN",
+  "sources": [
+    "https://developers.cloudflare.com/changelog/post/2026-12-18-crawl-owned-zones/",
+    "https://developers.cloudflare.com/browser-run/quick-actions/crawl-endpoint/",
+    "https://developers.cloudflare.com/api/browser-run/crawl/methods/create/",
+    "https://developers.cloudflare.com/api/browser-run/crawl/methods/get/"
+  ],
+  "jobId": "fixture-crawl-20",
+  "result": {
+    "id": "fixture-crawl-20",
+    "status": "completed",
+    "browserSecondsUsed": 4.5,
+    "total": 2,
+    "finished": 2,
+    "skipped": 0,
+    "robots": [
+      {
+        "origin": "https://site.example",
+        "state": "available",
+        "status": 200
+      }
+    ],
+    "records": [
+      {
+        "url": "https://site.example/",
+        "status": "completed",
+        "outcome": "success",
+        "html": "<html><body>fixture-public-content</body></html>",
+        "metadata": {
+          "url": "https://site.example/",
+          "status": 200,
+          "title": "Fixture"
+        }
+      },
+      {
+        "url": "https://site.example/docs/",
+        "status": "completed",
+        "outcome": "success",
+        "html": "<html><body>fixture-public-content</body></html>",
+        "metadata": {
+          "url": "https://site.example/docs/",
+          "status": 200,
+          "title": "Fixture"
+        }
+      }
+    ]
+  },
+  "skippedCountCases": [
+    { "case": "complete_with_skipped", "total": 2, "finished": 2, "skipped": 1, "includeSkippedRecord": true, "coverage": "COMPLETE" },
+    { "case": "missing_skipped_record", "total": 2, "finished": 2, "skipped": 1, "includeSkippedRecord": false, "coverage": "PARTIAL" }
+  ],
+  "providerQualificationCases": [
+    {
+      "case": "same_account_active_zone",
+      "expected": "up_to_10_adaptive_shared_site_concurrency",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "owned_hostname_robots_disallow",
+      "expected": "robots_disallowed",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "owned_hostname_content_signal_forbids_intent",
+      "expected": "crawl_purpose_disallowed_or_content_use_disallowed",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "foreign_starting_zone_with_owned_true",
+      "expected": "HTTP400_no_automatic_fallback_submission",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "ownership_check_unavailable",
+      "expected": "HTTP503_with_RetryAfter",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "foreign_redirect_or_subdomain",
+      "expected": "ownership_rechecked_standard_crawl_when_not_owned",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "origin_429",
+      "expected": "pause_RetryAfter_up_to_one_hour",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "origin_5xx_or_timeout",
+      "expected": "lower_concurrency_and_longer_wait",
+      "observed": "NOTRUN"
+    }
+  ]
+}

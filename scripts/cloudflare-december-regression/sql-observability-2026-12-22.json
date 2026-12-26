@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "mode": "OFFLINE_SYNTHETIC",
+  "checkedAt": "2026-12-22",
+  "providerQualification": "NOT_RUN",
+  "sources": [
+    "https://developers.cloudflare.com/changelog/post/2026-12-21-sql-account-scoped-endpoints/",
+    "https://developers.cloudflare.com/changelog/post/2026-12-21-observability-and-dashboards-roles/",
+    "https://developers.cloudflare.com/cf/get-started/",
+    "https://developers.cloudflare.com/analytics/sql-api/get-started/",
+    "https://developers.cloudflare.com/analytics/sql-api/query-api/",
+    "https://developers.cloudflare.com/analytics/sql-api/datasets/",
+    "https://developers.cloudflare.com/cloudflare-one/tutorials/entra-id-conditional-access/",
+    "https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/configure/client-sessions/"
+  ],
+  "profiles": {
+    "accountA": {
+      "kind": "api_token", "profile": "fixture-account-a", "revision": "fixture-r1", "inventoryComplete": true,
+      "grants": [{"accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "role": "Account Analytics Read"}],
+      "queryAccessEvidence": [
+        {"accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "zoneId": null, "queryId": "http-status-count-v1", "state": "CONFIRMED"},
+        {"accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "zoneId": "11111111111111111111111111111111", "queryId": "http-status-count-v1", "state": "CONFIRMED"},
+        {"accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "zoneId": null, "queryId": "http-total-count-v1", "state": "CONFIRMED"},
+        {"accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "zoneId": null, "queryId": "attributes:events.httpRequests", "state": "CONFIRMED"}
+      ]
+    },
+    "accountB": {
+      "kind": "api_token", "profile": "fixture-account-b", "revision": "fixture-r1", "inventoryComplete": true,
+      "grants": [{"accountId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "role": "Account Analytics Read"}],
+      "queryAccessEvidence": [{"accountId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "zoneId": null, "queryId": "http-status-count-v1", "state": "CONFIRMED"}]
+    },
+    "zoneA": {
+      "kind": "api_token", "profile": "fixture-zone-a", "revision": "fixture-r1", "inventoryComplete": true,
+      "grants": [{"accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "role": "Zone Analytics Read", "zoneIds": ["11111111111111111111111111111111"]}],
+      "queryAccessEvidence": [{"accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "zoneId": "11111111111111111111111111111111", "queryId": "http-status-count-v1", "state": "CONFIRMED"}]
+    },
+    "observabilityRead": {
+      "kind": "api_token", "profile": "fixture-observability-read", "revision": "fixture-r1", "inventoryComplete": true,
+      "grants": [{"accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "role": "Observability Read"}]
+    },
+    "observabilityWrite": {
+      "kind": "api_token", "profile": "fixture-observability-write", "revision": "fixture-r1", "inventoryComplete": true,
+      "grants": [{"accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "role": "Observability Write"}]
+    },
+    "dashboardsMember": {
+      "kind": "member", "profile": "fixture-dashboard-member", "revision": "fixture-r1", "inventoryComplete": true,
+      "grants": [{"accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "role": "Dashboards"}]
+    },
+    "zoneObservability": {
+      "kind": "api_token", "profile": "fixture-zone-observability", "revision": "fixture-r1", "inventoryComplete": true,
+      "grants": [
+        {"accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "role": "Zone Observability Read", "zoneIds": ["11111111111111111111111111111111"]},
+        {"accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "role": "Logs Read", "zoneIds": ["11111111111111111111111111111111"]}
+      ]
+    }
+  },
+  "baseQuery": {
+    "command": "query",
+    "context": {"configuredAccountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    "flags": {},
+    "queryId": "http-status-count-v1",
+    "window": {"start": "2026-12-21T00:00:00Z", "end": "2026-12-21T01:00:00Z"},
+    "zoneInventory": {"complete": true, "zones": [
+      {"zoneId": "11111111111111111111111111111111", "accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+      {"zoneId": "22222222222222222222222222222222", "accountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+      {"zoneId": "33333333333333333333333333333333", "accountId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+    ]}
+  },
+  "sqlCases": [
+    {"id": "account-data", "profile": "accountA", "changes": {}, "response": {"status": 200, "json": {"data": [{"status": 200, "requests": 12}], "rows": 1}}, "expectedState": "DATA"},
+    {"id": "valid-empty", "profile": "accountA", "changes": {}, "response": {"status": 200, "json": {"data": [], "rows": 0}}, "expectedState": "EMPTY"},
+    {"id": "forbidden-is-not-empty", "profile": "accountA", "changes": {}, "response": {"status": 403, "json": {"data": [], "rows": 0, "errors": ["fixture permission denied"]}}, "expectedState": "ACCESS_DENIED"},
+    {"id": "cross-account-zone", "profile": "accountA", "changes": {"flags": {"scopeZone": "33333333333333333333333333333333"}}, "response": {"status": 200, "json": {"data": [], "rows": 0}}, "expectedState": "BLOCKED"},
+    {"id": "zone-token-zone-query", "profile": "zoneA", "changes": {"flags": {"scopeZone": "11111111111111111111111111111111"}}, "response": {"status": 200, "json": {"data": [{"status": 200, "requests": 3}], "rows": 1}}, "expectedState": "DATA"},
+    {"id": "zone-token-account-query", "profile": "zoneA", "changes": {}, "response": {"status": 200, "json": {"data": [], "rows": 0}}, "expectedState": "BLOCKED"},
+    {"id": "wrong-token-after-env-override", "profile": "accountA", "changes": {"context": {"envAccountId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "configuredAccountId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}, "response": {"status": 200, "json": {"data": [], "rows": 0}}, "expectedState": "BLOCKED"},
+    {"id": "scope-account-does-not-select", "profile": "accountA", "changes": {"flags": {"scopeAccount": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}, "response": {"status": 200, "json": {"data": [], "rows": 0}}, "expectedState": "BLOCKED"},
+    {"id": "observability-role-sql-unknown", "profile": "observabilityRead", "changes": {}, "response": {"status": 200, "json": {"data": [], "rows": 0}}, "expectedState": "UNKNOWN"},
+    {"id": "http200-error-envelope", "profile": "accountA", "changes": {}, "response": {"status": 200, "json": {"data": [], "rows": 0, "errors": ["fixture partial failure"]}}, "expectedState": "INVALID_RESPONSE"},
+    {"id": "bad-row-shape", "profile": "accountA", "changes": {}, "response": {"status": 200, "json": {"data": [{"status": 200}], "rows": 1}}, "expectedState": "INVALID_RESPONSE"}
+  ],
+  "permissionCases": [
+    {"id": "read-logpush", "profile": "observabilityRead", "operation": "logpushJobs.read", "expectedState": "ALLOWED_IN_MODEL"},
+    {"id": "read-notifications", "profile": "observabilityRead", "operation": "notifications.read", "expectedState": "ALLOWED_IN_MODEL"},
+    {"id": "read-cannot-delete-logpush", "profile": "observabilityRead", "operation": "logpushJobs.delete", "expectedState": "DENIED_IN_MODEL"},
+    {"id": "read-cannot-create-dashboard", "profile": "observabilityRead", "operation": "dashboards.create", "expectedState": "DENIED_IN_MODEL"},
+    {"id": "write-can-delete-notifications", "profile": "observabilityWrite", "operation": "notifications.delete", "expectedState": "ALLOWED_IN_MODEL"},
+    {"id": "member-dashboard-create", "profile": "dashboardsMember", "operation": "dashboards.create", "expectedState": "ALLOWED_IN_MODEL"},
+    {"id": "member-dashboard-no-logpush-write", "profile": "dashboardsMember", "operation": "logpushJobs.update", "expectedState": "DENIED_IN_MODEL"},
+    {"id": "zone-read-own-zone", "profile": "zoneObservability", "operation": "zoneObservability.read", "zoneId": "11111111111111111111111111111111", "expectedState": "ALLOWED_IN_MODEL"},
+    {"id": "zone-read-other-zone", "profile": "zoneObservability", "operation": "zoneObservability.read", "zoneId": "22222222222222222222222222222222", "expectedState": "DENIED_IN_MODEL"},
+    {"id": "account-read-every-zone", "profile": "observabilityRead", "operation": "zoneObservability.read", "zoneId": "22222222222222222222222222222222", "expectedState": "ALLOWED_IN_MODEL"},
+    {"id": "zone-logs-own-zone", "profile": "zoneObservability", "operation": "logs.read", "zoneId": "11111111111111111111111111111111", "expectedState": "ALLOWED_IN_MODEL"},
+    {"id": "zone-no-account-analytics", "profile": "zoneObservability", "operation": "accountAnalytics.read", "expectedState": "DENIED_IN_MODEL"}
+  ],
+  "warpBase": {
+    "context": {"requestId": "fixture-flow", "applicationId": "fixture-app", "deviceId": "fixture-device", "observedAt": "2026-12-22T00:00:00Z"},
+    "transport": {"requestId": "fixture-flow", "applicationId": "fixture-app", "deviceId": "fixture-device", "observedAt": "2026-12-22T00:00:00Z", "tcpConnected": true, "tlsVerified": true, "httpStatus": 403},
+    "identityDecision": {"requestId": "fixture-flow", "applicationId": "fixture-app", "deviceId": "fixture-device", "observedAt": "2026-12-22T00:00:00Z", "source": "idp_conditional_access", "policyId": "fixture-policy", "evidenceId": "fixture-signin", "decision": "deny"},
+    "applicationResponse": {"requestId": "fixture-flow", "applicationId": "fixture-app", "deviceId": "fixture-device", "observedAt": "2026-12-22T00:00:00Z", "expectedMarkerPresent": false}
+  },
+  "liveQualification": [
+    {"case": "account-and-zone-readback-two-isolated-profiles", "state": "NOT_RUN"},
+    {"case": "staging-member-and-token-effective-permissions", "state": "NOT_RUN"},
+    {"case": "warp-transport-and-idp-correlated-denial", "state": "NOT_RUN"}
+  ]
+}

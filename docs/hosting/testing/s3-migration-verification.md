@@ -126,3 +126,5 @@ rclone check "$SRC" "$DST" --config "$CFG" --download \
 ## Дополнение 3 декабря — лимиты R2 и managed transfer Selectel
 
 Перед миграцией из R2 проверить [раздельные account-level лимиты](./cloudflare-r2-bandwidth-limits.md), ограничить concurrency, retries и бюджет, сверить multipart при неоднозначном результате. [Selectel 2 декабря](https://selectel.ru/blog/s3-data-transfer/) объявил встроенный перенос стороннего S3 через панель в пустой bucket. Сравнивать с Rclone по одному контрольному manifest: ключи, размеры, SHA-256, метаданные, версии, повторный запуск и изменённые объекты. Условия тарифов и совместимость проверять до запуска; исходный bucket сохранять до проверенного cutover. Managed transfer не тестировался.
+
+Для R2 учитывать [тарифы 2027](../info/cloudflare-r2-pricing-2027.md) и [миграцию custom domain API](./cloudflare-r2-custom-domain-api-migration.md) отдельно от переноса объектов.

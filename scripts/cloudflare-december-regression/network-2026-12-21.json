@@ -1,0 +1,621 @@
+{
+  "kind": "synthetic_normalized_evidence",
+  "checkedOn": "2026-12-21",
+  "providerQualification": "NOTRUN",
+  "schema": "SEO Recipes evidence model, not Cloudflare API, Logpush or TLS log schema",
+  "sources": [
+    "https://developers.cloudflare.com/changelog/post/2026-12-18-exact-hostname-routes/",
+    "https://developers.cloudflare.com/cloudflare-one/networks/routes/add-routes/",
+    "https://developers.cloudflare.com/changelog/post/2026-12-18-hostname-targets/",
+    "https://developers.cloudflare.com/cloudflare-one/access-controls/applications/non-http/infrastructure-apps/",
+    "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/private-net/cloudflared/connect-private-hostname/",
+    "https://developers.cloudflare.com/changelog/post/2026-12-18-regional-gateway-certificates/",
+    "https://developers.cloudflare.com/data-localization/how-to/gateway-regional-services/",
+    "https://developers.cloudflare.com/data-localization/how-to/zero-trust/"
+  ],
+  "routeInventory": {
+    "accountRef": "fixture-account",
+    "complete": true,
+    "revision": "routes-21",
+    "appliedAt": "2026-12-21T00:00:00Z",
+    "routes": [
+      {
+        "id": "route-parent",
+        "hostname": "internal.local",
+        "match_type": "suffix",
+        "connectorId": "tunnel-a",
+        "connectorType": "tunnel"
+      },
+      {
+        "id": "route-ops",
+        "hostname": "ops.internal.local",
+        "match_type": "suffix",
+        "connectorId": "mesh-ops",
+        "connectorType": "mesh"
+      },
+      {
+        "id": "route-ssh",
+        "hostname": "ssh.internal.local",
+        "match_type": "exact",
+        "connectorId": "tunnel-b",
+        "connectorType": "tunnel"
+      },
+      {
+        "id": "route-api",
+        "hostname": "api.ops.internal.local",
+        "match_type": "exact",
+        "connectorId": "mesh-api",
+        "connectorType": "mesh"
+      }
+    ]
+  },
+  "routeQueries": [
+    "internal.local",
+    "ssh.internal.local",
+    "x.ssh.internal.local",
+    "ops.internal.local",
+    "api.ops.internal.local",
+    "x.api.ops.internal.local",
+    "notinternal.local",
+    "internal.local.example"
+  ],
+  "target": {
+    "type": "hostname",
+    "id": "target-ssh",
+    "hostname": "ssh.internal.local",
+    "applicationId": "app-ssh",
+    "policyRevision": "access-21"
+  },
+  "hostnameCases": [
+    {
+      "expectedDecision": "allow",
+      "observation": {
+        "kind": "hostname",
+        "destination": "ssh.internal.local",
+        "dnsViaGateway": true,
+        "newConnection": true,
+        "connectionId": "hostname-allow",
+        "startedAt": "2026-12-21T00:01:00Z",
+        "protocol": "ssh",
+        "port": 22,
+        "routeId": "route-ssh",
+        "connectorId": "tunnel-b",
+        "outcome": "connected",
+        "access": {
+          "connectionId": "hostname-allow",
+          "targetId": "target-ssh",
+          "applicationId": "app-ssh",
+          "policyRevision": "access-21",
+          "decision": "allow",
+          "protocol": "ssh",
+          "port": 22
+        }
+      }
+    },
+    {
+      "expectedDecision": "deny",
+      "observation": {
+        "kind": "hostname",
+        "destination": "ssh.internal.local",
+        "dnsViaGateway": true,
+        "newConnection": true,
+        "connectionId": "hostname-deny",
+        "startedAt": "2026-12-21T00:01:00Z",
+        "protocol": "ssh",
+        "port": 22,
+        "routeId": "route-ssh",
+        "connectorId": "tunnel-b",
+        "outcome": "denied",
+        "access": {
+          "connectionId": "hostname-deny",
+          "targetId": "target-ssh",
+          "applicationId": "app-ssh",
+          "policyRevision": "access-21",
+          "decision": "deny",
+          "protocol": "ssh",
+          "port": 22
+        }
+      }
+    }
+  ],
+  "alternativePaths": {
+    "inventoryComplete": true,
+    "inventoryRevision": "alternative-21",
+    "requiredPaths": [
+      {
+        "id": "direct-v4",
+        "kind": "ipv4",
+        "destination": "192.0.2.10",
+        "control": "ip_target",
+        "targetId": "target-ip",
+        "applicationId": "app-ip",
+        "policyRevision": "ip-policy-21",
+        "protocol": "ssh",
+        "port": 22,
+        "controlAppliedAt": "2026-12-21T00:00:00Z"
+      },
+      {
+        "id": "direct-v6",
+        "kind": "ipv6",
+        "destination": "2001:db8::10",
+        "control": "route_removed",
+        "protocol": "ssh",
+        "port": 22,
+        "controlAppliedAt": "2026-12-21T00:00:00Z"
+      },
+      {
+        "id": "local-dns",
+        "kind": "local_dns",
+        "destination": "ssh.internal.local",
+        "resolvedIp": "192.0.2.10",
+        "control": "ip_target",
+        "targetId": "target-ip",
+        "applicationId": "app-ip",
+        "policyRevision": "ip-policy-21",
+        "protocol": "ssh",
+        "port": 22,
+        "controlAppliedAt": "2026-12-21T00:00:00Z"
+      }
+    ],
+    "observations": [
+      {
+        "pathId": "direct-v4",
+        "kind": "ipv4",
+        "destination": "192.0.2.10",
+        "newConnection": true,
+        "connectionId": "probe-direct-v4",
+        "startedAt": "2026-12-21T00:01:00Z",
+        "protocol": "ssh",
+        "port": 22,
+        "testPrincipal": "unauthorized",
+        "outcome": "denied",
+        "access": {
+          "connectionId": "probe-direct-v4",
+          "targetType": "ip",
+          "targetId": "target-ip",
+          "applicationId": "app-ip",
+          "policyRevision": "ip-policy-21",
+          "decision": "deny",
+          "protocol": "ssh",
+          "port": 22
+        }
+      },
+      {
+        "pathId": "direct-v6",
+        "kind": "ipv6",
+        "destination": "2001:db8::10",
+        "newConnection": true,
+        "connectionId": "probe-direct-v6",
+        "startedAt": "2026-12-21T00:01:00Z",
+        "protocol": "ssh",
+        "port": 22,
+        "testPrincipal": "unauthorized",
+        "outcome": "network_unreachable",
+        "routeTest": {
+          "complete": true,
+          "inventoryRevision": "alternative-21",
+          "destination": "2001:db8::10",
+          "observedAt": "2026-12-21T00:01:00Z",
+          "result": "no_route"
+        }
+      },
+      {
+        "pathId": "local-dns",
+        "kind": "local_dns",
+        "destination": "ssh.internal.local",
+        "newConnection": true,
+        "connectionId": "probe-local-dns",
+        "startedAt": "2026-12-21T00:01:00Z",
+        "protocol": "ssh",
+        "port": 22,
+        "testPrincipal": "unauthorized",
+        "outcome": "denied",
+        "access": {
+          "connectionId": "probe-local-dns",
+          "targetType": "ip",
+          "targetId": "target-ip",
+          "applicationId": "app-ip",
+          "policyRevision": "ip-policy-21",
+          "decision": "deny",
+          "protocol": "ssh",
+          "port": 22
+        },
+        "resolvedIp": "192.0.2.10",
+        "dnsViaGateway": false
+      }
+    ]
+  },
+  "regionalSwitch": {
+    "plan": {
+      "accountRef": "fixture-account",
+      "fromRegionKey": "fixture-region-a",
+      "toRegionKey": "fixture-region-b",
+      "changedAt": "2026-12-21T01:00:00Z",
+      "rollbackAt": "2026-12-21T01:02:00Z",
+      "allowedRegionKeys": [
+        "fixture-region-a",
+        "fixture-region-b"
+      ],
+      "requiredStoreIds": [
+        "linux-system",
+        "browser-private-store"
+      ],
+      "requireRegionalKey": true,
+      "maxEvidenceAgeMs": 120000
+    },
+    "before": {
+      "accountRef": "fixture-account",
+      "complete": true,
+      "revision": "settings-before",
+      "observedAt": "2026-12-21T00:59:30Z",
+      "activeRegionKey": "fixture-region-a",
+      "earthRegionKey": "EARTH",
+      "availableRegionKeys": [
+        "fixture-region-a",
+        "fixture-region-b",
+        "EARTH"
+      ],
+      "settings": [
+        {
+          "regionKey": "fixture-region-a",
+          "tlsEnabled": true,
+          "certificateId": "cert-a"
+        },
+        {
+          "regionKey": "fixture-region-b",
+          "tlsEnabled": true,
+          "certificateId": "cert-b"
+        },
+        {
+          "regionKey": "EARTH",
+          "tlsEnabled": true,
+          "certificateId": "cert-earth"
+        }
+      ],
+      "certificates": [
+        {
+          "id": "cert-a",
+          "regionKey": "fixture-region-a",
+          "keyScope": "regional",
+          "management": "cloudflare_managed",
+          "status": "in_use",
+          "notBefore": "2026-12-01T00:00:00Z",
+          "notAfter": "2027-01-21T00:00:00Z"
+        },
+        {
+          "id": "cert-b",
+          "regionKey": "fixture-region-b",
+          "keyScope": "regional",
+          "management": "customer_managed",
+          "status": "selected",
+          "notBefore": "2026-12-01T00:00:00Z",
+          "notAfter": "2027-01-21T00:00:00Z"
+        },
+        {
+          "id": "cert-earth",
+          "regionKey": "EARTH",
+          "keyScope": "global",
+          "management": "customer_managed",
+          "status": "selected",
+          "notBefore": "2026-12-01T00:00:00Z",
+          "notAfter": "2027-01-21T00:00:00Z"
+        }
+      ],
+      "trustStores": [
+        {
+          "storeId": "linux-system",
+          "certificateId": "cert-a",
+          "trusted": true,
+          "observedAt": "2026-12-21T00:59:30Z"
+        },
+        {
+          "storeId": "browser-private-store",
+          "certificateId": "cert-a",
+          "trusted": true,
+          "observedAt": "2026-12-21T00:59:30Z"
+        },
+        {
+          "storeId": "linux-system",
+          "certificateId": "cert-b",
+          "trusted": true,
+          "observedAt": "2026-12-21T00:59:30Z"
+        },
+        {
+          "storeId": "browser-private-store",
+          "certificateId": "cert-b",
+          "trusted": true,
+          "observedAt": "2026-12-21T00:59:30Z"
+        },
+        {
+          "storeId": "linux-system",
+          "certificateId": "cert-earth",
+          "trusted": true,
+          "observedAt": "2026-12-21T00:59:30Z"
+        },
+        {
+          "storeId": "browser-private-store",
+          "certificateId": "cert-earth",
+          "trusted": true,
+          "observedAt": "2026-12-21T00:59:30Z"
+        }
+      ],
+      "probes": []
+    },
+    "after": {
+      "accountRef": "fixture-account",
+      "complete": true,
+      "revision": "settings-after",
+      "observedAt": "2026-12-21T01:00:30Z",
+      "activeRegionKey": "fixture-region-b",
+      "earthRegionKey": "EARTH",
+      "availableRegionKeys": [
+        "fixture-region-a",
+        "fixture-region-b",
+        "EARTH"
+      ],
+      "settings": [
+        {
+          "regionKey": "fixture-region-a",
+          "tlsEnabled": true,
+          "certificateId": "cert-a"
+        },
+        {
+          "regionKey": "fixture-region-b",
+          "tlsEnabled": true,
+          "certificateId": "cert-b"
+        },
+        {
+          "regionKey": "EARTH",
+          "tlsEnabled": true,
+          "certificateId": "cert-earth"
+        }
+      ],
+      "certificates": [
+        {
+          "id": "cert-a",
+          "regionKey": "fixture-region-a",
+          "keyScope": "regional",
+          "management": "cloudflare_managed",
+          "status": "selected",
+          "notBefore": "2026-12-01T00:00:00Z",
+          "notAfter": "2027-01-21T00:00:00Z"
+        },
+        {
+          "id": "cert-b",
+          "regionKey": "fixture-region-b",
+          "keyScope": "regional",
+          "management": "customer_managed",
+          "status": "in_use",
+          "notBefore": "2026-12-01T00:00:00Z",
+          "notAfter": "2027-01-21T00:00:00Z"
+        },
+        {
+          "id": "cert-earth",
+          "regionKey": "EARTH",
+          "keyScope": "global",
+          "management": "customer_managed",
+          "status": "selected",
+          "notBefore": "2026-12-01T00:00:00Z",
+          "notAfter": "2027-01-21T00:00:00Z"
+        }
+      ],
+      "trustStores": [
+        {
+          "storeId": "linux-system",
+          "certificateId": "cert-a",
+          "trusted": true,
+          "observedAt": "2026-12-21T01:00:30Z"
+        },
+        {
+          "storeId": "browser-private-store",
+          "certificateId": "cert-a",
+          "trusted": true,
+          "observedAt": "2026-12-21T01:00:30Z"
+        },
+        {
+          "storeId": "linux-system",
+          "certificateId": "cert-b",
+          "trusted": true,
+          "observedAt": "2026-12-21T01:00:30Z"
+        },
+        {
+          "storeId": "browser-private-store",
+          "certificateId": "cert-b",
+          "trusted": true,
+          "observedAt": "2026-12-21T01:00:30Z"
+        },
+        {
+          "storeId": "linux-system",
+          "certificateId": "cert-earth",
+          "trusted": true,
+          "observedAt": "2026-12-21T01:00:30Z"
+        },
+        {
+          "storeId": "browser-private-store",
+          "certificateId": "cert-earth",
+          "trusted": true,
+          "observedAt": "2026-12-21T01:00:30Z"
+        }
+      ],
+      "probes": [
+        {
+          "storeId": "linux-system",
+          "connectionId": "after-linux-system",
+          "startedAt": "2026-12-21T01:00:15Z",
+          "observedAt": "2026-12-21T01:00:30Z",
+          "certificateId": "cert-b",
+          "tlsVerified": true,
+          "inspectionObserved": true,
+          "httpStatus": 200,
+          "contentMatches": true
+        },
+        {
+          "storeId": "browser-private-store",
+          "connectionId": "after-browser-private-store",
+          "startedAt": "2026-12-21T01:00:15Z",
+          "observedAt": "2026-12-21T01:00:30Z",
+          "certificateId": "cert-b",
+          "tlsVerified": true,
+          "inspectionObserved": true,
+          "httpStatus": 200,
+          "contentMatches": true
+        }
+      ]
+    },
+    "rollback": {
+      "accountRef": "fixture-account",
+      "complete": true,
+      "revision": "settings-rollback",
+      "observedAt": "2026-12-21T01:02:30Z",
+      "activeRegionKey": "fixture-region-a",
+      "earthRegionKey": "EARTH",
+      "availableRegionKeys": [
+        "fixture-region-a",
+        "fixture-region-b",
+        "EARTH"
+      ],
+      "settings": [
+        {
+          "regionKey": "fixture-region-a",
+          "tlsEnabled": true,
+          "certificateId": "cert-a"
+        },
+        {
+          "regionKey": "fixture-region-b",
+          "tlsEnabled": true,
+          "certificateId": "cert-b"
+        },
+        {
+          "regionKey": "EARTH",
+          "tlsEnabled": true,
+          "certificateId": "cert-earth"
+        }
+      ],
+      "certificates": [
+        {
+          "id": "cert-a",
+          "regionKey": "fixture-region-a",
+          "keyScope": "regional",
+          "management": "cloudflare_managed",
+          "status": "in_use",
+          "notBefore": "2026-12-01T00:00:00Z",
+          "notAfter": "2027-01-21T00:00:00Z"
+        },
+        {
+          "id": "cert-b",
+          "regionKey": "fixture-region-b",
+          "keyScope": "regional",
+          "management": "customer_managed",
+          "status": "selected",
+          "notBefore": "2026-12-01T00:00:00Z",
+          "notAfter": "2027-01-21T00:00:00Z"
+        },
+        {
+          "id": "cert-earth",
+          "regionKey": "EARTH",
+          "keyScope": "global",
+          "management": "customer_managed",
+          "status": "selected",
+          "notBefore": "2026-12-01T00:00:00Z",
+          "notAfter": "2027-01-21T00:00:00Z"
+        }
+      ],
+      "trustStores": [
+        {
+          "storeId": "linux-system",
+          "certificateId": "cert-a",
+          "trusted": true,
+          "observedAt": "2026-12-21T01:02:30Z"
+        },
+        {
+          "storeId": "browser-private-store",
+          "certificateId": "cert-a",
+          "trusted": true,
+          "observedAt": "2026-12-21T01:02:30Z"
+        },
+        {
+          "storeId": "linux-system",
+          "certificateId": "cert-b",
+          "trusted": true,
+          "observedAt": "2026-12-21T01:02:30Z"
+        },
+        {
+          "storeId": "browser-private-store",
+          "certificateId": "cert-b",
+          "trusted": true,
+          "observedAt": "2026-12-21T01:02:30Z"
+        },
+        {
+          "storeId": "linux-system",
+          "certificateId": "cert-earth",
+          "trusted": true,
+          "observedAt": "2026-12-21T01:02:30Z"
+        },
+        {
+          "storeId": "browser-private-store",
+          "certificateId": "cert-earth",
+          "trusted": true,
+          "observedAt": "2026-12-21T01:02:30Z"
+        }
+      ],
+      "probes": [
+        {
+          "storeId": "linux-system",
+          "connectionId": "rollback-linux-system",
+          "startedAt": "2026-12-21T01:02:15Z",
+          "observedAt": "2026-12-21T01:02:30Z",
+          "certificateId": "cert-a",
+          "tlsVerified": true,
+          "inspectionObserved": true,
+          "httpStatus": 200,
+          "contentMatches": true
+        },
+        {
+          "storeId": "browser-private-store",
+          "connectionId": "rollback-browser-private-store",
+          "startedAt": "2026-12-21T01:02:15Z",
+          "observedAt": "2026-12-21T01:02:30Z",
+          "certificateId": "cert-a",
+          "tlsVerified": true,
+          "inspectionObserved": true,
+          "httpStatus": 200,
+          "contentMatches": true
+        }
+      ]
+    }
+  },
+  "liveQualification": [
+    {
+      "case": "provider-exact-and-longest-suffix-route-test-new-connections",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "allowed-and-denied-user-hostname-ssh-and-browser-rdp",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "direct-ipv4-ipv6-local-domain-fallback-independent-policy",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "dns-ip-change-route-and-access-evidence",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "regional-managed-and-customer-certificates-all-trust-stores",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "regional-switch-fresh-connections-recovery-and-rollback",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "certificate-expiry-warning-selected-vs-in-use",
+      "observed": "NOTRUN"
+    },
+    {
+      "case": "earth-fallback-requires-explicit-wider-policy",
+      "observed": "NOTRUN"
+    }
+  ]
+}

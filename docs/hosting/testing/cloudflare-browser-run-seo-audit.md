@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare Browser Run: параллельный SEO-аудит после деплоя"
-description: "Независимые CDP-клиенты, изолированные contexts, ограниченный список URL, отчёт и проверка очистки ресурсов"
+description: "CDP SEO-инварианты и managed crawl с ownedZoneCrawl: ограниченный пилот, checkpoint, полнота результатов и нагрузка на origin"
 icon: fa-solid fa-vial
 category: Хостинг
 tag: [SEO, Тестирование, Cloudflare, Browser Run, Puppeteer, CDP, CI/CD]
@@ -8,7 +8,7 @@ tag: [SEO, Тестирование, Cloudflare, Browser Run, Puppeteer, CDP, CI
 
 # Cloudflare Browser Run: параллельный SEO-аудит после деплоя
 
-Рецепт подготовлен **30 сентября 2026 года**. Он собирает технические признаки нескольких заранее согласованных страниц после релиза, а не ставит сайту универсальную «оценку SEO».
+Рецепт подготовлен **30 сентября 2026 года**, дополнен **20 декабря** REST-адаптером managed crawl и проверкой SEO-инвариантов. Он собирает технические признаки заранее согласованных страниц после релиза. Результат сравнения относится к заданному baseline, а не к универсальной «оценке SEO».
 
 ## Что изменилось 29 сентября
 
@@ -38,6 +38,8 @@ Cloudflare [разрешила несколько одновременных п�
 - `audit.mjs` — проверка конфигурации, ограниченная параллельность, сбор признаков и cleanup;
 - `index.mjs` — Worker с `scheduled`-обработчиком и сохранением JSON в приватный R2;
 - `audit.test.mjs` — offline-тесты на подставном CDP-клиенте;
+- `crawl.mjs`, `crawl-cli.mjs` — отдельный REST-клиент managed crawl, ограниченный сбор результатов и приватный checkpoint;
+- `crawl.config.example.json`, `crawl-2026-12-20.json`, `crawl.test.mjs` — конфигурация пилота, синтетические ответы API и регрессия;
 - `wrangler.example.json` — конфигурация без расписания и с выключенным аудитом.
 
 ```text
@@ -61,7 +63,7 @@ Contexts не являются отдельными браузерными пр�
 
 ```bash
 cd scripts/browser-run-seo-audit
-node --test audit.test.mjs
+node --test audit.test.mjs crawl.test.mjs crawl-cli.test.mjs
 ```
 
 Для этих тестов не нужны npm-зависимости, Cloudflare credentials или доступ к сайтам. Они проверяют логику кода на fixtures, не настоящий браузер.
@@ -85,13 +87,14 @@ cp wrangler.example.json wrangler.json
   "origin": "https://example.com",
   "paths": ["/", "/docs/"],
   "assetHosts": [],
-  "readySelector": "main"
+  "readySelector": "[data-seo-ready]",
+  "contentMarker": "Public fixture content"
 }
 ```
 
 Замените примерный домен и пути на **собственный разрешённый сайт**. Список можно подготовить из своего sitemap, но извлечение sitemap в код не включено. Ограничение — 10 входных путей и два потребителя. Query, fragment, credentials, IP-literals и переход на другой origin в конфигурации не принимаются. IDN-домены, в том числе `.рф`, поддерживаются: origin и asset-hostnames нормализуются через WHATWG URL в ASCII/Punycode до проверки DNS-меток и удаления дублей. Проверяются длины имени и меток; локальные имена, wildcard и URL вместо asset-hostname отклоняются. Это не универсальная защита от SSRF: конфигурация должна оставаться доверенной, а DNS и содержимое разрешённых доменов — под контролем оператора.
 
-`readySelector` должен обозначать готовность важных данных приложения. `main` в конфигурации — пример, а не гарантия завершения hydration. Для SPA лучше отдельный маркер, выставляемый после обновления метаданных. Если маркер не появился, результат будет `failed` на этапе `ready-selector`, а не ложным зелёным отчётом. Навигация ограничена 15 секундами, ожидание selector — 5 секундами; это не жёсткий общий deadline всех CDP-операций.
+`readySelector` должен обозначать готовность важных данных приложения. Приложение выставляет `[data-seo-ready]` после обновления контента и метаданных; само наличие селектора не доказывает правильность hydration. `contentMarker` замените ожидаемым публичным текстом страницы. Отсутствие selector даёт `failed` на этапе `ready-selector`, несовпадение текста — `content-marker`. Без настроенного текста проверка SEO-инвариантов возвращает UNKNOWN. Навигация ограничена 15 секундами, ожидание selector — 5 секундами; это не жёсткий общий deadline всех CDP-операций.
 
 Аудит изначально выключен (`AUDIT_ENABLED: "false"`), HTTP-обработчик всегда отвечает 404, Cron Triggers отсутствуют. Включайте `AUDIT_ENABLED: "true"` только для отдельного теста после настройки доменов и хранилища. Для локального вызова scheduled handler используется [тестирование Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/#test-cron-triggers-locally):
 
@@ -121,7 +124,7 @@ Hostname guardrails не заменяют авторизацию и контро
 
 После `goto()` код сверяет основной запрос и ответ, изменения main frame и URL документа до и после чтения DOM. JavaScript-редирект, перезагрузка по тому же URL или смена маршрута во время сбора дают `state: "failed"`, `stage: "document-changed"` без смешанных HTTP-заголовков и DOM. Даже незавершённый новый запрос делает образец неполным. HTTP-редиректы, завершённые самим `goto()`, допустимы, если его итоговый ответ соответствует читаемому документу. Навигация iframe и загрузка ресурсов не считаются сменой главного документа. Это консервативная проверка согласованности, не автоматическое следование цепочке клиентских переходов; новую страницу проверяйте отдельным согласованным запуском.
 
-Для регрессии сравнивайте одинаковый набор URL, готовность приложения и условия запуска до/после релиза. Отдельно рассматривайте исчезновение title, изменение canonical, неожиданные директивы индексации и ошибки основного приложения. `collected` с HTTP 200 может оказаться страницей входа или challenge: нужны контрольный selector и ручная проверка. Сохраняйте commit SHA деплоя во внешнем журнале, не делайте причинный вывод по одному совпадению времени.
+Для регрессии сравнивайте одинаковый набор URL, готовность приложения и условия запуска до/после релиза. Отдельно рассматривайте исчезновение title, изменение canonical, неожиданные директивы индексации и ошибки основного приложения. Дополнение 20 декабря отбрасывает `cf-mitigated: challenge` и `guardrails` даже при HTTP 200. Ответ без такого заголовка всё ещё требует ожидаемого контента и selector: форма входа может вернуть обычный 200. Сохраняйте commit SHA деплоя во внешнем журнале, не делайте причинный вывод по одному совпадению времени.
 
 Для оценки экономии измерьте исходный вариант и shared-session вариант на том же наборе страниц: число launches, полное время, долю неполных результатов и оплачиваемое использование. Не обещайте пропорциональное ускорение или снижение счёта: страницы конкурируют за ресурсы браузера. [Лимиты](https://developers.cloudflare.com/browser-run/limits/) и [тарификацию](https://developers.cloudflare.com/browser-run/pricing/) проверяйте для своего плана, с учётом Workers, хранения и очередей, если они используются.
 
@@ -136,9 +139,76 @@ managed /crawl → crawl.finished → Queue consumer
     → сопоставить с baseline → приватный отчёт
 ```
 
-Подписка имеет account-level охват: фильтруйте задания проекта, а не обрабатывайте всё как один аудит. Consumer должен выдерживать повторы, сохранять прогресс и не считать событие `finished` доказательством успешной обработки каждой страницы. Пагинация результатов, retries, DLQ и бюджет требуют отдельной реализации. Событие lifecycle не следует считать полным HTML-отчётом.
+Подписка имеет account-level охват: фильтруйте задания проекта, а не обрабатывайте всё как один аудит. Consumer должен выдерживать повторы, сохранять прогресс и не считать событие `finished` доказательством успешной обработки каждой страницы. REST-адаптер ниже реализует ограниченные polling и пагинацию. Queue consumer, доставка событий, DLQ и координация нескольких исполнителей в него не включены. Событие lifecycle не следует считать полным HTML-отчётом.
 
 **Обычный `page.goto()` в нашем примере не создаёт managed crawl job и не публикует эти события автоматически.** Для custom-аудита публикацию собственных сообщений в очередь нужно реализовать явно.
+
+## Managed crawl с ownedZoneCrawl — 20 декабря
+
+[Релиз 18 декабря](https://developers.cloudflare.com/changelog/post/2026-12-18-crawl-owned-zones/) добавил `ownedZoneCrawl: true` для обхода собственных зон. Это параметр POST `/accounts/{account_id}/browser-run/crawl`; передавать его в `puppeteer.launch()`, `connect()` или `page.goto()` нельзя. `Allow`/`Disallow`, Content Signals и защита сайта сохраняют действие.
+
+По [контракту `/crawl`](https://developers.cloudflare.com/browser-run/quick-actions/crawl-endpoint/#crawl-your-own-site-faster), стартовый hostname должен принадлежать активной зоне того же аккаунта; подходят также его hostnames `workers.dev`. Отказ владения даёт 400, недоступная проверка — 503 с `Retry-After`. Обход начинается с двух одновременных страниц и адаптивно растёт до десяти. Задания аккаунта к одному сайту делят этот параллелизм. `5xx`/timeout снижают темп; origin 429 вызывает паузу по `Retry-After`, максимум час. Владелец зоны не получает обход WAF или CAPTCHA.
+
+`approvedOrigin` в локальном JSON фиксирует разрешённый оператором сайт; это не доказательство владения аккаунтом. Новый hostname, включая redirect target, Cloudflare проверяет отдельно. Owned-zone User-Agent позволяет выделить обращения в логах, но строка User-Agent не удостоверяет Googlebot или право на исключение из WAF.
+
+### Команды и восстановление задания
+
+Для проверки кода и плана из корня репозитория не нужны credentials:
+
+```bash
+node --test scripts/browser-run-seo-audit/audit.test.mjs scripts/browser-run-seo-audit/crawl.test.mjs scripts/browser-run-seo-audit/crawl-cli.test.mjs
+node scripts/browser-run-seo-audit/crawl-cli.mjs plan scripts/browser-run-seo-audit/crawl.config.example.json
+```
+
+Для отдельного разрешённого live-пилота подготовьте `crawl.local.json` из примера и приватный путь checkpoint вне публикуемых артефактов. В окружении нужны `SEO_CRAWL_ACCOUNT_ID` и `SEO_CRAWL_API_TOKEN` с разрешением [Browser Run — Edit](https://developers.cloudflare.com/browser-run/quick-actions/crawl-endpoint/). Секреты в JSON не записываются.
+
+| Команда после `node scripts/browser-run-seo-audit/crawl-cli.mjs` | Действие |
+| --- | --- |
+| `plan crawl.local.json` | Валидирует и печатает план без сети и чтения credentials |
+| `start crawl.local.json crawl-state.private.json` | Один POST; предварительно создаёт checkpoint через `wx` с правами 0600, сохраняет полученный job ID до polling |
+| `resume crawl.local.json crawl-state.private.json` | Читает тот же job через GET; сверяет аккаунт и исходный request, не создаёт новый job |
+| `cancel crawl.local.json crawl-state.private.json` | Один явный DELETE; `cancel_requested` означает запрос отмены, итог проверяется последующим `resume` |
+
+При `submission_started` без job ID или `submission_unknown` не удаляйте checkpoint ради повторного `start`: сначала выясните, создалось ли задание. Автоматического повторного POST, переключения `ownedZoneCrawl` в `false` или повтора по `Retry-After` нет. Сбой записи следующего checkpoint оставляет предыдущий файл; проверяйте также приватный файл `.next`, прежде чем восстанавливать состояние.
+
+Пример начинает с `limit: 10`, `depth: 2`, `source: "links"`, `maxAge: 0`, `render: true`. Локально допустимы до 100 страниц и глубина 0–3. Запрос фиксирует HTML, `crawlPurposes: ["search"]`, `contentUse: "reference"`, выключенные external links/subdomains. Это границы нашего пилота; HTML/JS и редиректы страницы всё равно требуют доверенного сайта.
+
+По умолчанию сбор ограничен 5 status polls, 10 страницами результатов, 100 записями, 1 MiB на ответ, 10 секундами на запрос и 30 секундами на запуск коллектора. `resume_required` сохраняет частичный результат. **Локальный timeout не отменяет удалённое задание и не прекращает расход квоты.** Нужны явная отмена и проверка terminal status.
+
+`coverage: COMPLETE` относится к полученным записям. По [схеме GET](https://developers.cloudflare.com/api/browser-run/crawl/methods/get/) skipped-записи входят в `records`, но исключены из `total`/`finished`; проверяется `total + skipped`, стабильность счётчиков и окончание pagination. Неизвестный outcome и page errors требуют разбора. Сборщик сохраняет URL-исходы и robots diagnostics без HTML; его `seoVerdict` всегда `NOT_EVALUATED`. HTTP 200 и `completed` не заменяют DOM-проверку.
+
+### SEO-инварианты и нагрузка на origin
+
+`reviewSeoInvariants(page, expected)` из `audit.mjs` применяется к результату CDP-аудита с заданным `contentMarker`. Он сравнивает точный title, ровно один непустой canonical, meta robots/googlebot и `X-Robots-Tag`. Canonical с query, fragment или усечённым URL даёт UNKNOWN. Это сравнение baseline; выбранный Google canonical и полный effective robots policy оно не вычисляет.
+
+```js
+import { readFileSync } from 'node:fs';
+import { reviewSeoInvariants } from './scripts/browser-run-seo-audit/audit.mjs';
+
+const report = JSON.parse(readFileSync('report.private.json', 'utf8'));
+const expected = {
+  title: 'Публичная страница', canonical: 'https://site.example/',
+  robots: ['index', 'follow'], googlebot: [], xRobotsTag: ''
+};
+// report — приватный JSON именно CDP-аудита; ожидания задаются до запуска.
+const page = report.pages.find(item => item.requested?.url === expected.canonical);
+const result = reviewSeoInvariants(page, expected);
+```
+
+| Квалификационный случай | Что сопоставить |
+| --- | --- |
+| SSR и страница после hydration | Тот же public content marker, title/canonical и readiness; baseline до/после деплоя |
+| Новый `noindex`, дублированный или изменившийся canonical | FAIL сравнения; отсутствие ожидаемых данных сохраняет UNKNOWN |
+| HTTP redirect, client redirect, same-URL reload | Разрешённый итоговый URL и согласованность ответа с DOM; полную HTTP-цепочку проверить отдельно |
+| 200 с challenge, заглушкой либо сломанным основным контентом | Не принимать как PASS; проверить заголовки, marker и runtime errors |
+| `ownedZoneCrawl: false` / `true` на одном разрешённом корпусе | Сохранить одинаковые render/cache/depth; измерить p50/p95, CPU origin, concurrency, 429/5xx и browser seconds |
+| Два задания аккаунта к тому же сайту | Измерить общий параллелизм и нагрузку; не ожидать отдельного лимита десять для каждого |
+| Контролируемые origin 429, 5xx и timeout на staging | Наблюдать backoff по origin-логам; локальные fixtures не проверяют планировщик Cloudflare |
+| Запрещённый robots/Content Signal, чужая стартовая зона, внешний redirect | Сохранить отказ/исход и scope; не включать автоматический fallback или широкое WAF-исключение |
+
+Все remote-пункты матрицы — **NOTRUN**. Offline fixtures выполняют настоящую логику коллектора и сравнения на подставных API/CDP-ответах. Они не подтверждают origin throughput, скорость managed crawl, рендеринг Chromium или идентичность поискового робота.
+
+Проверка 20 декабря: **97 offline-тестов** — 41 CDP/SEO, 50 managed crawl и 6 CLI integration. CLI cases запускают настоящую команду с подставным API: checkpoint до POST/GET, повторный start, resume, неоднозначная отправка и cancel. Сетевые обращения в Cloudflare из этих тестов не выполняются.
 
 ## Проверки примера и границы готовности
 
