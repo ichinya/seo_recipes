@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "fixture_kind": "editor_reviewed_source_facts",
+  "checked_on": "2026-12-21",
+  "records": [
+    {
+      "provider": "selectel",
+      "id": "418300",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Minor incident / Investigating",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "S3 RU-3: bucket availability",
+      "source_urls": [
+        "https://selectel.live/incidents/418300",
+        "https://selectel.live/incidents"
+      ],
+      "source_timezone": "Europe/Moscow",
+      "checked_at": "2026-12-21T07:04:32Z",
+      "source_updated_at": "2026-12-20T07:53+03:00",
+      "times": {
+        "published_at": "2026-12-20T03:51+03:00",
+        "last_update_at": "2026-12-20T07:53+03:00",
+        "closed_at": "2026-12-20T07:53+03:00",
+        "impact_started_at": null,
+        "impact_ended_at": null
+      },
+      "document": "docs/hosting/incidents/2026/selectel-december.md",
+      "note": "Contradictory source fields: update label Investigating but explicit body says availability restored and problem resolved. Reviewed RESOLVED uses that dated text, not an automatic label mapping. Customer impact endpoints and independent bucket probes remain unknown/NOTRUN; prior snapshot is preserved."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "1se6byabmz0c",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "Network performance in São Paulo (GRU)",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/1se6byabmz0c"
+      ],
+      "source_timezone": "UTC",
+      "checked_at": "2026-12-21T07:04:32Z",
+      "source_updated_at": "2026-12-20T15:53Z",
+      "times": {
+        "published_at": "2026-12-19T19:35Z",
+        "last_update_at": "2026-12-20T15:53Z",
+        "closed_at": "2026-12-20T15:53Z",
+        "impact_started_at": null,
+        "impact_ended_at": null
+      },
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Current card gives minute precision: Monitoring December20 07:36 UTC, Resolved 15:53 UTC. Monitoring is not closure. Same incident ID as December20 snapshot, distinct from Magic Transit GRU December16. Card recovery is not a measured client recovery or downtime interval."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-17:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Measurements",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia city measurements for December 17, re-read December21",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "checked_at": "2026-12-21T07:04:32Z",
+      "source_updated_at": null,
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Observed4/5/5, previously6/5/5. Brief claim traceroute5-to-6 is not corroborated; current primary still says5. Source country signal checked06:51UTC December21 is not this daily aggregate revision time. Same daily ID; independent impact remains unknown.",
+      "metrics": {
+        "latency_city_count": 4,
+        "traceroute_city_count": 5,
+        "unresponsive_city_count": 5
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-18:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Measurements",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia city measurements for December 18, re-read December21",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "checked_at": "2026-12-21T07:04:32Z",
+      "source_updated_at": null,
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Latency count revised8-to-7; traceroute3 retained. Absent unresponsive-address city count is null, not zero. Source country check time does not date this aggregate revision.",
+      "metrics": {
+        "latency_city_count": 7,
+        "traceroute_city_count": 3,
+        "unresponsive_city_count": null
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-19:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Measurements",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia city measurements for December 19, re-read December21",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "checked_at": "2026-12-21T07:04:32Z",
+      "source_updated_at": null,
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Latency count revised11-to-10; traceroute2 retained. Missing third count remains unknown. Counts may overlap and are not confirmed operator incidents.",
+      "metrics": {
+        "latency_city_count": 10,
+        "traceroute_city_count": 2,
+        "unresponsive_city_count": null
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-20:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Measurements",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia city measurements for December 20, checked December21",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "checked_at": "2026-12-21T07:04:32Z",
+      "source_updated_at": null,
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "New daily observation: latency5, traceroute1, unresponsive-address cities2. Country Operational with check06:51UTC is a different scope. Sets may overlap; this is neither eight disconnected cities nor our website availability test.",
+      "metrics": {
+        "latency_city_count": 5,
+        "traceroute_city_count": 1,
+        "unresponsive_city_count": 2
+      }
+    },
+    {
+      "provider": "netangels",
+      "id": "local:general-offer:2026-12-09",
+      "identity_kind": "local",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Новая редакция договора/оферты с 19 декабря 2026 года",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "scope": "General NetAngels Platform offer; separate from AI Studio service agreement",
+      "source_urls": [
+        "https://www.netangels.ru/company/news/2026/novaya-redakciya-dogovora-oferty-s-19-dekabrya-2026/",
+        "https://www.netangels.ru/company/oferta/",
+        "https://panel.netangels.ru/contract_oferta.pdf"
+      ],
+      "source_timezone": null,
+      "checked_at": "2026-12-21T07:01:51.242967Z",
+      "source_updated_at": null,
+      "times": {
+        "published_at": null,
+        "last_update_at": null
+      },
+      "announced_on": "2026-12-09",
+      "effective_on": "2026-12-19",
+      "source_document": {
+        "url": "https://panel.netangels.ru/contract_oferta.pdf",
+        "edition_on": "2026-12-09",
+        "body_verified": true,
+        "sha256": "0995e54e0bce1066d4dd64d6b3396cde01bbbee97373485f5f00ca9cf60a435f",
+        "previous_sha256": null,
+        "independent_diff_verified": null
+      },
+      "document": "docs/hosting/changes/2026/netangels-december.md",
+      "note": "Notice and downloaded9-page PDF agree on edition December9 and effective December19. No publication/effective hour inferred. ANNOUNCED classifies the notice, not a future-only date. Previous exact edition not captured, so no independent contract diff. Provider no-price-change statement is not verified account billing or a hosting availability test."
+    }
+  ]
+}

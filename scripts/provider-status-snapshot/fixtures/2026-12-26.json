@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "fixture_kind": "editor_reviewed_source_facts",
+  "checked_on": "2026-12-26",
+  "records": [
+    {
+      "provider": "timeweb-cloud",
+      "id": "local:managed-actions:2026-12-24:21:18",
+      "identity_kind": "local",
+      "kind": "incident",
+      "status": "UNRESOLVED",
+      "provider_status": "Частичная недоступность",
+      "source_urls": [
+        "https://timeweb.cloud/live?tab=1"
+      ],
+      "scope": "Management operations for DBaaS, load balancers and routed networks in SPB-1/3/4, AMS-1, FRA-1, MSK-1. Services themselves reported working.",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "document": "docs/hosting/incidents/2026/timeweb-cloud.md",
+      "times": {
+        "published_at": "2026-12-24T21:18+03:00",
+        "last_update_at": "2026-12-24T21:18+03:00",
+        "closed_at": null
+      },
+      "source_timezone": "MSK UTC+3",
+      "source_updated_at": "2026-12-24T21:18+03:00",
+      "checked_at": "2026-12-26T06:04:44+00:00",
+      "note": "No independent uptime or customer impact interval measured."
+    },
+    {
+      "provider": "timeweb-cloud",
+      "id": "local:component-snapshot:2026-12-26",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Частичная недоступность отдельных компонентов",
+      "source_urls": [
+        "https://timeweb.cloud/live"
+      ],
+      "scope": "DBaaS/LB partial AMS-1 FRA-1 MSK-1 SPB-1 SPB-3 SPB-4; routed networks partial AMS-1 FRA-1 MSK-1 SPB-3; SPB-3 VM available",
+      "evidence": "provider_snapshot",
+      "impact": "unknown",
+      "document": "docs/hosting/incidents/2026/timeweb-cloud.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2026-12-26T06:04:44+00:00",
+      "note": "No independent uptime or customer impact interval measured."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "dhbos9v47xo3",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/dhbos9v47xo3"
+      ],
+      "scope": "FRA increased HTTP 522; Identified, Monitoring 09:40 UTC",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {
+        "published_at": "2026-12-24T09:28Z",
+        "last_update_at": "2026-12-24T10:04Z",
+        "closed_at": "2026-12-24T10:04Z"
+      },
+      "source_timezone": "UTC",
+      "source_updated_at": "2026-12-24T10:04Z",
+      "checked_at": "2026-12-26T06:04:44+00:00",
+      "note": "No independent uptime or customer impact interval measured."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "hv3mif375if3",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/hv3mif375if3"
+      ],
+      "scope": "Workers creation with static assets and uploads; Investigating, Identified 02:19 UTC",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {
+        "published_at": "2026-12-24T02:15Z",
+        "last_update_at": "2026-12-24T02:36Z",
+        "closed_at": "2026-12-24T02:36Z"
+      },
+      "source_timezone": "UTC",
+      "source_updated_at": "2026-12-24T02:36Z",
+      "checked_at": "2026-12-26T06:04:44+00:00",
+      "note": "No independent uptime or customer impact interval measured."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-24:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurements",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "scope": "Russia city measurements, 24 December UTC",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2026-12-26T06:04:44+00:00",
+      "note": "No independent uptime or customer impact interval measured.",
+      "metrics": {
+        "latency_city_count": 10,
+        "traceroute_city_count": 6,
+        "unresponsive_city_count": null
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-25:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurements",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "scope": "Russia city measurements, 25 December UTC",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2026-12-26T06:04:44+00:00",
+      "note": "No independent uptime or customer impact interval measured.",
+      "metrics": {
+        "latency_city_count": 3,
+        "traceroute_city_count": 4,
+        "unresponsive_city_count": 1
+      }
+    }
+  ]
+}

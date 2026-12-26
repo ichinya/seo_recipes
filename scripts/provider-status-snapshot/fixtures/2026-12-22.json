@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "fixture_kind": "editor_reviewed_source_facts",
+  "checked_on": "2026-12-22",
+  "records": [
+    {
+      "provider": "netangels",
+      "id": "local:tariff-adjustment:2026-12-21",
+      "identity_kind": "local",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Корректировка тарифов с 1 января 2027 года",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "scope": "New price list: Hosting, VDS Start/Fort and block storage +15%; other listed VDS and GPU +10%; Managed Kubernetes templates +10–11%; Start-1 free placement removed. Existing subscriptions repriced on renewal.",
+      "source_urls": [
+        "https://www.netangels.ru/company/news/2026/korrectirovka-tarifov-2027/",
+        "https://media.netangels.ru/public/website/docs/price.pdf"
+      ],
+      "source_timezone": null,
+      "times": {
+        "published_at": null,
+        "last_update_at": null
+      },
+      "announced_on": "2026-12-21",
+      "effective_on": "2027-01-01",
+      "checked_at": "2026-12-22T05:23:49.524828Z",
+      "source_updated_at": null,
+      "source_document": {
+        "url": "https://media.netangels.ru/public/website/docs/price.pdf",
+        "edition_on": "2026-12-21",
+        "body_verified": true,
+        "sha256": "0322337aebd016cf0a8a9f7f557c3b22c8560cf02d9ec980d9999c16f32002f8",
+        "previous_sha256": null,
+        "independent_diff_verified": null
+      },
+      "document": "docs/hosting/changes/2026/netangels-december.md",
+      "note": "Separate notice from general offer 09/19 December and AI Studio 11/21 December. Calendar effective date has no known clock boundary. Percentages are provider statements, not an independent old/new price-list diff. IP, backups, image storage, bandwidth and cluster management fee reported unchanged. Current subscriptions repriced at renewal; no account invoice verification."
+    },
+    {
+      "provider": "timeweb-cloud",
+      "id": "local:archive-pricing:2026-12-21",
+      "identity_kind": "local",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Новая стоимость архивных услуг с 21 декабря",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "scope": "Selected archived tariffs; new orders and configuration changes use new-order prices. Cloud MSK 15: 350 to 500 RUB/month; Cloud-50 SPB: 1000 to 1250, both without IPv4; IP address: 180 to 200.",
+      "source_urls": [
+        "https://t.me/timewebru/2281",
+        "https://t.me/s/timewebru?before=2282",
+        "https://s3.twcstorage.ru/tw-cloud-static/legal-info/timeweb-cloud-new-pricing-21-12-2026.pdf"
+      ],
+      "source_timezone": null,
+      "times": {
+        "published_at": null,
+        "last_update_at": null
+      },
+      "effective_on": "2026-12-21",
+      "checked_at": "2026-12-22T05:23:54.110281Z",
+      "source_updated_at": null,
+      "document": "docs/hosting/changes/2026/timeweb-cloud-december.md",
+      "note": "Effective date has passed as of this editorial check; ANNOUNCED is the notice classification, not a future-only flag or verified invoice. Publication day and separate PDF edition day unknown. Before/after columns come from one provider PDF; no independent historical file diff. Prepayment discounts are separate terms; June benchmark prices remain historical."
+    },
+    {
+      "provider": "timeweb-cloud",
+      "id": "local:traffic-limits:2027-01-19",
+      "identity_kind": "local",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Лимит трафика с 19 января 2027 года",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "scope": "Monthly traffic shared by all cloud servers of one account in each location: Kazakhstan 5 TB, every other location 32 TB; excess 180 RUB/TB.",
+      "source_urls": [
+        "https://t.me/timewebru/2281",
+        "https://t.me/s/timewebru?before=2282",
+        "https://s3.twcstorage.ru/tw-cloud-static/legal-info/timeweb-cloud-new-pricing-21-12-2026.pdf"
+      ],
+      "source_timezone": null,
+      "times": {
+        "published_at": null,
+        "last_update_at": null
+      },
+      "effective_on": "2027-01-19",
+      "checked_at": "2026-12-22T05:23:54.110281Z",
+      "source_updated_at": null,
+      "document": "docs/hosting/changes/2026/timeweb-cloud-december.md",
+      "note": "Future plan on 22 December, separate from archived prices effective 21 December. Shared per account and location, not per VM or pooled across all locations. Publication day, meter direction, TB convention, billing boundary, rounding and hourly charging not established. Dashboard widget and account billing NOTRUN."
+    },
+    {
+      "provider": "ionos",
+      "id": "5wm6hxsyvsmf",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "VPN Gateway / network provisioning; original November incident now explicitly closed after underlying network service upgrade.",
+      "source_urls": [
+        "https://status.ionos.cloud/incidents/5wm6hxsyvsmf"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": null,
+        "last_update_at": "2026-12-21T16:53Z",
+        "closed_at": "2026-12-21T16:53Z",
+        "impact_started_at": null,
+        "impact_ended_at": null
+      },
+      "checked_at": "2026-12-22T05:25:23Z",
+      "source_updated_at": "2026-12-21T16:53Z",
+      "document": "docs/hosting/incidents/2026/ionos-november.md",
+      "note": "Same provider ID as Monitoring in the 17 December fixture. Closure is the VPN source message, not inferred from NAT/LB maintenance or elapsed time. It does not confirm every customer tunnel or continuous downtime until closure. Source previously required credential rotation/settings validation for affected tunnel restoration; client probes NOTRUN."
+    },
+    {
+      "provider": "ionos",
+      "id": "2l8p37hbws1d",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "DCD and Cloud API provisioning delays / occasional lost DCD connections; provisioning FR/PAR, US/MCI, DE/TXL, DE/FRA, GB/LHR, ES/VIT, DE/FKB, US/EWR and US/LAS. Existing VDC resources unaffected according to IONOS.",
+      "source_urls": [
+        "https://status.ionos.cloud/incidents/2l8p37hbws1d"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-21T15:29Z",
+        "last_update_at": "2026-12-21T17:03Z",
+        "closed_at": "2026-12-21T17:03Z",
+        "impact_started_at": null,
+        "impact_ended_at": null
+      },
+      "checked_at": "2026-12-22T05:23:15Z",
+      "source_updated_at": "2026-12-21T17:03Z",
+      "document": "docs/hosting/incidents/2026/ionos-december.md",
+      "note": "Investigating 15:29, Identified 16:44, Resolved 17:03 UTC. Distinct from old VPN Gateway event. The 94-minute message interval is not VM downtime; no causal link established. Check resource/job result before retrying an ambiguous provisioning operation. Client checks NOTRUN."
+    },
+    {
+      "provider": "selectel",
+      "id": "418679",
+      "identity_kind": "upstream",
+      "kind": "maintenance",
+      "status": "SCHEDULED",
+      "provider_status": "Scheduled maintenance / Essential",
+      "evidence": "provider_notice",
+      "impact": "possible",
+      "scope": "Managed Databases ClickHouse: OS kernel and minor version upgrade, cluster reboot; replicas on multi-node clusters restarted in sequence. Expected outage 1–5 minutes.",
+      "source_urls": [
+        "https://selectel.live/incidents/418679"
+      ],
+      "source_timezone": "MSK (UTC+3)",
+      "times": {
+        "published_at": "2026-12-21T19:00+03:00",
+        "last_update_at": "2026-12-21T19:00+03:00",
+        "scheduled_start": "2026-12-24T20:00+03:00",
+        "scheduled_end": "2026-12-25T02:00+03:00",
+        "closed_at": null,
+        "impact_started_at": null,
+        "impact_ended_at": null
+      },
+      "checked_at": "2026-12-22T05:23:15Z",
+      "source_updated_at": "2026-12-21T16:00Z",
+      "document": "docs/hosting/changes/2026/selectel-december.md",
+      "note": "Future six-hour maintenance window is not six hours of confirmed downtime. Affected customers should receive a control-panel notice; no account checked. Expected 1–5 minutes is a forecast, not an impact interval or a completed event. Separate ID from S3 and network maintenance."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "5w6cvi8qzcbz",
+      "identity_kind": "upstream",
+      "kind": "maintenance",
+      "status": "IN_PROGRESS",
+      "provider_status": "In Progress",
+      "evidence": "provider_notice",
+      "impact": "possible",
+      "scope": "DME Moscow scheduled maintenance; possible rerouting/latency and temporary PNI/CNI interface unavailability requiring failover.",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/5w6cvi8qzcbz"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-22T00:09Z",
+        "last_update_at": "2026-12-22T00:15Z",
+        "scheduled_start": "2026-12-22T00:15Z",
+        "scheduled_end": "2026-12-22T06:00Z",
+        "closed_at": null,
+        "impact_started_at": null,
+        "impact_ended_at": null
+      },
+      "checked_at": "2026-12-22T05:23:15Z",
+      "source_updated_at": "2026-12-22T00:15Z",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Updated reminder 00:10; In Progress 00:15. No Completed read at retrieval. Scheduled end alone never closes maintenance. Different public ID from DME windows 10–11 and 16–17 December; their outcomes do not transfer. Client probes NOTRUN."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "qknwl1v68721",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "INVESTIGATING",
+      "provider_status": "Investigating / Updated",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "WARP dedicated egress GeoIP; some Cloudflare One users cannot sign in to Microsoft 365 where wrong country attribution meets organization location restrictions.",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/qknwl1v68721"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-18T07:25Z",
+        "last_update_at": "2026-12-21T15:35Z",
+        "closed_at": null,
+        "impact_started_at": null,
+        "impact_ended_at": null
+      },
+      "checked_at": "2026-12-22T05:25:23Z",
+      "source_updated_at": "2026-12-21T15:35Z",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Same ID as 19 December fixture, with new impact detail, not a new global Microsoft 365/WARP outage. Cloudflare continues investigation and works with a third party to confirm affected connections; no resolution ETA. Updated is not Resolved or Identified. HTTP success does not validate GeoIP attribution or sign-in policy."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-21:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurement aggregates / country Operational",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia daily observations for 21 December UTC: latency Saratov, Kotlovka, Monchegorsk; traceroute Izhevsk.",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "metrics": {
+        "latency_city_count": 3,
+        "traceroute_city_count": 1,
+        "unresponsive_city_count": null
+      },
+      "checked_at": "2026-12-22T05:23:47Z",
+      "source_updated_at": null,
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Unresponsive-address city count absent, not zero. Metrics may overlap and are not an outage-city total. Country Operational check 05:21 UTC is a separate live signal, not the daily aggregate revision time. No operator-confirmed incident or customer impact established. Earlier daily fixtures unchanged; this selection adds only 21 December."
+    }
+  ]
+}
