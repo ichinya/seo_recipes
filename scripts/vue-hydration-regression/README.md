@@ -1,4 +1,4 @@
-# Vue 3.5.48 / 3.6 RC19–RC20 regression fixtures
+# Vue 3.5.48 / 3.6 RC19–RC21 regression fixtures
 
 Run offline result-contract tests from the repository root:
 
@@ -47,3 +47,25 @@ WebKit success alone is not proof of a Safari JIT fix.
 Sources and release-specific reasoning are in
 `docs/cookbook/vue/vue-3-6-ssr-hydration-testing.md`. Issue #266 is the existing
 tracking task. No new issue or duplicate recipe is needed.
+
+## RC21 isolated browser regression
+
+From the repository root, with Node 24, npm and a local Chromium executable:
+
+```bash
+lab=$(mktemp -d)
+cp scripts/vue-hydration-regression/rc21.browser.mjs "$lab/"
+(
+  cd "$lab" || exit 1
+  npm init -y
+  npm install --ignore-scripts --save-exact vue@3.6.0-rc.21 @vue/compiler-sfc@3.6.0-rc.21 @vue/server-renderer@3.6.0-rc.21 playwright-core@1.58.2
+  CHROMIUM=/usr/bin/chromium node --test rc21.browser.mjs
+)
+```
+
+Set CHROMIUM to the actual binary. Keep the temporary lockfile for repeat runs with npm ci.
+The SSR input uses explicit VDOM vnodes. The client compiles inline Vapor SFCs and
+hydrates that HTML with both browser runtime builds. All page requests are intercepted.
+These four test cases cover two specific scenarios. The full application matrix
+in fixtures.json remains synthetic. Nuxt checks run separately with
+`node --test scripts/vue-hydration-regression/nuxt5.test.mjs`.

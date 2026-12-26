@@ -1,14 +1,14 @@
 ---
-title: Vue 3.5.48 и 3.6 RC17–RC20 — регрессионная проверка SSR и hydration
+title: Vue 3.5.48 и 3.6 RC17–RC21 — регрессионная проверка SSR и hydration
 description: Сравнение SSR HTML, DOM после hydration, SEO-метаданных и интерактивности через Playwright
 icon: fa-brands fa-vuejs
 category: Vue
 tag: [Vue, SSR, Hydration, Vapor, Playwright, SEO]
 ---
 
-# Vue 3.5.48 и 3.6 RC17–RC20: тестирование SSR и hydration
+# Vue 3.5.48 и 3.6 RC17–RC21: тестирование SSR и hydration
 
-Актуальная дельта проверена 19 декабря 2026 года: [stable 3.5.48](https://github.com/vuejs/core/releases/tag/v3.5.48) и [3.6.0-rc.20](https://github.com/vuejs/core/releases/tag/v3.6.0-rc.20) выпущены 18 декабря. Ниже сохранена история RC17/RC18; раздел «18 декабря» добавляет отсутствующую RC19-матрицу из [задачи №266](https://github.com/ichinya/seo_recipes/issues/266) и новые RC20/stable проверки. Зависимости самого SEO Recipes не обновляются.
+Предыдущая дельта проверена 19 декабря 2026 года: [stable 3.5.48](https://github.com/vuejs/core/releases/tag/v3.5.48) и [3.6.0-rc.20](https://github.com/vuejs/core/releases/tag/v3.6.0-rc.20) выпущены 18 декабря. Ниже сохранена история RC17/RC18; раздел «18 декабря» добавляет отсутствующую RC19-матрицу из [задачи №266](https://github.com/ichinya/seo_recipes/issues/266) и новые RC20/stable проверки. Зависимости самого SEO Recipes не обновляются.
 
 [Vue 3.6.0-rc.17](https://github.com/vuejs/core/releases/tag/v3.6.0-rc.17) опубликован 27 ноября 2026, проверено 29 ноября. Это предварительный релиз, не рекомендация обновлять production. Детальный changelog тега при повторной проверке не загрузился; точные исправления RC17 не переаттестованы. Матрица ниже предназначена для проверки SSR, межрежимных slots, useId и отложенной гидратации независимо от конкретного fix. См. [Vue SSR](https://vuejs.org/guide/scaling-up/ssr.html).
 
@@ -233,7 +233,7 @@ test('RC18 dynamic event per row', async ({ page }) => {
 
 В `scripts/vue-hydration-regression/` добавлены:
 
-- `fixtures.json` — пять точных профилей, девять сценариев и synthetic observations;
+- `fixtures.json` — шесть точных профилей, девять сценариев и synthetic observations;
 - `contracts.mjs` и `contracts.test.mjs` — исполняемый офлайн-контракт для SEO и частичной/противоречивой evidence;
 - `components/DeferredInput.vue` и `components/ContentIdentity.vue` — исходные компоненты для isolated SSR fixture app;
 - `browser.spec.mjs` — Playwright assertions для pre-hydration input и HTML identity;
@@ -248,3 +248,11 @@ node --test scripts/vue-hydration-regression/contracts.test.mjs
 Сначала собрать все профили без изменения сайта, затем выполнить dev/production в Chromium и Firefox, WebKit и отдельный Safari для Safari JIT. Добавить оставшиеся маршруты матрицы на том же adapter; JSON-контракты уже фиксируют необходимые observations. Отдельно снять network/console, raw SSR HTML, DOM snapshots и версии с digest lockfile. После дефекта сохранять минимальный case и профиль, не переносить результат между браузерами.
 
 Офлайн-тесты проходят на synthetic data и проверяют оценку evidence, а не исправления Vue. Сборка isolated SSR app, установка новых версий Vue и browser matrix при подготовке **NOTRUN**. Решение adopt/defer принимается после этих прогонов; ни RC20, ни PASS контракта не меняет stable policy проекта.
+
+## 26 декабря — Vue 3.6.0-rc.21
+
+[Релиз 25 декабря](https://github.com/vuejs/core/releases/tag/v3.6.0-rc.21) и [changelog тега](https://github.com/vuejs/core/blob/v3.6.0-rc.21/CHANGELOG.md). Сохраняйте RC20 как контроль и используйте совпадающие версии runtime, compiler и server-renderer. Для изолированного прогона см. раздел RC21 в `scripts/vue-hydration-regression/README.md`.
+
+В Chromium проверены две пары development/production. HTML получен через renderToString из VDOM, клиентский SFC собран в Vapor. У select с объектным v-bind после hydration выбрана вторая опция без замены узла. После изменения порядка keyed v-for и активной строки совпали порядок текста, class, data-key и ссылка на прежний элемент. В тесте ошибки и предупреждения браузера останавливают прогон.
+
+До перехода приложения отдельно повторите сценарии на реальной разметке. Проверьте select через унаследованные attrs, ранний ввод, повторный вход в KeepAlive во время leave, первый onActivated в production и уход slot-root с fallback. Сверьте title, canonical, robots, ссылки и видимый текст исходного HTML с DOM после навигации. Полная матрица приложения и сравнение всех RC в браузере остаются NOTRUN. При расхождении верните согласованный комплект пакетов и lockfile.

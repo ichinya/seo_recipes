@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "synthetic-contract-fixtures",
-  "checked_on": "2026-12-19",
+  "checked_on": "2026-12-26",
   "qualification": "NOTRUN",
   "profiles": [
     {
@@ -42,6 +42,14 @@
       "compiler_sfc": "3.6.0-rc.20",
       "server_renderer": "3.6.0-rc.20",
       "source": "https://github.com/vuejs/core/blob/v3.6.0-rc.20/CHANGELOG.md",
+      "qualification": "NOTRUN"
+    },
+    {
+      "id": "rc21",
+      "vue": "3.6.0-rc.21",
+      "compiler_sfc": "3.6.0-rc.21",
+      "server_renderer": "3.6.0-rc.21",
+      "source": "https://github.com/vuejs/core/blob/v3.6.0-rc.21/CHANGELOG.md",
       "qualification": "NOTRUN"
     }
   ],

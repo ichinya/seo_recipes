@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 const profiles = Object.freeze({
   'stable-control': '3.5.47', 'stable-candidate': '3.5.48',
-  rc18: '3.6.0-rc.18', rc19: '3.6.0-rc.19', rc20: '3.6.0-rc.20',
+  rc18: '3.6.0-rc.18', rc19: '3.6.0-rc.19', rc20: '3.6.0-rc.20', rc21: '3.6.0-rc.21',
 });
 
 const scenarioFields = Object.freeze({

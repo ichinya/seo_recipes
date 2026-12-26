@@ -12,7 +12,7 @@ const evidence = (scenario = 'input-before-hydration') => ({
 test('fixture collection is explicitly synthetic and live qualification is NOTRUN', () => {
   assert.equal(fixtures.kind, 'synthetic-contract-fixtures');
   assert.equal(fixtures.qualification, 'NOTRUN');
-  assert.equal(new Set(fixtures.profiles.map(row => row.id)).size, 5);
+  assert.equal(new Set(fixtures.profiles.map(row => row.id)).size, 6);
   for (const profile of fixtures.profiles) assert.equal(profile.qualification, 'NOTRUN');
 });
 
