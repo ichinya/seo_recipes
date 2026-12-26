@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic-contract-fixtures",
+  "checked_on": "2026-12-19",
+  "qualification": "NOTRUN",
+  "sources": [
+    "https://www.php.net/ChangeLog-8.php",
+    "https://github.com/php/php-src/security/advisories/GHSA-8mvj-9vcm-2r68"
+  ],
+  "versions": [
+    ["8.2.36", "UPDATE_REQUIRED"], ["8.2.37", "PATCH_LEVEL_MET"],
+    ["8.3.37", "UPDATE_REQUIRED"], ["8.3.38", "PATCH_LEVEL_MET"],
+    ["8.4.28", "UPDATE_REQUIRED"], ["8.4.29", "PATCH_LEVEL_MET"],
+    ["8.5.13", "UPDATE_REQUIRED"], ["8.5.14", "PATCH_LEVEL_MET"],
+    ["8.6.0", "UPDATE_REQUIRED"], ["8.6.1", "PATCH_LEVEL_MET"],
+    ["8.1.40", "OUTSIDE_BASELINE"], ["9.0.0", "OUTSIDE_BASELINE"],
+    ["8.6.1RC1", "UNKNOWN"], ["8.2.37-1vendor1", "UNKNOWN"],
+    [null, "UNKNOWN"]
+  ],
+  "process": {
+    "id": "web-a", "sapi": "fpm-fcgi", "running_observed": true,
+    "observed_at": "2026-12-19T10:00:00Z", "loaded_version": "8.2.37",
+    "installed_version": "8.2.37", "loaded_package_revision": "fixture-8.2.37"
+  },
+  "vendor_process": {
+    "id": "web-a", "sapi": "fpm-fcgi", "running_observed": true,
+    "observed_at": "2026-12-19T10:00:00Z", "loaded_version": "8.2.29",
+    "loaded_package_revision": "fixture-vendor-8.2.29-r7",
+    "vendor_evidence": {
+      "verified": true,
+      "cve": "CVE-2026-150728",
+      "advisory_url": "https://vendor.example.test/advisories/synthetic-only",
+      "fixed_package_revision": "fixture-vendor-8.2.29-r7",
+      "loaded_version": "8.2.29"
+    }
+  }
+}
