@@ -88,3 +88,20 @@ class Regression(unittest.TestCase):
             self.assertEqual(len(matching), 1)
             self.assertIn(cve, matching[0])
             self.assertIn(f'| {floor} ', matching[0])
+
+    def test_renamed_plugin(self):
+        item = dict(name='shop-tools', version='2.7.4.1', status='inactive')
+        site = dict(site='test', complete=True, plugins=[item])
+
+        def results():
+            return [r['result'] for r in audit(dict(sites=[site]))]
+
+        self.assertEqual(results(), ['UNKNOWN'] * 3)
+        item['original_slug'] = 'wc-vendors'
+        self.assertEqual(results(), ['ABSENT', 'UPDATE', 'ABSENT'])
+        site['plugins'].append(dict(name='wc-vendors', version='2.7.4.2'))
+        self.assertEqual(results()[1], 'UNKNOWN')
+        item['original_slug'] = 'another-plugin'
+        self.assertEqual(results()[1], 'AT_OR_ABOVE')
+        item['original_slug'] = None
+        self.assertEqual(results()[1], 'UNKNOWN')

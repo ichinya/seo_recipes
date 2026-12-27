@@ -32,17 +32,27 @@ def audit(data):
                 not isinstance(p, dict) or not isinstance(p.get('name'), str)
                 or not re.fullmatch(r'[a-z0-9_-]+', p['name']) for p in plugins):
             raise ValueError
+        identified = []
+        unresolved = False
+        for plugin in plugins:
+            name = plugin['name']
+            original = plugin.get('original_slug', name if name in RULES else None)
+            if (not isinstance(original, str) or not re.fullmatch(r'[a-z0-9_-]+', original)
+                    or (name in RULES and name != original)):
+                unresolved = True
+                continue
+            identified.append((original, plugin))
         for slug, (cve, floor) in RULES.items():
-            matches = [p for p in plugins if p['name'] == slug]
+            matches = [p for original, p in identified if original == slug]
             result = 'UNKNOWN'
-            if not matches and site.get('complete') is True:
+            if not matches and not unresolved and site.get('complete') is True:
                 result = 'ABSENT'
             if len(matches) == 1:
                 installed = version(matches[0].get('version'))
-                if installed is not None:
+                if installed is not None and (not unresolved or installed < version(floor)):
                     result = 'UPDATE' if installed < version(floor) else 'AT_OR_ABOVE'
             yield dict(site=name, plugin=slug, cve=cve, minimum=floor,
-                       result=result, copies=[{k: p.get(k) for k in ('status', 'version')}
+                       result=result, copies=[{k: p.get(k) for k in ('name', 'status', 'version')}
                                               for p in matches])
 
 
