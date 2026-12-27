@@ -1,0 +1,141 @@
+{
+  "smart-admin-assistant": {
+    "missing_nonce": [
+      403,
+      "unchanged"
+    ],
+    "invalid_nonce": [
+      403,
+      "unchanged"
+    ],
+    "missing_capability": [
+      403,
+      "unchanged"
+    ],
+    "authorized": [
+      200,
+      "changed"
+    ]
+  },
+  "wc-vendors": {
+    "html_text": "Market &amp; &lt;sample&gt;",
+    "visible_text": "Market & <sample>",
+    "extra_nodes": 0
+  },
+  "wp-travel": {
+    "guest": [
+      403,
+      "redacted"
+    ],
+    "other_user": [
+      403,
+      "redacted"
+    ],
+    "owner": [
+      200,
+      "sample-booking"
+    ]
+  },
+  "home": {
+    "before": {
+      "status": 200,
+      "canonical": "https://shop.test/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Store",
+      "h1": "Store",
+      "links": [
+        "/vendor/",
+        "/trip/"
+      ],
+      "schema": [
+        "WebSite"
+      ]
+    },
+    "after": {
+      "status": 200,
+      "canonical": "https://shop.test/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Store",
+      "h1": "Store",
+      "links": [
+        "/vendor/",
+        "/trip/"
+      ],
+      "schema": [
+        "WebSite"
+      ]
+    }
+  },
+  "vendor": {
+    "before": {
+      "status": 200,
+      "canonical": "https://shop.test/vendor/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Vendor A",
+      "h1": "Vendor A",
+      "links": [
+        "/vendor/",
+        "/trip/"
+      ],
+      "schema": [
+        "Organization"
+      ]
+    },
+    "after": {
+      "status": 200,
+      "canonical": "https://shop.test/vendor/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Vendor A",
+      "h1": "Vendor A",
+      "links": [
+        "/vendor/",
+        "/trip/"
+      ],
+      "schema": [
+        "Organization"
+      ]
+    }
+  },
+  "trip": {
+    "before": {
+      "status": 200,
+      "canonical": "https://shop.test/trip/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Trip B",
+      "h1": "Trip B",
+      "links": [
+        "/vendor/",
+        "/trip/"
+      ],
+      "schema": [
+        "TouristTrip"
+      ]
+    },
+    "after": {
+      "status": 200,
+      "canonical": "https://shop.test/trip/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Trip B",
+      "h1": "Trip B",
+      "links": [
+        "/vendor/",
+        "/trip/"
+      ],
+      "schema": [
+        "TouristTrip"
+      ]
+    }
+  }
+}

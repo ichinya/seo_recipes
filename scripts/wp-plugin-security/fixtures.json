@@ -1,0 +1,12 @@
+{
+  "sites": [
+    {"site": "shop.test", "complete": true, "plugins": [
+      {"name": "smart-admin-assistant", "status": "inactive", "version": "2.4.5"},
+      {"name": "wc-vendors", "status": "active-network", "version": "2.7.4.2"},
+      {"name": "wp-travel", "status": "active", "version": "12.2.3-rc1"}
+    ]},
+    {"site": "travel.test", "complete": false, "plugins": [
+      {"name": "wp-travel", "status": "active", "version": "12.2.10"}
+    ]}
+  ]
+}
