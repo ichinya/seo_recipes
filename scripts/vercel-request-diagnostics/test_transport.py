@@ -87,11 +87,16 @@ class TransportTests(unittest.TestCase):
         self.assertEqual([row['tool'] for row in self.calls()], ['httpstat'])
 
     def test_httpstat_process_timeout_never_retries(self):
-        self.executable('httpstat', delay=5)
+        self.executable('httpstat', delay=2)
         self.executable('curl')
-        result = self.run_tools(timeout_seconds=1)
+        # A timeout may kill the child before it writes the trace. Count real
+        # launches in the parent instead, without replacing subprocess execution.
+        with patch('transport.subprocess.run', wraps=subprocess.run) as run:
+            result = self.run_tools(timeout_seconds=0.15)
         self.assertEqual(result['state'], 'PROCESS_TIMEOUT')
-        self.assertEqual([row['tool'] for row in self.calls()], ['httpstat'])
+        self.assertEqual(result['attempts'], ['httpstat'])
+        run.assert_called_once()
+        self.assertEqual(Path(run.call_args.args[0][0]), self.root / 'httpstat')
 
     def test_forwarded_flags_require_actual_httpstat(self):
         self.executable('curl')
