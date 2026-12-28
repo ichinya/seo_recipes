@@ -1,0 +1,137 @@
+{
+  "provenance": {
+    "kind": "synthetic",
+    "checked_at": "2026-12-17",
+    "release_dates": ["2026-12-11", "2026-12-15", "2026-12-16"],
+    "note": "These are local acceptance cases, not captured Cloudflare responses or live qualification results. fixtureLegacyNode and fixtureOld_DESC are invented schema names.",
+    "sources": [
+      "https://developers.cloudflare.com/analytics/graphql-api/migration-guides/deprecated-graphql-names/",
+      "https://developers.cloudflare.com/cloudflare-one/traffic-controls/http-policies/common-policies/#filter-websocket-traffic",
+      "https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties",
+      "https://developers.cloudflare.com/workers/configuration/federated-credentials/oidc-identity/",
+      "https://developers.cloudflare.com/basin-sql/sql-reference/#warehouse-settings"
+    ]
+  },
+  "graphql": [
+    {
+      "name": "output-filter-orderBy paths survive with data and zero",
+      "response": {"data": {"rows": [{"client": "192.0.2.2", "count": 0}]}, "errors": null, "extensions": {"warnings": [{"code": "FIELDS_DEPRECATED", "fields": [{"deprecated": "clientIP", "replacement": "clientIp", "path": "viewer.zones.httpRequestsAdaptiveGroups.dimensions"}, {"deprecated": "clientIP_neq", "replacement": "clientIp_neq", "path": "viewer.zones.httpRequestsAdaptiveGroups"}, {"deprecated": "fixtureOld_DESC", "replacement": "fixtureNew_DESC", "path": "fixtureNode.orderBy"}]}]}},
+      "state": "data", "kinds": ["field_names"], "issues": []
+    },
+    {
+      "name": "partial data keeps errors and warnings separately",
+      "response": {"data": {"rows": [{"count": null}]}, "errors": [{"message": "Synthetic field failure", "path": ["rows", 0, "count"]}], "extensions": {"warnings": [{"code": "NODE_DEPRECATED_ALIAS", "node": "fixtureLegacyNode", "replacement": "fixtureCanonicalNode"}]}},
+      "state": "partial", "kinds": ["node_name"], "issues": []
+    },
+    {
+      "name": "failed query is not an empty or zero result",
+      "response": {"data": null, "errors": [{"message": "Synthetic permission denied"}], "extensions": {"warnings": [{"code": "FIELDS_DEPRECATED", "fields": [{"deprecated": "clientIP", "replacement": "clientIp", "path": "dimensions"}]}]}},
+      "state": "error", "kinds": ["field_names"], "issues": []
+    },
+    {
+      "name": "dataset change requires semantic review",
+      "response": {"data": {"rows": []}, "extensions": {"warnings": [{"code": "DATASET_DEPRECATED", "node": "httpRequests1mByColoGroups", "message": "Synthetic guidance: inspect coverage and sampling before changing dataset."}]}},
+      "state": "data", "kinds": ["dataset_review"], "issues": []
+    },
+    {"name": "future warning retained", "response": {"data": {"rows": []}, "extensions": {"warnings": [{"code": "FUTURE_WARNING", "extra": {"sample": 1}}]}}, "state": "data", "kinds": ["manual_review"], "issues": []},
+    {"name": "warning without data does not become success", "response": {"extensions": {"warnings": []}}, "state": "unknown", "kinds": [], "issues": []},
+    {"name": "malformed fields do not trigger auto rename", "response": {"data": {}, "extensions": {"warnings": [{"code": "FIELDS_DEPRECATED", "fields": [{"deprecated": "clientIP"}]}]}}, "state": "data", "kinds": ["manual_review"], "issues": []},
+    {"name": "non-array warning and error containers flagged", "response": {"data": null, "errors": "failed", "extensions": {"warnings": {"code": "FIELDS_DEPRECATED"}}}, "state": "unknown", "kinds": [], "issues": ["invalid_errors", "invalid_warnings"]}
+  ],
+  "websocket_flags": [
+    {"name": "Logpush true", "surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "expected": {"attempt": true, "quality": "observed"}},
+    {"name": "Logpush false", "surface": "logpush", "record": {"IsWebSocketUpgrade": false}, "expected": {"attempt": false, "quality": "observed"}},
+    {"name": "GraphQL numeric one", "surface": "graphql", "record": {"isWebsocketUpgrade": 1}, "expected": {"attempt": true, "quality": "observed"}},
+    {"name": "GraphQL numeric zero", "surface": "graphql", "record": {"isWebsocketUpgrade": 0}, "expected": {"attempt": false, "quality": "observed"}},
+    {"name": "GraphQL boolean is schema drift", "surface": "graphql", "record": {"isWebsocketUpgrade": true}, "expected": {"attempt": null, "quality": "invalid_type"}},
+    {"name": "Logpush numeric one is schema drift", "surface": "logpush", "record": {"IsWebSocketUpgrade": 1}, "expected": {"attempt": null, "quality": "invalid_type"}},
+    {"name": "string false must not be truthy", "surface": "logpush", "record": {"IsWebSocketUpgrade": "false"}, "expected": {"attempt": null, "quality": "invalid_type"}},
+    {"name": "wrong GraphQL capitalization is missing", "surface": "graphql", "record": {"isWebSocketUpgrade": 1}, "expected": {"attempt": null, "quality": "missing"}},
+    {"name": "missing Logpush field", "surface": "logpush", "record": {}, "expected": {"attempt": null, "quality": "missing"}},
+    {"name": "null Logpush record", "surface": "logpush", "record": null, "expected": {"attempt": null, "quality": "invalid_record"}}
+  ],
+  "websocket_diagnostics": [
+    {"name": "HTTP1 upgrade succeeds", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "httpStatus": 101, "protocol": "HTTP/1.1"}, "outcome": "upgrade_succeeded"},
+    {"name": "confirmed Gateway block", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "httpStatus": 403, "gatewayPolicy": {"action": "block", "correlated": true, "ruleId": "fixture-rule"}}, "outcome": "gateway_block_confirmed"},
+    {"name": "403 alone is unattributed", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "httpStatus": 403}, "outcome": "http_rejected_unattributed"},
+    {"name": "unrelated policy does not prove block", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "httpStatus": 403, "gatewayPolicy": {"action": "block", "correlated": false, "ruleId": "fixture-rule"}}, "outcome": "http_rejected_unattributed"},
+    {"name": "allow followed by server rejection", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "httpStatus": 403, "gatewayPolicy": {"action": "allow", "correlated": true, "ruleId": "fixture-allow"}}, "outcome": "http_rejected_unattributed"},
+    {"name": "block plus 101 is contradictory", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "httpStatus": 101, "gatewayPolicy": {"action": "block", "correlated": true, "ruleId": "fixture-rule"}}, "outcome": "inconsistent_evidence"},
+    {"name": "ordinary HTTPS request", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": false}, "httpStatus": 200}, "outcome": "ordinary_http"},
+    {"name": "false flag with 101 is contradictory", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": false}, "httpStatus": 101}, "outcome": "inconsistent_evidence"},
+    {"name": "missing metadata cannot imply normal HTTPS", "input": {"surface": "logpush", "record": {}, "httpStatus": 200}, "outcome": "unknown"},
+    {"name": "302 is not expected Gateway WS block", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "httpStatus": 302}, "outcome": "redirect_received"},
+    {"name": "401 keeps authentication distinct", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "httpStatus": 401}, "outcome": "authentication_required"},
+    {"name": "429 keeps rate limiting distinct", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "httpStatus": 429}, "outcome": "rate_limited"},
+    {"name": "allow with 200 is not upgraded", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "httpStatus": 200}, "outcome": "upgrade_not_completed"},
+    {"name": "no HTTP result leaves transport diagnosis separate", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "httpStatus": null}, "outcome": "no_http_result"},
+    {"name": "Logpush zero means no response, not HTTP zero", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "httpStatus": 0}, "outcome": "no_http_result"},
+    {"name": "HTTP2 is not claimed by HTTP1 handshake test", "input": {"surface": "logpush", "record": {"IsWebSocketUpgrade": true}, "httpStatus": 101, "protocol": "HTTP/2"}, "outcome": "unsupported_protocol"}
+  ],
+  "tls": [
+    {"name": "negotiated hybrid", "request": {"cf": {"tlsClientKeyExchangeGroup": "X25519MLKEM768"}}, "classification": "hybrid_pq"},
+    {"name": "negotiated X25519", "request": {"cf": {"tlsClientKeyExchangeGroup": "X25519"}}, "classification": "classical"},
+    {"name": "negotiated P-256", "request": {"cf": {"tlsClientKeyExchangeGroup": "P-256"}}, "classification": "classical"},
+    {"name": "UNK is not classical", "request": {"cf": {"tlsClientKeyExchangeGroup": "UNK"}}, "classification": "unknown_reported"},
+    {"name": "NONE is not absent metadata", "request": {"cf": {"tlsClientKeyExchangeGroup": "NONE"}}, "classification": "no_named_group"},
+    {"name": "missing cf", "request": {}, "classification": "metadata_missing"},
+    {"name": "missing property", "request": {"cf": {}}, "classification": "metadata_missing"},
+    {"name": "empty value", "request": {"cf": {"tlsClientKeyExchangeGroup": ""}}, "classification": "metadata_missing"},
+    {"name": "null value", "request": {"cf": {"tlsClientKeyExchangeGroup": null}}, "classification": "metadata_missing"},
+    {"name": "future group requires review", "request": {"cf": {"tlsClientKeyExchangeGroup": "FutureMLKEM999"}}, "classification": "unrecognized"},
+    {"name": "unexpected type preserved", "request": {"cf": {"tlsClientKeyExchangeGroup": 768}}, "classification": "unrecognized"},
+    {"name": "spoofed header cannot replace metadata", "request": {"headers": {"x-tls-group": "X25519MLKEM768"}}, "classification": "metadata_missing"},
+    {"name": "spoofed header cannot override classical metadata", "request": {"cf": {"tlsClientKeyExchangeGroup": "X25519"}, "headers": {"x-tls-group": "X25519MLKEM768"}}, "classification": "classical"}
+  ],
+  "federated_trust": {
+    "expected": {"accountId": "fixture-account", "workerId": "fixture-worker", "audience": "fixture-provider-audience"},
+    "baseline": {"binding": "federated_credentials", "provider": "aws", "issuers": ["https://oidc.cloudflare.com/accounts/fixture-account/federated"], "subject": "worker:fixture-worker", "audience": "fixture-provider-audience", "execution": "deployed"},
+    "cases": [
+      {"name": "exact production checklist", "patch": {}, "issues": []},
+      {"name": "raw issuer rejected", "patch": {"issuers": ["https://oidc.cloudflare.com/accounts/fixture-account"]}, "issues": ["issuer_mismatch"]},
+      {"name": "also trusting raw issuer rejected", "patch": {"issuers": ["https://oidc.cloudflare.com/accounts/fixture-account/federated", "https://oidc.cloudflare.com/accounts/fixture-account"]}, "issues": ["issuer_mismatch"]},
+      {"name": "foreign account rejected", "patch": {"issuers": ["https://oidc.cloudflare.com/accounts/other-account/federated"]}, "issues": ["issuer_mismatch"]},
+      {"name": "prefix wildcard rejected", "patch": {"subject": "worker:fixture-worker*"}, "issues": ["subject_mismatch"]},
+      {"name": "preview cannot use production checklist", "patch": {"subject": "worker:fixture-worker:preview:fixture-preview", "execution": "preview"}, "issues": ["subject_mismatch", "execution_mismatch"]},
+      {"name": "wrong audience rejected", "patch": {"audience": "other-audience"}, "issues": ["audience_mismatch"]},
+      {"name": "Azure is not a built-in adapter", "patch": {"provider": "azure"}, "issues": ["unsupported_builtin_provider"]},
+      {"name": "raw OIDC binding is a different boundary", "patch": {"binding": "oidc_tokens"}, "issues": ["wrong_binding"]}
+    ]
+  },
+  "federated_fetch": {
+    "policy": {"origin": "https://provider.example.test", "path": "/fixtures/read-only.json"},
+    "cases": [
+      {"name": "exact GET through binding", "url": "https://provider.example.test/fixtures/read-only.json", "status": 200, "kind": "provider_response", "calls": 1},
+      {"name": "provider 403 remains an HTTP response", "url": "https://provider.example.test/fixtures/read-only.json", "status": 403, "kind": "provider_http_error", "calls": 1},
+      {"name": "provider 401 is not automatically retried", "url": "https://provider.example.test/fixtures/read-only.json", "status": 401, "kind": "provider_http_error", "calls": 1},
+      {"name": "provider 429 is not automatically retried", "url": "https://provider.example.test/fixtures/read-only.json", "status": 429, "kind": "provider_http_error", "calls": 1},
+      {"name": "redirect is not followed", "url": "https://provider.example.test/fixtures/read-only.json", "status": 302, "kind": "redirect_rejected", "calls": 1},
+      {"name": "binding failure does not leak error text", "url": "https://provider.example.test/fixtures/read-only.json", "throws": true, "kind": "binding_error", "calls": 1},
+      {"name": "unavailable binding", "url": "https://provider.example.test/fixtures/read-only.json", "missing": true, "kind": "binding_missing", "calls": 0},
+      {"name": "external host rejected before fetch", "url": "https://outside.example.test/fixtures/read-only.json", "kind": "policy_rejected", "calls": 0},
+      {"name": "suffix host rejected", "url": "https://provider.example.test.attacker.invalid/fixtures/read-only.json", "kind": "policy_rejected", "calls": 0},
+      {"name": "userinfo rejected", "url": "https://user@provider.example.test/fixtures/read-only.json", "kind": "policy_rejected", "calls": 0},
+      {"name": "HTTP rejected", "url": "http://provider.example.test/fixtures/read-only.json", "kind": "policy_rejected", "calls": 0},
+      {"name": "custom port rejected", "url": "https://provider.example.test:8443/fixtures/read-only.json", "kind": "policy_rejected", "calls": 0},
+      {"name": "credential-minting path outside app policy", "url": "https://provider.example.test/token", "kind": "policy_rejected", "calls": 0},
+      {"name": "query credentials rejected", "url": "https://provider.example.test/fixtures/read-only.json?token=synthetic", "kind": "policy_rejected", "calls": 0},
+      {"name": "fragment rejected", "url": "https://provider.example.test/fixtures/read-only.json#section", "kind": "policy_rejected", "calls": 0},
+      {"name": "malformed URL rejected", "url": "not a URL", "kind": "policy_rejected", "calls": 0}
+    ]
+  },
+  "basin": {
+    "baseline": {"isolatedWarehouse": true, "compactionEnabled": true, "initialStatsEnabled": false, "rollback": "restore_false", "resetProvesCold": false, "snapshotBytes": 1000000, "baseline": {"snapshotId": "fixture-snapshot-1", "corpusSha": "fixture-corpus", "sqlSha": "fixture-sql", "resources": "fixture-fixed", "region": "fixture-region", "statsEnabled": false, "aggregates": [5, null, 0]}, "candidate": {"snapshotId": "fixture-snapshot-1", "corpusSha": "fixture-corpus", "sqlSha": "fixture-sql", "resources": "fixture-fixed", "region": "fixture-region", "statsEnabled": true, "aggregates": [5, null, 0]}},
+    "cases": [
+      {"name": "controlled OFF-ON pair", "patch": {}, "issues": []},
+      {"name": "shared warehouse rejected", "patch": {"isolatedWarehouse": false}, "issues": ["shared_warehouse"]},
+      {"name": "compaction prerequisite unknown", "patch": {"compactionEnabled": null}, "issues": ["compaction_unconfirmed"]},
+      {"name": "RESET cannot establish cold state", "patch": {"resetProvesCold": true}, "issues": ["reset_is_not_cache_or_statistics_deletion"]},
+      {"name": "restore original true rather than default false", "patch": {"initialStatsEnabled": true}, "issues": ["rollback_not_initial_setting"]},
+      {"name": "local budget gate", "patch": {"snapshotBytes": 100000001}, "issues": ["snapshot_exceeds_fixture_budget"]},
+      {"name": "documented snapshot limit", "patch": {"snapshotBytes": 100000000001}, "issues": ["snapshot_exceeds_documented_limit"]},
+      {"name": "different snapshot invalidates pair", "candidatePatch": {"snapshotId": "fixture-snapshot-2"}, "issues": ["comparison_mismatch:snapshotId"]},
+      {"name": "NULL must not become zero", "candidatePatch": {"aggregates": [5, 0, 0]}, "issues": ["aggregate_mismatch"]},
+      {"name": "missing SQL revision is not comparable", "candidatePatch": {"sqlSha": null}, "issues": ["comparison_mismatch:sqlSha"]}
+    ]
+  }
+}

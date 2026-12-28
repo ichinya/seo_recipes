@@ -1,0 +1,457 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic_regression_fixture",
+  "checked_on": "2026-12-19",
+  "live_qualification": "NOTRUN",
+  "sources": {
+    "node_advisory": "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+    "node_release": "https://nodejs.org/en/blog/release/v26.15.1",
+    "node_alpha_release": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.4.0",
+    "waf_17": "https://developers.cloudflare.com/changelog/post/2026-12-17-emergency-waf-release/",
+    "waf_18": "https://developers.cloudflare.com/changelog/post/2026-12-18-emergency-waf-release/",
+    "tunnel_beta": "https://developers.cloudflare.com/changelog/post/2026-12-17-pq-mldsa-certificates/",
+    "tunnel_config": "https://developers.cloudflare.com/tunnel/configuration/",
+    "warp_geoip": "https://www.cloudflarestatus.com/incidents/qknwl1v68721",
+    "http_incident": "https://www.cloudflarestatus.com/incidents/kd9clyqk8rp5",
+    "http_499": "https://developers.cloudflare.com/support/troubleshooting/http-status-codes/4xx-client-error/error-499/",
+    "tunnel_parameters": "https://developers.cloudflare.com/tunnel/reference/run-parameters/"
+  },
+  "releaseTimeline": {
+    "node_fixed_release_day": "2026-12-17",
+    "waf_php_article_day": "2026-12-17",
+    "waf_php_metadata_and_free_release_at": "2026-12-18T07:25:00Z",
+    "waf_node_release_day": "2026-12-18"
+  },
+  "wafRules": [
+    {
+      "suffix": "79d4c0a8",
+      "ruleset": "Managed",
+      "action": "Block",
+      "cve": "CVE-2026-150728",
+      "kind": "existing_detection_metadata_updated"
+    },
+    {
+      "suffix": "e13e782e",
+      "ruleset": "Free",
+      "action": "Block",
+      "cve": "CVE-2026-150728",
+      "kind": "new_detection_2026-12-18T07:25:00Z"
+    },
+    {
+      "suffix": "ee639fae",
+      "ruleset": "Managed",
+      "action": "Block",
+      "cve": "CVE-2026-143945",
+      "kind": "new_detection"
+    },
+    {
+      "suffix": "dfed6ed0",
+      "ruleset": "Managed",
+      "action": "Block",
+      "cve": "CVE-2026-143945",
+      "kind": "new_detection"
+    }
+  ],
+  "nodeVersions": [
+    {
+      "version": "v26.15.0",
+      "expected": "AFFECTED"
+    },
+    {
+      "version": "26.0.0",
+      "expected": "AFFECTED"
+    },
+    {
+      "version": "26.14.99",
+      "expected": "AFFECTED"
+    },
+    {
+      "version": "26.15.1",
+      "expected": "FIXED"
+    },
+    {
+      "version": "26.16.0",
+      "expected": "FIXED"
+    },
+    {
+      "version": "24.24.0",
+      "expected": "NOT_AFFECTED"
+    },
+    {
+      "version": "22.22.0",
+      "expected": "NOT_AFFECTED"
+    },
+    {
+      "version": "27.0.0-alpha.0.3.0",
+      "expected": "AFFECTED"
+    },
+    {
+      "version": "27.0.0-alpha.0.4.0",
+      "expected": "FIXED"
+    },
+    {
+      "version": "27.0.0-alpha.0.10.0",
+      "expected": "FIXED"
+    },
+    {
+      "version": "26.15.1-rc.1",
+      "expected": "UNKNOWN"
+    },
+    {
+      "version": "26.14.0-vendor",
+      "expected": "UNKNOWN"
+    },
+    {
+      "version": "27.0.0",
+      "expected": "UNKNOWN"
+    },
+    {
+      "version": "20.0.0",
+      "expected": "UNKNOWN"
+    },
+    {
+      "version": "latest",
+      "expected": "UNKNOWN"
+    },
+    {
+      "version": null,
+      "expected": "UNKNOWN"
+    },
+    {
+      "version": "26.015.1",
+      "expected": "UNKNOWN"
+    },
+    {
+      "version": "26.15.1\n",
+      "expected": "UNKNOWN"
+    }
+  ],
+  "wafInventory": [
+    {
+      "fullId": "fixture-managed-node-a",
+      "ruleset": "fixture-managed",
+      "releaseSuffix": "ee639fae"
+    },
+    {
+      "fullId": "fixture-managed-node-b",
+      "ruleset": "fixture-managed",
+      "releaseSuffix": "dfed6ed0"
+    },
+    {
+      "fullId": "fixture-managed-php",
+      "ruleset": "fixture-managed",
+      "releaseSuffix": "79d4c0a8"
+    },
+    {
+      "fullId": "fixture-free-php",
+      "ruleset": "fixture-free",
+      "releaseSuffix": "e13e782e"
+    }
+  ],
+  "wafObservations": [
+    {
+      "name": "exact rule and request correlation",
+      "input": {
+        "httpStatus": 403,
+        "expectedStatus": 200,
+        "contentMatches": false,
+        "rayId": "fixture-ray",
+        "event": {
+          "rayId": "fixture-ray",
+          "ruleId": "fixture-managed-node-a",
+          "ruleset": "fixture-managed",
+          "source": "waf",
+          "action": "block"
+        }
+      },
+      "expected": "WAF_BLOCK_CONFIRMED"
+    },
+    {
+      "name": "other request same rule",
+      "input": {
+        "httpStatus": 403,
+        "expectedStatus": 200,
+        "contentMatches": false,
+        "rayId": "fixture-ray",
+        "event": {
+          "rayId": "other-ray",
+          "ruleId": "fixture-managed-node-a",
+          "ruleset": "fixture-managed",
+          "source": "waf",
+          "action": "block"
+        }
+      },
+      "expected": "HTTP_REJECTED_UNATTRIBUTED"
+    },
+    {
+      "name": "same suffix is not full rule ID",
+      "input": {
+        "httpStatus": 403,
+        "expectedStatus": 200,
+        "contentMatches": false,
+        "rayId": "fixture-ray",
+        "event": {
+          "rayId": "fixture-ray",
+          "ruleId": "ee639fae",
+          "ruleset": "fixture-managed",
+          "source": "waf",
+          "action": "block"
+        }
+      },
+      "expected": "HTTP_REJECTED_UNATTRIBUTED"
+    },
+    {
+      "name": "same full ID wrong ruleset",
+      "input": {
+        "httpStatus": 403,
+        "expectedStatus": 200,
+        "contentMatches": false,
+        "rayId": "fixture-ray",
+        "event": {
+          "rayId": "fixture-ray",
+          "ruleId": "fixture-managed-node-a",
+          "ruleset": "fixture-free",
+          "source": "waf",
+          "action": "block"
+        }
+      },
+      "expected": "HTTP_REJECTED_UNATTRIBUTED"
+    },
+    {
+      "name": "gateway is not WAF",
+      "input": {
+        "httpStatus": 403,
+        "expectedStatus": 200,
+        "contentMatches": false,
+        "rayId": "fixture-ray",
+        "event": {
+          "rayId": "fixture-ray",
+          "ruleId": "fixture-managed-node-a",
+          "ruleset": "fixture-managed",
+          "source": "gateway",
+          "action": "block"
+        }
+      },
+      "expected": "HTTP_REJECTED_UNATTRIBUTED"
+    },
+    {
+      "name": "log does not block",
+      "input": {
+        "httpStatus": 403,
+        "expectedStatus": 200,
+        "contentMatches": false,
+        "rayId": "fixture-ray",
+        "event": {
+          "rayId": "fixture-ray",
+          "ruleId": "fixture-managed-node-a",
+          "ruleset": "fixture-managed",
+          "source": "waf",
+          "action": "log"
+        }
+      },
+      "expected": "WAF_LOG_ONLY"
+    },
+    {
+      "name": "block with HTTP200 is contradictory",
+      "input": {
+        "httpStatus": 200,
+        "expectedStatus": 200,
+        "contentMatches": false,
+        "rayId": "fixture-ray",
+        "event": {
+          "rayId": "fixture-ray",
+          "ruleId": "fixture-managed-node-a",
+          "ruleset": "fixture-managed",
+          "source": "waf",
+          "action": "block"
+        }
+      },
+      "expected": "INCONSISTENT_EVIDENCE"
+    },
+    {
+      "name": "missing sampled event",
+      "input": {
+        "httpStatus": 403,
+        "expectedStatus": 200,
+        "contentMatches": false,
+        "rayId": "fixture-ray",
+        "event": null
+      },
+      "expected": "HTTP_REJECTED_UNATTRIBUTED"
+    },
+    {
+      "name": "no HTTP is not an HTTP denial",
+      "input": {
+        "httpStatus": null,
+        "expectedStatus": 200,
+        "contentMatches": false,
+        "rayId": "fixture-ray",
+        "event": null
+      },
+      "expected": "NO_HTTP_RESULT"
+    },
+    {
+      "name": "HTTP200 challenge is not usable content",
+      "input": {
+        "httpStatus": 200,
+        "expectedStatus": 200,
+        "contentMatches": false,
+        "rayId": "fixture-ray",
+        "event": null,
+        "challenge": true
+      },
+      "expected": "CHALLENGE_RECEIVED"
+    },
+    {
+      "name": "HTML marker wrong despite HTTP200",
+      "input": {
+        "httpStatus": 200,
+        "expectedStatus": 200,
+        "contentMatches": false,
+        "rayId": "fixture-ray",
+        "event": null
+      },
+      "expected": "RESPONSE_REQUIRES_REVIEW"
+    },
+    {
+      "name": "legitimate JSON preserved",
+      "input": {
+        "httpStatus": 200,
+        "expectedStatus": 200,
+        "contentMatches": true,
+        "rayId": "fixture-ray",
+        "event": null
+      },
+      "expected": "EXPECTED_RESPONSE"
+    },
+    {
+      "name": "private API still requires auth",
+      "input": {
+        "httpStatus": 401,
+        "expectedStatus": 401,
+        "contentMatches": true,
+        "rayId": "fixture-ray",
+        "event": null
+      },
+      "expected": "EXPECTED_RESPONSE"
+    }
+  ],
+  "tunnelBaseline": {
+    "replicaIds": [
+      "replica-a",
+      "replica-b"
+    ],
+    "replicas": [
+      {
+        "id": "replica-a",
+        "version": "2026.12.2",
+        "strictPq": true,
+        "caFetch443": true,
+        "transport7844": true,
+        "protocol": "quic",
+        "connection": {
+          "recordId": "fixture-replica-a",
+          "observedAt": "2026-12-19T00:00:00Z",
+          "afterRestart": true,
+          "connected": true,
+          "keyAgreement": "X25519MLKEM768",
+          "authentication": "ML-DSA-44"
+        }
+      },
+      {
+        "id": "replica-b",
+        "version": "2026.12.2",
+        "strictPq": true,
+        "caFetch443": true,
+        "transport7844": true,
+        "protocol": "http2",
+        "connection": {
+          "recordId": "fixture-replica-b",
+          "observedAt": "2026-12-19T00:00:00Z",
+          "afterRestart": true,
+          "connected": true,
+          "keyAgreement": "X25519MLKEM768",
+          "authentication": "ML-DSA-44"
+        }
+      }
+    ],
+    "independentHttp": true
+  },
+  "warpBaseline": {
+    "dedicatedEgress": true,
+    "observedEgressIp": "192.0.2.10",
+    "expectedEgressCountry": "DE",
+    "clientPhysicalCountry": "FI",
+    "cloudflarePop": "DME",
+    "httpOk": true,
+    "lookup": {
+      "ip": "192.0.2.10",
+      "provider": "fixture-geoip",
+      "observedAt": "2026-12-19T00:00:00Z",
+      "country": "US"
+    }
+  },
+  "benignResponses": [
+    {
+      "name": "json-api",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"status\":\"fixture-ok\",\"items\":[1,2,3]}",
+      "marker": "fixture-ok"
+    },
+    {
+      "name": "robots",
+      "status": 200,
+      "contentType": "text/plain",
+      "body": "User-agent: *\nAllow: /\n",
+      "marker": "User-agent:"
+    },
+    {
+      "name": "sitemap",
+      "status": 200,
+      "contentType": "application/xml",
+      "body": "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://example.test/</loc></url></urlset>",
+      "marker": "<urlset"
+    },
+    {
+      "name": "ssr-html",
+      "status": 200,
+      "contentType": "text/html",
+      "body": "<!doctype html><html><head><link rel=\"canonical\" href=\"https://example.test/\"></head><body><main>Fixture SSR</main></body></html>",
+      "marker": "Fixture SSR"
+    }
+  ],
+  "httpBaseline": {
+    "edgeLogStatus": 499,
+    "ttfbMs": 3500,
+    "ttfbBudgetMs": 1000,
+    "bodyBytes": 512,
+    "cacheStatus": "hit",
+    "originIp": null,
+    "observedAt": "2026-12-18T07:00:00Z",
+    "incident": {
+      "id": "kd9clyqk8rp5",
+      "start": "2026-12-17T17:15:00Z",
+      "end": "2026-12-18T17:12:00Z"
+    }
+  },
+  "httpCohort": {
+    "cohort": "fixture-route-clientgroup-http2-window",
+    "completePopulation": true,
+    "sampling": "weighted",
+    "records": [
+      {
+        "rayId": "fixture-ray-a",
+        "cohort": "fixture-route-clientgroup-http2-window",
+        "edgeLogStatus": 499,
+        "sampleInterval": 10
+      },
+      {
+        "rayId": "fixture-ray-b",
+        "cohort": "fixture-route-clientgroup-http2-window",
+        "edgeLogStatus": 200,
+        "sampleInterval": 90
+      }
+    ]
+  }
+}

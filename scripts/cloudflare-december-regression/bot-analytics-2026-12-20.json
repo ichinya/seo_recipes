@@ -1,0 +1,75 @@
+{
+  "synthetic": true,
+  "checkedAt": "2026-12-20",
+  "liveQualification": "NOTRUN",
+  "schema": "SEO Recipes normalized evidence, not Cloudflare API or Logpush schema",
+  "sources": [
+    "https://developers.cloudflare.com/changelog/post/2026-12-18-precursor-interstitial-analytics/",
+    "https://developers.cloudflare.com/cloudflare-challenges/precursor/",
+    "https://developers.cloudflare.com/changelog/post/2026-12-18-anomaly-detection-retired/",
+    "https://developers.cloudflare.com/bots/concepts/bot-detection-engines/",
+    "https://developers.cloudflare.com/bots/concepts/bot-score/",
+    "https://developers.cloudflare.com/bots/reference/machine-learning-models/"
+  ],
+  "precursor": {
+    "zoneRef": "fixture-zone",
+    "population": "requests",
+    "completePopulation": true,
+    "view": "zone",
+    "filterRevision": "fixture-filter-1",
+    "timezone": "UTC",
+    "window": { "start": "2026-12-19T00:00:00Z", "end": "2026-12-20T00:00:00Z" },
+    "capturedAt": "2026-12-20T00:00:00Z",
+    "policy": { "revision": "fixture-precursor-policy-1", "mode": "Monitor", "showInterstitial": true },
+    "counts": { "Passed": 12, "Failed": 3, "Bypassed": 25, "Suppressed": 0 }
+  },
+  "threshold": 30,
+  "before": {
+    "zoneRef": "fixture-zone",
+    "population": "requests",
+    "completePopulation": true,
+    "corpusRevision": "fixture-corpus-20",
+    "filterRevision": "fixture-filter-1",
+    "wafPolicyRevision": "fixture-policy-1",
+    "modelRevision": "fixture-local-before",
+    "observationRevision": "fixture-observation-before",
+    "autoUpdate": false,
+    "observedAt": "2026-12-17T10:00:00Z",
+    "records": [
+      { "requestKey": "legitimate-low", "label": "legitimate", "score": 1, "scoreSource": "Behavioral Analysis", "verifiedBot": false, "observedAction": "log" },
+      { "requestKey": "abusive-shift", "label": "abusive", "score": 1, "scoreSource": "Behavioral Analysis", "verifiedBot": false, "observedAction": "block" },
+      { "requestKey": "heuristics-one", "label": "abusive", "score": 1, "scoreSource": "Heuristics", "verifiedBot": false, "observedAction": "block" },
+      { "requestKey": "new-behavioral", "label": "abusive", "score": 1, "scoreSource": "Behavioral Analysis", "verifiedBot": false, "observedAction": "block" },
+      { "requestKey": "verified-low", "label": "legitimate", "score": 5, "scoreSource": "Machine Learning", "verifiedBot": true, "observedAction": "skip" },
+      { "requestKey": "unscored", "label": "legitimate", "score": 0, "scoreSource": "Not Computed", "verifiedBot": null, "observedAction": "allow" }
+    ]
+  },
+  "after": {
+    "zoneRef": "fixture-zone",
+    "population": "requests",
+    "completePopulation": true,
+    "corpusRevision": "fixture-corpus-20",
+    "filterRevision": "fixture-filter-1",
+    "wafPolicyRevision": "fixture-policy-1",
+    "modelRevision": "fixture-local-after",
+    "observationRevision": "fixture-observation-after",
+    "autoUpdate": true,
+    "observedAt": "2026-12-20T10:00:00Z",
+    "records": [
+      { "requestKey": "legitimate-low", "label": "legitimate", "score": 65, "scoreSource": "Machine Learning", "verifiedBot": false, "observedAction": "allow" },
+      { "requestKey": "abusive-shift", "label": "abusive", "score": 35, "scoreSource": "Machine Learning", "verifiedBot": false, "observedAction": "allow" },
+      { "requestKey": "heuristics-one", "label": "abusive", "score": 1, "scoreSource": "Heuristics", "verifiedBot": false, "observedAction": "block" },
+      { "requestKey": "new-behavioral", "label": "abusive", "score": 1, "scoreSource": "Behavioral Analysis", "verifiedBot": false, "observedAction": "block" },
+      { "requestKey": "verified-low", "label": "legitimate", "score": 7, "scoreSource": "Machine Learning", "verifiedBot": true, "observedAction": "skip" },
+      { "requestKey": "unscored", "label": "legitimate", "score": 0, "scoreSource": "Not Computed", "verifiedBot": null, "observedAction": "allow" }
+    ]
+  },
+  "qualification": [
+    { "case": "dashboard-four-outcomes-same-window", "observed": "NOTRUN" },
+    { "case": "retention-seven-days-and-unknown-count", "observed": "NOTRUN" },
+    { "case": "monitor-interstitial-api-and-rendering", "observed": "NOTRUN" },
+    { "case": "armed-session-score-with-separate-policy", "observed": "NOTRUN" },
+    { "case": "fixed-corpus-model-source-action-before-after", "observed": "NOTRUN" },
+    { "case": "verified-search-bot-content-and-robots", "observed": "NOTRUN" }
+  ]
+}

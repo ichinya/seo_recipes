@@ -10,6 +10,8 @@ tag: [Cloudflare, Images, WordPress, Аналитика, Тестировани�
 
 **Источники, API и тарифы проверены 23 ноября 2026 года.** Рецепт помогает найти проблемные изображения и варианты, проверить доставку и собрать данные для решения о внедрении. Запросы к клиентскому аккаунту и тесты WordPress при подготовке материала не выполнялись.
 
+**CLI и account-scoped SQL endpoints обновлены 22.12.2026** по [релизу 21 декабря](https://developers.cloudflare.com/changelog/post/2026-12-21-sql-account-scoped-endpoints/). Общий [контракт выбора аккаунта и permissions](./cloudflare-sql-account-scoping.md) включает fixtures для account/zone mismatch и изоляции профилей. Историческое окно Images ниже сохранено.
+
 20 ноября Cloudflare [добавила аналитику доставки hosted images](https://developers.cloudflare.com/changelog/post/2026-11-20-hosted-image-delivery-analytics/). В разделе **Images & Stream → Hosted images → Analytics** доступны данные до 30 дней: запросы, HTTP-статусы, оригиналы и конфигурации доставки, источники трафика и характеристики клиентов. Срок хранения и доступность конкретного SQL dataset проверяются отдельно для аккаунта.
 
 Результат аудита — список конкретных ошибок с затронутыми изображениями, перечень используемых вариантов, замеры небольшой выборки и сравнение расходов за согласованный период. Количество запросов само по себе не показывает размер переданных файлов, ускорение страницы или экономию.
@@ -42,8 +44,7 @@ IMAGE_AUDIT_START='2026-11-22T00:00:00Z'
 IMAGE_AUDIT_END='2026-11-22T01:00:00Z'
 
 image_audit_query() {
-  cf sql query "$1" \
-    --scope-account "$IMAGE_AUDIT_ACCOUNT" \
+  CLOUDFLARE_ACCOUNT_ID="$IMAGE_AUDIT_ACCOUNT" cf sql query "$1" \
     --time-since "$IMAGE_AUDIT_START" \
     --time-until "$IMAGE_AUDIT_END"
 }
@@ -65,9 +66,8 @@ image_audit_query() {
 
   printf 'Authorization: Bearer %s\n' "$IMAGE_AUDIT_TOKEN" |
     curl --fail-with-body --silent --show-error --max-time 20 \
-      --get 'https://api.cloudflare.com/client/v4/analytics/sql/introspection' \
+      --get "https://api.cloudflare.com/client/v4/accounts/$IMAGE_AUDIT_ACCOUNT/analytics/sql/introspection" \
       --header @- \
-      --data-urlencode "account_tag=$IMAGE_AUDIT_ACCOUNT" \
       --data-urlencode 'dataset_name=events.imagesHostedRequests' \
       --data-urlencode 'include_columns=true' \
       --output images-hosted-schema.json
