@@ -1,12 +1,34 @@
 ---
-title: "WordPress 7.2: developer preview, WebMCP и изменения Gutenberg"
-description: "Что уже стоит проверить разработчикам до WordPress 7.2: WebMCP в Playground, runnable examples, DataViews, InnerBlocks templates и Site Editor v2"
+title: "WordPress 7.2: стабильный релиз, WebMCP и регрессия"
+description: "Стабильный WordPress 7.2, SEO-регрессия, API и исторические developer preview/RC"
 icon: fa-brands fa-wordpress
 category: Wordpress
 tag: [WordPress, Gutenberg, Playground, WebMCP, AI, Plugins, Themes, "7.2"]
 ---
 
-# WordPress 7.2: developer preview, WebMCP и изменения Gutenberg
+# WordPress 7.2: стабильный релиз, WebMCP и регрессия
+
+## Стабильный релиз — 8 декабря 2026
+
+[WordPress 7.2 Vince](https://wordpress.org/news/2026/12/vince/) и [Field Guide](https://make.wordpress.org/core/2026/11/20/wordpress-7-2-field-guide/) проверены 09.12.2026. Секции preview/RC ниже сохранены как история, не текущие инструкции. Перед обновлением сделать проверяемый backup, сравнить чистые staging 7.1 и 7.2, зафиксировать PHP, тему, плагины, CDN и lockfile. PHP 8.6 проверять отдельной матрицей, включая расширения и зависимости; поддержка ядром не гарантирует совместимость плагинов.
+
+### Regression fixtures
+
+На одноразовом локальном WordPress с WP-CLI создать два публичных поста в отдельной категории, один draft, один private и один password-protected. Записать ID и permalink каждого. Проверить /?random и документированные фильтры category/tag/author; пустая категория, разрешённые custom post types, мультиязычный сайт. Для каждого ответа записать HTTP status и Location без автоматического follow, затем проверить разрешённый конечный URL, canonical, robots, sitemap и аналитику. Не требовать равномерного распределения на малой выборке. Не считать случайный endpoint постоянным canonical. Проверить холодный/прогретый CDN отдельно; cache key не должен смешивать разные фильтры, язык или приватные варианты. Если кеш фиксирует случайную цель, согласовать bypass для endpoint. Не раскрывать закрытые публикации.
+
+| Fixture | Ожидаемый контракт |
+| --- | --- |
+| Random public | Location ведёт к допустимой публичной публикации; статус сверить с dev note |
+| Empty selection | Штатный ответ, без loop или утечки закрытого контента |
+| Entity Fields/Actions | SEO-поля сохраняются, REST permissions и editor reload корректны |
+| Abilities API | required_capabilities: разрешённая роль проходит, анонимная/недостаточная получает отказ; PHP и REST сравниваются отдельно |
+| Input normalization | Пустой объект и массив сохраняют контракт; ошибочный тип отклонён |
+| Interactivity API | data-wp-html только для доверенного санитизированного HTML; безопасный текст не превращается в разметку; navigation без stale DOM |
+| PHP 8.6 | Activation, editor, REST, cron, checkout при наличии; warnings и fatal errors отдельно |
+
+Сценарии выполняются на синтетических данных. Для Abilities зарегистрировать минимальную read-only ability с capability и тестировать фактические permission checks, а не только наличие metadata. Для Entity Fields проверить сохранение и повторное открытие, для Entity Actions — отказ роли без разрешения. Для HTML использовать безвредные строки с угловыми скобками, не реальные вредоносные payload. Пример автоматизированного локального контракта: [fixture script](https://github.com/ichinya/seo_recipes/tree/docs/wp72-stable-2026-12-09/scripts/wp72-regression/check_redirect.py). Полный WordPress runtime, PHP 8.6 и редактор при подготовке не запускались.
+
+## Исторический developer preview (сентябрь 2026)
 
 По состоянию на **13 сентября 2026 года** WordPress 7.2 ещё находится в разработке. Beta 1 ожидается **20–22 октября**, финальный релиз — ориентировочно **8–10 декабря 2026 года**.
 

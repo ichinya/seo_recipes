@@ -147,6 +147,7 @@ python3 scripts/provider-status-snapshot/snapshot.py diff \
 
 ## Источники и связанные материалы
 
+- [Regression fixtures журналов 17 декабря: статусы, дедупликация и наблюдения](../testing/status-journal-regressions.md). Отдельная редакционная схема и 31 дополнительный офлайн-тест; формат capture/review этой страницы не изменяется.
 - [Методика журнала инцидентов SEO Recipes](../incidents/2026/coverage.md)
 - [Наблюдения Timeweb Cloud](../incidents/2026/timeweb-cloud.md)
 - [Работы и сообщения FirstVDS](../incidents/2026/firstvds.md)

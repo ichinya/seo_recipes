@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from intake import inventory, assess
 
@@ -20,6 +21,29 @@ class Intake(unittest.TestCase):
     def test_extra_file(self):
         (self.root/"note.txt").write_text("unreviewed")
         self.assertEqual(assess(self.root,self.release),"QUARANTINE")
+
+    def test_incomplete_directory_scan_is_quarantined(self):
+        private = self.root / "private"
+        private.mkdir()
+        (private / "note.txt").write_text("unreviewed")
+        scan = os.scandir
+
+        def guarded_scan(path):
+            if Path(path) == private:
+                raise PermissionError("directory unreadable")
+            return scan(path)
+
+        with patch("os.scandir", side_effect=guarded_scan):
+            self.assertEqual(assess(self.root, self.release), "QUARANTINE")
+
+    def test_nested_inventory_is_complete(self):
+        notes = self.root / "notes"
+        notes.mkdir()
+        (notes / "note.txt").write_text("reviewed")
+        self.release["files"] = inventory(self.root)
+        self.assertIn("notes/note.txt", self.release["files"])
+        self.assertEqual(assess(self.root, self.release), "ELIGIBLE_FOR_SEPARATE_RUNTIME_REVIEW")
+
     def test_symlink(self):
         (self.root/"link").symlink_to(self.root/"SKILL.md")
         self.assertEqual(assess(self.root,self.release),"QUARANTINE")

@@ -11,6 +11,7 @@ index: false
 - [Search Console в 2026 году](./search-console-2026.md)
 - [Региональные различия Google Search в 2026 году](./regional-search-experience-2026.md)
 - [Обновления ранжирования Google Search в 2026 году](./search-ranking-updates-2026.md)
+- [Обновления ранжирования Google Search в 2027 году](./search-ranking-updates-2027.md)
 
 - [404, 410 и soft 404](./404-410-soft-404.md)
 - [Валидация Sitemap](./sitemap-validation.md)
@@ -18,3 +19,4 @@ index: false
 - [Атрибуция Google AI UK](../analytics/google-ai-traffic-attribution.md)
 - [Обработка ошибок robots.txt](./robots-txt-error-handling.md)
 - [Диакритика в мультиязычном поиске](./multilingual-search.md)
+- [Developer Knowledge API — URI filter](./developer-knowledge-api.md)

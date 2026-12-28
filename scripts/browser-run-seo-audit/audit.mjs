@@ -1,3 +1,5 @@
+import { domainToUnicode } from 'node:url';
+
 /** Normalize IDNs using WHATWG URL, then validate DNS-label syntax (not DNS reachability). */
 function normalizeHostname(value) {
   if (typeof value !== 'string' || !value || /[\s\\/:@?#%*\[\]]/.test(value)) {
@@ -8,6 +10,7 @@ function normalizeHostname(value) {
   const label = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
   const tld = labels.at(-1);
   if (host.length > 253 || labels.length < 2 || labels.some((part) => !label.test(part))
+      || labels.some((part) => part.startsWith('xn--') && (!domainToUnicode(part) || domainToUnicode(part) === part))
       || !/^(?:[a-z]{2,63}|xn--[a-z0-9-]+)$/i.test(tld)
       || /(?:^|\.)(?:localhost|local|internal)$/i.test(host)) {
     throw new Error('Use a controlled public DNS hostname');
@@ -18,7 +21,8 @@ function normalizeHostname(value) {
 /** Small, trusted-site audit. No discovery, public URL input or credentials. */
 export function prepareConfig(input) {
   const origin = new URL(input.origin);
-  if (origin.protocol !== 'https:' || origin.username || origin.password || origin.port
+  const originHasUserInfo = origin.username.length > 0 || origin.password.length > 0;
+  if (origin.protocol !== 'https:' || originHasUserInfo || origin.port
       || origin.pathname !== '/' || origin.search || origin.hash) {
     throw new Error('Use a controlled public HTTPS origin without credentials, port or path');
   }
@@ -41,9 +45,13 @@ export function prepareConfig(input) {
   if (typeof input.readySelector !== 'string' || !input.readySelector.trim() || input.readySelector.length > 200) {
     throw new Error('Provide an application-specific ready selector');
   }
+  const contentMarker = input.contentMarker ?? null;
+  if (contentMarker !== null && (typeof contentMarker !== 'string' || !contentMarker.trim() || contentMarker.length > 500)) {
+    throw new Error('Use a short public content marker');
+  }
   return {
     origin: origin.origin, urls, readySelector: input.readySelector,
-    allowedDomains: [...new Set([originHostname, ...assetHosts])],
+    allowedDomains: [...new Set([originHostname, ...assetHosts])], contentMarker,
   };
 }
 
@@ -104,9 +112,12 @@ async function inspectPage(puppeteer, binding, sessionId, url, config) {
       httpStatus: response.status(), contentType: (headers['content-type'] ?? '').slice(0, 200),
       xRobotsTag: (headers['x-robots-tag'] ?? '').slice(0, 500),
       final: describeUrl(documentUrl), guardrailBlocked: headers['cf-mitigated'] === 'guardrails',
+      challenge: headers['cf-mitigated'] === 'challenge',
     };
     if (new URL(documentUrl).origin !== config.origin) {
       result.stage = 'unexpected-origin';
+    } else if (metadata.challenge || metadata.guardrailBlocked) {
+      result.stage = metadata.challenge ? 'interstitial' : 'guardrail';
     } else if (metadata.httpStatus !== 200) {
       result.stage = 'http-status';
     } else if (!/^(?:text\/html|application\/xhtml\+xml)(?:;|$)/i.test(metadata.contentType)) {
@@ -117,7 +128,7 @@ async function inspectPage(puppeteer, binding, sessionId, url, config) {
       await page.waitForSelector(config.readySelector);
       assertDocument();
       result.stage = 'extract';
-      const { documentUrl: extractedUrl, ...dom } = await page.evaluate(() => {
+      const { documentUrl: extractedUrl, ...dom } = await page.evaluate((expectedContentMarker) => {
         const values = (selector, attribute) => Array.from(document.querySelectorAll(selector))
           .slice(0, 10).map((node) => (node.getAttribute(attribute) ?? '').slice(0, 1000));
         const canonicals = document.querySelectorAll('link[rel~="canonical"]');
@@ -132,14 +143,20 @@ async function inspectPage(puppeteer, binding, sessionId, url, config) {
           googlebot: values('meta[name="googlebot" i]', 'content'),
           h1Count: document.querySelectorAll('h1').length,
           linkCount: document.querySelectorAll('a[href]').length,
+          contentMarkerMatched: expectedContentMarker === null ? null : (document.body?.textContent ?? '').includes(expectedContentMarker),
         };
-      });
+      }, config.contentMarker);
       assertDocument(extractedUrl);
       result.dom = { ...dom, canonicals: dom.canonicals.map((item) => ({
         empty: item.empty, target: item.empty ? null : describeUrl(item.resolved),
       })) };
-      result.state = 'collected';
-      result.stage = 'done';
+      if (config.contentMarker !== null && dom.contentMarkerMatched !== true) {
+        result.state = 'failed';
+        result.stage = 'content-marker';
+      } else {
+        result.state = 'collected';
+        result.stage = 'done';
+      }
     }
     Object.assign(result, metadata);
   } catch {
@@ -187,4 +204,34 @@ export async function runAudit(puppeteer, binding, input) {
   }
   report.finishedAt = new Date().toISOString();
   return report;
+}
+
+/** Compare collected DOM/response evidence with an explicit public-page baseline.
+ * This is not a full robots policy evaluator or a Google-selected canonical check.
+ */
+export function reviewSeoInvariants(page, expected) {
+  const issues = [];
+  const unknown = [];
+  if (page?.state !== 'collected') issues.push('document_not_collected');
+  if (page?.httpStatus !== 200 || page?.challenge === true || page?.guardrailBlocked === true) issues.push('content_response_not_qualified');
+  if (page?.dom?.contentMarkerMatched !== true) (page?.dom?.contentMarkerMatched === false ? issues : unknown).push('content_marker_unconfirmed');
+  if (typeof expected?.title !== 'string' || typeof page?.dom?.title !== 'string') unknown.push('title_unknown');
+  else if (page.dom.title !== expected.title) issues.push('title_changed');
+  if (page?.dom?.canonicalCount !== 1) issues.push('canonical_count_not_one');
+  const canonical = page?.dom?.canonicals?.[0];
+  const baseline = typeof expected?.canonical === 'string' ? describeUrl(expected.canonical) : null;
+  if (canonical?.empty === true) issues.push('canonical_empty');
+  else if (!baseline || !canonical?.target || [baseline, canonical.target].some(url => url.hasQuery || url.hasFragment || url.truncated)) unknown.push('canonical_not_comparable');
+  else if (canonical.target.url !== baseline.url) issues.push('canonical_changed');
+  const normalize = values => Array.isArray(values) && values.every(value => typeof value === 'string') ?
+    [...new Set(values.flatMap(value => value.toLowerCase().split(/[\s,]+/)).filter(Boolean))].sort() : null;
+  for (const field of ['robots', 'googlebot']) {
+    const observed = normalize(page?.dom?.[field]);
+    const wanted = normalize(expected?.[field]);
+    if (!observed || !wanted) unknown.push(`${field}_unknown`);
+    else if (JSON.stringify(observed) !== JSON.stringify(wanted)) issues.push(`${field}_changed`);
+  }
+  if (typeof page?.xRobotsTag !== 'string' || typeof expected?.xRobotsTag !== 'string') unknown.push('x_robots_tag_unknown');
+  else if (page.xRobotsTag.trim().toLowerCase() !== expected.xRobotsTag.trim().toLowerCase()) issues.push('x_robots_tag_changed');
+  return { verdict: issues.length ? 'FAIL' : unknown.length ? 'UNKNOWN' : 'PASS', issues, unknown };
 }

@@ -1,0 +1,679 @@
+{
+  "schema_version": 1,
+  "fixture_kind": "editor_reviewed_source_facts",
+  "checked_on": "2026-12-17",
+  "records": [
+    {
+      "provider": "firstvds",
+      "id": "local:2026-12-16:cyber-backup:09:04",
+      "identity_kind": "local",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Закрыто / сервис доступен",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": null,
+      "times": {
+        "published_at": null,
+        "last_update_at": null,
+        "closed_at": null,
+        "impact_started_at": null,
+        "impact_ended_at": null
+      },
+      "scope": "Кибер Бэкап: ограничения при плановых работах",
+      "source_urls": [
+        "https://firstvds.live/"
+      ],
+      "source_clock": {
+        "opened": "2026-12-16T09:04",
+        "closed": "2026-12-16T09:57"
+      },
+      "document": "docs/hosting/incidents/2026/firstvds-december.md",
+      "note": "Буквальные часы панели, пояс не установлен. Публикации не являются клиентским downtime; локальный ключ не является ID провайдера."
+    },
+    {
+      "provider": "firstvds",
+      "id": "local:2026-12-16:l142arm:11:18",
+      "identity_kind": "local",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Закрыто / сервис доступен",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": null,
+      "times": {
+        "published_at": null,
+        "last_update_at": null,
+        "closed_at": null,
+        "impact_started_at": null,
+        "impact_ended_at": null
+      },
+      "scope": "Москва l142arm: недоступен один узел",
+      "source_urls": [
+        "https://firstvds.live/"
+      ],
+      "source_clock": {
+        "opened": "2026-12-16T11:18",
+        "closed": "2026-12-16T11:22"
+      },
+      "document": "docs/hosting/incidents/2026/firstvds-december.md",
+      "note": "Буквальные часы панели, пояс не установлен. Публикации не являются клиентским downtime; локальный ключ не является ID провайдера."
+    },
+    {
+      "provider": "firstvds",
+      "id": "local:2026-12-16:k1338ns:17:10",
+      "identity_kind": "local",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Закрыто / сервис доступен",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": null,
+      "times": {
+        "published_at": null,
+        "last_update_at": null,
+        "closed_at": null,
+        "impact_started_at": null,
+        "impact_ended_at": null
+      },
+      "scope": "Москва k1338ns: недоступен один узел",
+      "source_urls": [
+        "https://firstvds.live/"
+      ],
+      "source_clock": {
+        "opened": "2026-12-16T17:10",
+        "closed": "2026-12-16T17:12"
+      },
+      "document": "docs/hosting/incidents/2026/firstvds-december.md",
+      "note": "Буквальные часы панели, пояс не установлен. Публикации не являются клиентским downtime; локальный ключ не является ID провайдера."
+    },
+    {
+      "provider": "firstvds",
+      "id": "local:2026-12-13:k1339ns:04:30",
+      "identity_kind": "local",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Закрыто / сервис доступен",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": null,
+      "times": {
+        "published_at": null,
+        "last_update_at": null,
+        "closed_at": null,
+        "impact_started_at": null,
+        "impact_ended_at": null
+      },
+      "scope": "Москва k1339ns: отдельный эпизод от 07.12",
+      "source_urls": [
+        "https://firstvds.live/"
+      ],
+      "source_clock": {
+        "opened": "2026-12-13T04:30",
+        "closed": "2026-12-13T06:01"
+      },
+      "document": "docs/hosting/incidents/2026/firstvds-december.md",
+      "note": "Буквальные часы панели, пояс не установлен. Публикации не являются клиентским downtime; локальный ключ не является ID провайдера."
+    },
+    {
+      "provider": "firstvds",
+      "id": "local:2026-12-15:site-monitoring:10:19",
+      "identity_kind": "local",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Закрыто / сервис доступен",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "source_timezone": null,
+      "times": {
+        "published_at": null,
+        "last_update_at": null,
+        "closed_at": null,
+        "impact_started_at": null,
+        "impact_ended_at": null
+      },
+      "scope": "Обновление сервиса мониторинга сайтов",
+      "source_urls": [
+        "https://firstvds.live/"
+      ],
+      "source_clock": {
+        "opened": "2026-12-15T10:19",
+        "closed": "2026-12-15T10:34"
+      },
+      "document": "docs/hosting/incidents/2026/firstvds-december.md",
+      "note": "Буквальные часы панели, пояс не установлен. Публикации не являются клиентским downtime; локальный ключ не является ID провайдера."
+    },
+    {
+      "provider": "firstvds",
+      "id": "local:maintenance:cyber-backup:2026-12-16",
+      "identity_kind": "local",
+      "kind": "maintenance",
+      "status": "SCHEDULED",
+      "provider_status": "Запланировано",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "source_timezone": "MSK UTC+3",
+      "times": {
+        "scheduled_start": "2026-12-16T09:00+03:00",
+        "scheduled_end": "2026-12-16T13:00+03:00"
+      },
+      "scope": "Обновление Кибер Бэкап Облачный до 26.11",
+      "source_urls": [
+        "https://firstvds.live/works"
+      ],
+      "document": "docs/hosting/incidents/2026/firstvds-december.md",
+      "note": "Архив 17.12 показывает 4 часа и служебную отметку Запланировано 17.12 03:04 без установленного пояса. Закрытие отдельного ограничения 09:57 не подтверждает завершение всего окна."
+    },
+    {
+      "provider": "selectel",
+      "id": "417508",
+      "identity_kind": "upstream",
+      "kind": "maintenance",
+      "status": "SCHEDULED",
+      "provider_status": "Scheduled",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "source_timezone": "MSK UTC+3",
+      "times": {
+        "published_at": "2026-12-16T14:45+03:00",
+        "last_update_at": "2026-12-16T14:45+03:00",
+        "scheduled_start": "2026-12-17T20:00+03:00",
+        "scheduled_end": "2026-12-17T22:00+03:00"
+      },
+      "scope": "ru-3a/ru-3b/ru-3c; Network; облачные роутеры",
+      "source_urls": [
+        "https://selectel.live/incidents/417508"
+      ],
+      "document": "docs/hosting/changes/2026/selectel-december.md",
+      "note": "Плановое обслуживание; перерывы сети не ожидаются. Двухчасовое окно не является downtime."
+    },
+    {
+      "provider": "selectel",
+      "id": "416732",
+      "identity_kind": "upstream",
+      "kind": "maintenance",
+      "status": "SCHEDULED",
+      "provider_status": "Scheduled",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "source_timezone": "MSK UTC+3",
+      "times": {
+        "published_at": "2026-12-11T21:25+03:00",
+        "last_update_at": "2026-12-11T21:25+03:00",
+        "scheduled_start": "2026-12-14T22:00+03:00",
+        "scheduled_end": "2026-12-15T08:00+03:00"
+      },
+      "scope": "ru-9a; только указанные ресурсы с публичным доступом",
+      "source_urls": [
+        "https://selectel.live/incidents/416732"
+      ],
+      "document": "docs/hosting/changes/2026/selectel-december.md",
+      "note": "По прогнозу два перерыва до 10 секунд. После истечения окна карточка всё ещё Scheduled, Completed не опубликован."
+    },
+    {
+      "provider": "selectel",
+      "id": "416481",
+      "identity_kind": "upstream",
+      "kind": "maintenance",
+      "status": "SCHEDULED",
+      "provider_status": "Scheduled",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "source_timezone": "MSK UTC+3",
+      "times": {
+        "published_at": "2026-12-10T21:45+03:00",
+        "last_update_at": "2026-12-10T21:45+03:00",
+        "scheduled_start": "2026-12-11T10:00+03:00",
+        "scheduled_end": "2026-12-11T12:00+03:00"
+      },
+      "scope": "Veeam vac.selectel.ru и vcc.selectel.ru; активные backup/restore",
+      "source_urls": [
+        "https://selectel.live/incidents/416481"
+      ],
+      "document": "docs/hosting/changes/2026/selectel-december.md",
+      "note": "Ожидаемое прерывание заданий не равно измеренному простою. Финал не опубликован."
+    },
+    {
+      "provider": "selectel",
+      "id": "416363",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": "MSK UTC+3",
+      "times": {
+        "published_at": "2026-12-10T12:04+03:00",
+        "last_update_at": "2026-12-10T12:24+03:00",
+        "closed_at": "2026-12-10T12:24+03:00"
+      },
+      "scope": "DNS s3.storage.selcloud.ru; RU-1/RU-3/RU-7/RU-6",
+      "source_urls": [
+        "https://selectel.live/incidents/416363?lang=ru"
+      ],
+      "document": "docs/hosting/incidents/2026/selectel-december.md",
+      "note": "Отметки минутной точности; панель сообщает 20 минут 42 секунды. Нет доказательства отказа всего S3."
+    },
+    {
+      "provider": "selectel",
+      "id": "416433",
+      "identity_kind": "upstream",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Information",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "source_timezone": "MSK UTC+3",
+      "times": {
+        "published_at": "2026-12-10T17:41+03:00",
+        "last_update_at": "2026-12-10T17:41+03:00"
+      },
+      "scope": "Новые заказы и продления; указанные VDS SKU и пулы",
+      "source_urls": [
+        "https://selectel.live/info_notices/416433",
+        "https://files.selectel.ru/docs/ru/Selectel_Prices_130127.pdf"
+      ],
+      "announced_on": "2026-12-10",
+      "effective_on": "2027-01-13",
+      "document": "docs/hosting/changes/2026/selectel-december.md",
+      "note": "Объявление тарифов, не авария и не изменение всех услуг на одинаковый процент."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "wrbc2p0sf9a0",
+      "identity_kind": "upstream",
+      "kind": "maintenance",
+      "status": "IN_PROGRESS",
+      "provider_status": "In Progress (последняя подтверждённая история)",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "source_timezone": "UTC",
+      "times": {
+        "last_update_at": "2026-12-16T23:00Z",
+        "scheduled_start": "2026-12-16T23:00Z",
+        "scheduled_end": "2026-12-17T06:00Z"
+      },
+      "scope": "DME (Moscow), плановое обслуживание",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/history?service=API",
+        "https://www.cloudflarestatus.com/?t=1"
+      ],
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Прямая карточка недоступна, более новый active API не содержит DME. Исчезновение записи не доказывает Completed; финал неизвестен."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "2hl14p91ajik",
+      "identity_kind": "upstream",
+      "kind": "maintenance",
+      "status": "COMPLETED",
+      "provider_status": "Completed",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-10T02:42Z",
+        "last_update_at": "2026-12-11T04:30Z",
+        "closed_at": "2026-12-11T04:30Z",
+        "scheduled_start": "2026-12-10T23:00Z",
+        "scheduled_end": "2026-12-11T04:30Z"
+      },
+      "scope": "DME (Moscow), отдельное окно 10–11 декабря",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/2hl14p91ajik"
+      ],
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Плановое окно; reroute/latency/PNI/CNI возможны, клиентский downtime не измерен. Не объединять с DME 16–17.12."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "228mnyxy3xlo",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-16T16:20Z",
+        "last_update_at": "2026-12-16T18:12Z",
+        "closed_at": "2026-12-16T18:12Z",
+        "impact_started_at": "2026-12-16T10:20Z",
+        "impact_ended_at": null
+      },
+      "scope": "Magic Transit; Advanced TCP Protection enabled; São Paulo GRU",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/228mnyxy3xlo"
+      ],
+      "document": "docs/info/internet-providers-network-2026.md",
+      "impact_start_precision": "approximate",
+      "note": "Impact примерно с 10:20; Monitoring 16:51, Resolved 18:12. Время закрытия не является измеренной границей клиентского воздействия; другие локации не затронуты по провайдеру."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "p99730j8ttvg",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-16T18:10Z",
+        "last_update_at": "2026-12-16T19:45Z",
+        "closed_at": "2026-12-16T19:45Z"
+      },
+      "scope": "R2 Object Storage uploads; San Jose / Phoenix",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/p99730j8ttvg"
+      ],
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "В первом Monitoring 18:10 ошибки записи уже вернулись к норме. Фактическое начало и конец воздействия неизвестны; не записывать 95 минут downtime."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "6owxhywx68cl",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "CANCELLED_NO_CUSTOMER_IMPACT",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "none",
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-16T08:09Z",
+        "last_update_at": "2026-12-16T09:29Z",
+        "closed_at": "2026-12-16T09:29Z"
+      },
+      "scope": "R2 Chicago ORD",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/6owxhywx68cl"
+      ],
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Итоговый текст провайдера отменяет инцидент: no customer impact. Сырой статус Resolved сохранён; 80 минут сообщений не означают аварию."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "21nr44vfl9we",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-13T11:16Z",
+        "last_update_at": "2026-12-13T11:16Z",
+        "closed_at": "2026-12-13T11:00Z",
+        "impact_started_at": "2026-12-13T10:56Z",
+        "impact_ended_at": "2026-12-13T11:00Z"
+      },
+      "scope": "CDG Paris; HTTP errors",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/21nr44vfl9we"
+      ],
+      "document": "docs/info/internet-providers-network-2026.md",
+      "impact_start_precision": "exact",
+      "note": "Ретроспективная публикация 11:16 о воздействии 10:56–11:00. Не продолжать воздействие до публикации и не объединять с CDG 09.12."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "opouehn312z5",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-15T18:34Z",
+        "last_update_at": "2026-12-15T18:47Z",
+        "closed_at": "2026-12-15T18:47Z"
+      },
+      "scope": "Workers API / configuration in Dashboard; deployment",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/opouehn312z5"
+      ],
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Monitoring 18:42; уже работающие Workers не затронуты по провайдеру. Control plane отдельно от data plane."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "v7x1svm4k0n6",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-15T16:23Z",
+        "last_update_at": "2026-12-15T23:22Z",
+        "closed_at": "2026-12-15T23:22Z"
+      },
+      "scope": "AI Gateway unified billing; Meta models; HTTP 503",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/v7x1svm4k0n6"
+      ],
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Область только Meta models через unified billing; не весь Workers AI. Интервал сообщений, фактическое клиентское воздействие не измерено."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-16:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Локальные измерения; country Operational в отдельном снимке",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "source_timezone": "UTC",
+      "times": {},
+      "scope": "Измеренные адреса и traceroute; RU city aggregates",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "metrics": {
+        "latency_city_count": 5,
+        "traceroute_city_count": 4,
+        "unresponsive_city_count": 1
+      },
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Latency: Kotlovka/Kursk/Yekaterinburg и другие; traceroute: Ufa/Yekaterinburg/Omsk и другие; no responses: Barnaul. Пересекающиеся множества не суммировать, outage страны или оператора не доказан."
+    },
+    {
+      "provider": "taucloud",
+      "id": "local:beeline:ufo:2026-12-17",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Режим включён в паре Билайн × УФО",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "source_timezone": "MSK UTC+3",
+      "times": {
+        "last_update_at": "2026-12-17T07:46+03:00"
+      },
+      "scope": "Хотя бы одна модемная точка УФО, не все абоненты",
+      "source_urls": [
+        "https://www.taucloud.ru/belye-spiski/karta"
+      ],
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Последнее переключение в таблице 13.12 07:29. Перечень городов округа не доказывает расположение модема; не продолжение домашнего сбоя Билайн 8–10.12."
+    },
+    {
+      "provider": "ionos",
+      "id": "w32zmnpd5stp",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "UNRESOLVED",
+      "provider_status": "Update",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-12T12:18Z",
+        "last_update_at": "2026-12-12T21:26Z"
+      },
+      "scope": "DE/TXL: subset compute hosts, VM storage mapping, provisioning одного кластера",
+      "source_urls": [
+        "https://status.ionos.cloud/incidents/w32zmnpd5stp"
+      ],
+      "document": "docs/hosting/incidents/2026/ionos-december.md",
+      "note": "После 13:04 восстановления сети и 15:22 восстановления VM появилось обновление 21:26 о storage mapping и паузе provisioning. Resolved и RCA не опубликованы."
+    },
+    {
+      "provider": "ionos",
+      "id": "4nsxpgcdnrjc",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-11T19:16Z",
+        "last_update_at": "2026-12-11T19:40Z",
+        "closed_at": "2026-12-11T19:40Z"
+      },
+      "scope": "Data Center Designer management interface",
+      "source_urls": [
+        "https://status.ionos.cloud/incidents/4nsxpgcdnrjc"
+      ],
+      "document": "docs/hosting/incidents/2026/ionos-december.md",
+      "note": "Monitoring 19:36 после rollback ошибочного firewall изменения. Это не доказательство недоступности трафика всех VM."
+    },
+    {
+      "provider": "ionos",
+      "id": "8pzb4n5kmcnl",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": "UTC",
+      "times": {
+        "last_update_at": "2026-12-11T07:22Z",
+        "closed_at": "2026-12-11T07:22Z"
+      },
+      "scope": "Managed Kubernetes control plane; прежняя ноябрьская карточка",
+      "source_urls": [
+        "https://status.ionos.cloud/incidents/8pzb4n5kmcnl"
+      ],
+      "document": "docs/hosting/incidents/2026/ionos-november.md",
+      "note": "Monitoring 10.12 15:30; Resolved 11.12 07:22. Обновляется прежний event ID, не создаётся второй инцидент."
+    },
+    {
+      "provider": "ionos",
+      "id": "5wm6hxsyvsmf",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "MONITORING",
+      "provider_status": "Monitoring",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": "UTC",
+      "times": {
+        "last_update_at": "2026-12-10T16:57Z"
+      },
+      "scope": "VPN Gateway / network provisioning; прежняя ноябрьская карточка",
+      "source_urls": [
+        "https://status.ionos.cloud/incidents/5wm6hxsyvsmf"
+      ],
+      "document": "docs/hosting/incidents/2026/ionos-november.md",
+      "note": "Восстановление сервиса заявлено, Resolved не опубликован. Следующее изменение старых network components может вызвать обновление с перерывом 3–5 минут; это прогноз, не новый измеренный downtime."
+    },
+    {
+      "provider": "ionos",
+      "id": "mhqy2qxhjvp9",
+      "identity_kind": "upstream",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Scheduled / Update",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-08T07:33Z",
+        "last_update_at": "2026-12-08T16:31Z"
+      },
+      "scope": "PostgreSQL 14 deprecation; DBaaS management API",
+      "source_urls": [
+        "https://status.ionos.cloud/incidents/mhqy2qxhjvp9"
+      ],
+      "announced_on": "2026-12-08",
+      "effective_on": "2026-12-31",
+      "document": "docs/hosting/info/ionos-dbaas-migrations-2026.md",
+      "note": "Прогноз восстановления API 12.12 не подтверждён отдельным финалом; Operational snapshot не доказывает возможность version upgrade."
+    },
+    {
+      "provider": "timeweb-cloud",
+      "id": "local:database-creation:2026-12-13",
+      "identity_kind": "local",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": "MSK UTC+3",
+      "times": {
+        "published_at": "2026-12-13T04:56+03:00",
+        "last_update_at": "2026-12-13T06:27+03:00",
+        "closed_at": "2026-12-13T06:27+03:00"
+      },
+      "scope": "Создание БД; SPB-1/SPB-3/SPB-4/AMS-1/MSK-1/FRA-1",
+      "source_urls": [
+        "https://timeweb.cloud/live?tab=1"
+      ],
+      "document": "docs/hosting/incidents/2026/timeweb-cloud.md",
+      "note": "Проблемы создания БД; не отказ всех существующих БД или VM. Отдельно от компонентных снимков SPB-3."
+    },
+    {
+      "provider": "timeweb-cloud",
+      "id": "local:component-snapshot:2026-12-17",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Все перечисленные сервисы доступны",
+      "evidence": "provider_snapshot",
+      "impact": "unknown",
+      "source_timezone": "UTC",
+      "times": {},
+      "scope": "SPB-3 VM/DBaaS/routed networks; BUF-2 VM/dedicated",
+      "source_urls": [
+        "https://timeweb.cloud/live"
+      ],
+      "document": "docs/hosting/incidents/2026/timeweb-cloud.md",
+      "note": "Снимок 17.12 не устанавливает переходы после 10.12 и непрерывность состояния между ними; не замена карточки создания БД 13.12."
+    },
+    {
+      "provider": "netangels",
+      "id": "local:ai-studio-agreement:2026-12-11",
+      "identity_kind": "local",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Опубликовано; вступает в силу 21.12.2026",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "source_timezone": "UTC",
+      "times": {},
+      "scope": "AI Studio agreement; VDS оценка отдельно",
+      "source_urls": [
+        "https://www.netangels.ru/company/news/2026/aistudio-novoe-soglashenie/",
+        "https://media.netangels.ru/public/website/docs/ai_studio_agreement.pdf"
+      ],
+      "announced_on": "2026-12-11",
+      "effective_on": "2026-12-21",
+      "document": "docs/hosting/testing/netangels-ai-studio-qualification.md",
+      "note": "Local-only, pinned/rolling и лимиты требуют квалификации. Реальные API-тесты NOTRUN."
+    }
+  ]
+}

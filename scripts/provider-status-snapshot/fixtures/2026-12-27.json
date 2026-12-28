@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "fixture_kind": "editor_reviewed_source_facts",
+  "checked_on": "2026-12-27",
+  "records": [
+    {
+      "provider": "selectel",
+      "id": "418911",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "UNRESOLVED",
+      "provider_status": "Issue",
+      "source_urls": [
+        "https://selectel.live/incidents/418911"
+      ],
+      "scope": "Minor, Bare Metal Services / Dedicated Servers, possible difficulty ordering 1C licenses",
+      "evidence": "provider_notice",
+      "impact": "possible",
+      "document": "docs/hosting/incidents/2026/selectel-december.md",
+      "times": {
+        "published_at": "2026-12-25T13:17+03:00",
+        "last_update_at": "2026-12-25T13:17+03:00",
+        "closed_at": null
+      },
+      "source_timezone": "MSK UTC+3",
+      "source_updated_at": "2026-12-25T13:17+03:00",
+      "checked_at": "2026-12-27T05:39:54+00:00",
+      "note": "No independent uptime or customer impact interval measured."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "51k7cxbjprwx",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/51k7cxbjprwx"
+      ],
+      "scope": "Dashboard unavailable for some users, data plane unaffected. Identified, Monitoring 22:18 UTC, Resolved.",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {
+        "published_at": "2026-12-26T21:54Z",
+        "last_update_at": "2026-12-26T22:28Z",
+        "closed_at": "2026-12-26T22:28Z"
+      },
+      "source_timezone": "UTC",
+      "source_updated_at": "2026-12-26T22:28Z",
+      "checked_at": "2026-12-27T05:39:54+00:00",
+      "note": "No independent uptime or customer impact interval measured."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-26:yekaterinburg:19:50",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "likely power",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "scope": "yekaterinburg 2026-12-26 19:50–20:50 UTC, cause and operator unconfirmed",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2026-12-27T05:39:54+00:00",
+      "note": "No independent uptime or customer impact interval measured."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-26:bryansk:15:27",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "connectivity",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "scope": "bryansk 2026-12-26 15:27–16:27 UTC, cause and operator unconfirmed",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2026-12-27T05:39:54+00:00",
+      "note": "No independent uptime or customer impact interval measured."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-24:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurements",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "scope": "Russia city measurements, 24 December UTC",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2026-12-27T05:39:54+00:00",
+      "note": "No independent uptime or customer impact interval measured.",
+      "metrics": {
+        "latency_city_count": 11,
+        "traceroute_city_count": 6,
+        "unresponsive_city_count": null
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-25:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurements",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "scope": "Russia city measurements, 25 December UTC",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2026-12-27T05:39:54+00:00",
+      "note": "No independent uptime or customer impact interval measured.",
+      "metrics": {
+        "latency_city_count": 3,
+        "traceroute_city_count": 4,
+        "unresponsive_city_count": 2
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-26:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurements",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "scope": "Russia city measurements, 26 December UTC",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2026-12-27T05:39:54+00:00",
+      "note": "Morning digest 3/5/null. Source on review lists Belgorod as unresponsive.",
+      "metrics": {
+        "latency_city_count": 3,
+        "traceroute_city_count": 5,
+        "unresponsive_city_count": 1
+      }
+    }
+  ]
+}

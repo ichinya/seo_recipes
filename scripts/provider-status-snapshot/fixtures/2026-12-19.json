@@ -1,0 +1,462 @@
+{
+  "schema_version": 1,
+  "fixture_kind": "editor_reviewed_source_facts",
+  "checked_on": "2026-12-19",
+  "records": [
+    {
+      "provider": "firstvds",
+      "id": "local:2026-12-17:k135nt:14:14",
+      "identity_kind": "local",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Инцидент закрыт / соединение доступно",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "k135nt",
+      "source_urls": [
+        "https://firstvds.live/"
+      ],
+      "source_timezone": null,
+      "times": {},
+      "document": "docs/hosting/incidents/2026/firstvds-december.md",
+      "note": "Literal panel times; impact duration and time zone unconfirmed.",
+      "source_clock": {
+        "opened": "2026-12-17T14:14",
+        "closed": "2026-12-17T17:54"
+      }
+    },
+    {
+      "provider": "firstvds",
+      "id": "local:2026-12-18:ahost-node:03:12",
+      "identity_kind": "local",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Инцидент закрыт / соединение доступно",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "ahost-node",
+      "source_urls": [
+        "https://firstvds.live/"
+      ],
+      "source_timezone": null,
+      "times": {},
+      "document": "docs/hosting/incidents/2026/firstvds-december.md",
+      "note": "Literal panel times; impact duration and time zone unconfirmed.",
+      "source_clock": {
+        "opened": "2026-12-18T03:12",
+        "closed": "2026-12-18T03:14"
+      }
+    },
+    {
+      "provider": "firstvds",
+      "id": "local:2026-12-18:ahost-maintenance-restriction:05:06",
+      "identity_kind": "local",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Инцидент закрыт / соединение доступно",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "ahost-maintenance-restriction",
+      "source_urls": [
+        "https://firstvds.live/"
+      ],
+      "source_timezone": null,
+      "times": {},
+      "document": "docs/hosting/incidents/2026/firstvds-december.md",
+      "note": "Literal panel times; impact duration and time zone unconfirmed.",
+      "source_clock": {
+        "opened": "2026-12-18T05:06",
+        "closed": "2026-12-18T05:09"
+      }
+    },
+    {
+      "provider": "firstvds",
+      "id": "local:maintenance:virtualization:2026-12-18",
+      "identity_kind": "local",
+      "kind": "maintenance",
+      "status": "SCHEDULED",
+      "provider_status": "Запланировано",
+      "evidence": "provider_notice",
+      "impact": "possible",
+      "scope": "Virtualization nodes",
+      "source_urls": [
+        "https://www.firstvds.live/?from=2026-12-08"
+      ],
+      "source_timezone": "Europe/Moscow",
+      "times": {
+        "scheduled_start": "2026-12-18T04:00+03:00",
+        "scheduled_end": "2026-12-18T17:00+03:00"
+      },
+      "document": "docs/hosting/incidents/2026/firstvds-december.md",
+      "note": "Up to 30 minutes forecast; planned window is not measured downtime. No completion verified."
+    },
+    {
+      "provider": "firstvds",
+      "id": "local:maintenance:virtualization:2026-12-22",
+      "identity_kind": "local",
+      "kind": "maintenance",
+      "status": "SCHEDULED",
+      "provider_status": "Запланировано",
+      "evidence": "provider_notice",
+      "impact": "possible",
+      "scope": "Virtualization nodes",
+      "source_urls": [
+        "https://firstvds.live/"
+      ],
+      "source_timezone": "Europe/Moscow",
+      "times": {
+        "scheduled_start": "2026-12-22T04:00+03:00",
+        "scheduled_end": "2026-12-22T17:00+03:00"
+      },
+      "document": "docs/hosting/incidents/2026/firstvds-december.md",
+      "note": "Up to 30 minutes forecast; planned window is not measured downtime. No completion verified."
+    },
+    {
+      "provider": "selectel",
+      "id": "417713",
+      "identity_kind": "upstream",
+      "kind": "maintenance",
+      "status": "SCHEDULED",
+      "provider_status": "Scheduled",
+      "evidence": "provider_notice",
+      "impact": "possible",
+      "scope": "VDS ru-5 / vscale network redundancy N+0",
+      "source_urls": [
+        "https://selectel.live/incidents/417713"
+      ],
+      "source_timezone": "Europe/Moscow",
+      "times": {
+        "published_at": "2026-12-17T10:11+03:00",
+        "scheduled_start": "2026-12-17T11:00+03:00",
+        "scheduled_end": "2026-12-17T20:00+03:00"
+      },
+      "document": "docs/hosting/changes/2026/selectel-december.md",
+      "note": "Past window still Scheduled; no source closure."
+    },
+    {
+      "provider": "selectel",
+      "id": "418013",
+      "identity_kind": "upstream",
+      "kind": "maintenance",
+      "status": "SCHEDULED",
+      "provider_status": "Scheduled",
+      "evidence": "provider_notice",
+      "impact": "possible",
+      "scope": "Cloud Director management, vCAV and Veeam; VM/network data plane unaffected per provider",
+      "source_urls": [
+        "https://selectel.live/incidents/418013"
+      ],
+      "source_timezone": "Europe/Moscow",
+      "times": {
+        "published_at": "2026-12-18T17:05+03:00",
+        "scheduled_start": "2026-12-23T21:00+03:00",
+        "scheduled_end": "2026-12-24T04:00+03:00"
+      },
+      "document": "docs/hosting/changes/2026/selectel-december.md",
+      "note": "Future maintenance; no customer tests run."
+    },
+    {
+      "provider": "selectel",
+      "id": "417825",
+      "identity_kind": "upstream",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Information",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "scope": "Bank transfers over holiday period",
+      "source_urls": [
+        "https://selectel.live/info_notices/417825"
+      ],
+      "source_timezone": "Europe/Moscow",
+      "times": {
+        "published_at": "2026-12-17T18:00+03:00"
+      },
+      "document": "docs/hosting/changes/2026/selectel-december.md",
+      "note": "Transfers December 30–January 10 processed January 11; not an outage.",
+      "announced_on": "2026-12-17",
+      "effective_on": "2026-12-30"
+    },
+    {
+      "provider": "ionos",
+      "id": "w32zmnpd5stp",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-12T12:18Z",
+        "last_update_at": "2026-12-17T10:12Z",
+        "closed_at": "2026-12-17T10:12Z"
+      },
+      "scope": "DE/TXL: subset compute hosts, VM storage mapping, provisioning одного кластера",
+      "source_urls": [
+        "https://status.ionos.cloud/incidents/w32zmnpd5stp"
+      ],
+      "document": "docs/hosting/incidents/2026/ionos-december.md",
+      "note": "Explicit provider closure; RCA still pending. Historical December 17 snapshot retained."
+    },
+    {
+      "provider": "ionos",
+      "id": "2vztkk5nmmc6",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "European Kubernetes control plane API; workloads unaffected per provider",
+      "source_urls": [
+        "https://status.ionos.cloud/incidents/2vztkk5nmmc6"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-14T13:26Z",
+        "last_update_at": "2026-12-15T12:58Z",
+        "closed_at": "2026-12-15T12:58Z"
+      },
+      "document": "docs/hosting/incidents/2026/ionos-december.md",
+      "note": "Separate event from 8pzb4n5kmcnl; message interval is not workload downtime."
+    },
+    {
+      "provider": "ionos",
+      "id": "7sgnw6hgg9jh",
+      "identity_kind": "upstream",
+      "kind": "maintenance",
+      "status": "COMPLETED",
+      "provider_status": "Completed",
+      "evidence": "provider_notice",
+      "impact": "possible",
+      "scope": "Cloud DNS management API; authoritative resolution unaffected per provider",
+      "source_urls": [
+        "https://status.ionos.cloud/incidents/7sgnw6hgg9jh"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-14T11:51Z",
+        "scheduled_start": "2026-12-14T14:00Z",
+        "scheduled_end": "2026-12-14T16:00Z",
+        "last_update_at": "2026-12-14T16:00Z",
+        "closed_at": "2026-12-14T16:00Z"
+      },
+      "document": "docs/hosting/incidents/2026/ionos-december.md",
+      "note": "Up to three minutes forecast management interruption; no measured impact interval."
+    },
+    {
+      "provider": "ionos",
+      "id": "bbz9f4sxmfx2",
+      "identity_kind": "upstream",
+      "kind": "maintenance",
+      "status": "COMPLETED",
+      "provider_status": "Completed",
+      "evidence": "provider_notice",
+      "impact": "possible",
+      "scope": "Services underlying NAT Gateways and Load Balancers",
+      "source_urls": [
+        "https://status.ionos.cloud/incidents/bbz9f4sxmfx2"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-15T14:32Z",
+        "last_update_at": "2026-12-19T05:00Z",
+        "closed_at": "2026-12-19T05:00Z"
+      },
+      "document": "docs/hosting/incidents/2026/ionos-december.md",
+      "note": "In progress notice Dec15 17:00; nightly planned windows20:00–05:00; connection interruption forecast3–5min, not continuous outage."
+    },
+    {
+      "provider": "ionos-com",
+      "id": "5vzpcwpj8wcz",
+      "identity_kind": "upstream",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Identified",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "scope": "PHP security update rollout on managed hosting; self-managed VPS/dedicated responsibility",
+      "source_urls": [
+        "https://www.ionos-status.com/incidents/5vzpcwpj8wcz"
+      ],
+      "source_timezone": "America/New_York",
+      "times": {
+        "published_at": "2026-12-17T11:10-05:00"
+      },
+      "document": "docs/hosting/incidents/2026/ionos-december.md",
+      "note": "Security notice, not evidence of exploitation or a provider-wide outage.",
+      "announced_on": "2026-12-17"
+    },
+    {
+      "provider": "cloudflare",
+      "id": "kd9clyqk8rp5",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "HTTP response times including cache; some R2 409",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/kd9clyqk8rp5"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-17T17:15Z",
+        "last_update_at": "2026-12-18T17:12Z",
+        "closed_at": "2026-12-18T17:12Z"
+      },
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Identified18Dec02:33; fix deployment planned06:00. Client499 is not independently attributed."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "yjleq6nkou95",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "Parts of Asia Pacific network",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/yjleq6nkou95"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-17T12:29Z",
+        "last_update_at": "2026-12-18T05:26Z",
+        "closed_at": "2026-12-18T05:26Z"
+      },
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Monitoring17Dec12:52; no global outage inferred."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "2m7q8p369qhi",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "Mumbai and New Delhi latency/packet loss",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/2m7q8p369qhi"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-18T06:34Z",
+        "last_update_at": "2026-12-18T06:54Z",
+        "closed_at": "2026-12-18T06:54Z"
+      },
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Monitoring06:41; distinct from earlier APAC event."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "qknwl1v68721",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "INVESTIGATING",
+      "provider_status": "Investigating",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "WARP dedicated egress IP geolocation by some third-party services",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/qknwl1v68721"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-18T07:25Z",
+        "last_update_at": "2026-12-18T07:26Z"
+      },
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Page refresh/update time differs from public notice. No closure; not all WARP clients or HTTP connectivity."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-17:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Measurements",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia city measurements for December 17, re-read December19",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Counts may overlap and historic aggregates may change; unknown count is not zero.",
+      "metrics": {
+        "latency_city_count": 5,
+        "traceroute_city_count": 5,
+        "unresponsive_city_count": 5
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-18:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Measurements",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia city measurements for December 18, re-read December19",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Counts may overlap and historic aggregates may change; unknown count is not zero.",
+      "metrics": {
+        "latency_city_count": 8,
+        "traceroute_city_count": 3,
+        "unresponsive_city_count": null
+      }
+    },
+    {
+      "provider": "beget",
+      "id": "local:security-program:checked-2026-12-19",
+      "identity_kind": "local",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Provider announcement",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "scope": "Post-November2 security measures and ongoing investigation",
+      "source_urls": [
+        "https://t.me/s/beget_official"
+      ],
+      "source_timezone": null,
+      "times": {},
+      "document": "docs/hosting/incidents/2026/beget.md",
+      "note": "Official-channel indexed text; publication timestamp and direct605card not retrieved. Object Lock implementation is not qualified protection of all existing backups."
+    },
+    {
+      "provider": "beget",
+      "id": "local:partner-program:2026-12-15",
+      "identity_kind": "local",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Provider announcement",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "scope": "New-referral promotional rates December15–March31; withdrawal/contracts still unavailable",
+      "source_urls": [
+        "https://t.me/s/beget_official"
+      ],
+      "source_timezone": null,
+      "times": {},
+      "document": "docs/hosting/changes/2026/beget.md",
+      "note": "Publication date unknown; relative tomorrow is not converted into a timestamp.",
+      "effective_on": "2026-12-15"
+    }
+  ]
+}

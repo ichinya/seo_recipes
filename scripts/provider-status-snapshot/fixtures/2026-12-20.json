@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "fixture_kind": "editor_reviewed_source_facts",
+  "checked_on": "2026-12-20",
+  "records": [
+    {
+      "provider": "selectel",
+      "id": "418300",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "UNRESOLVED",
+      "provider_status": "Minor incident / Issue",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "S3 RU-3: bucket availability",
+      "source_urls": [
+        "https://selectel.live/incidents/418300",
+        "https://selectel.live/incidents"
+      ],
+      "source_timezone": "Europe/Moscow",
+      "times": {
+        "published_at": "2026-12-20T03:51+03:00",
+        "last_update_at": "2026-12-20T03:51+03:00"
+      },
+      "document": "docs/hosting/incidents/2026/selectel-december.md",
+      "note": "Issue has no explicit resolution. Page running duration is not measured customer downtime; no data-loss or other-pool inference."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "1se6byabmz0c",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "IDENTIFIED",
+      "provider_status": "Identified",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "Network performance in São Paulo (GRU)",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/1se6byabmz0c",
+        "https://www.cloudflarestatus.com/api/v2/incidents/unresolved.json"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-19T19:35:20.034Z",
+        "last_update_at": "2026-12-19T21:21:01.361Z"
+      },
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "API corroborates status; no monitoring_at or resolved_at. Fix being implemented is not closure. Separate event from December16 Magic Transit GRU."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "t5adk43k0vij",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "Notifications: Cloudflare PagerDuty alert delivery; other delivery methods unaffected per provider",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/t5adk43k0vij"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-19T14:46Z",
+        "last_update_at": "2026-12-19T15:48Z",
+        "closed_at": "2026-12-19T15:48Z"
+      },
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Some alerts could arrive up to30 minutes late; that is a delivery-delay statement, not website downtime or an independently measured delivery interval."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-17:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Measurements",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia city measurements for December 17, re-read December20",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Revised latency city count6 (previously5); same daily observation ID. Overlapping city sets are not an outage total.",
+      "metrics": {
+        "latency_city_count": 6,
+        "traceroute_city_count": 5,
+        "unresponsive_city_count": 5
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-18:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Measurements",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia city measurements for December 18, re-read December19",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Counts may overlap and historic aggregates may change; unknown count is not zero.",
+      "metrics": {
+        "latency_city_count": 8,
+        "traceroute_city_count": 3,
+        "unresponsive_city_count": null
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-19:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Measurements",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia city measurements for December 19, checked December20",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Latency in11 cities; traceroutes not through in2. Nonresponding-address count absent, not zero. No operator-confirmed outage.",
+      "metrics": {
+        "latency_city_count": 11,
+        "traceroute_city_count": 2,
+        "unresponsive_city_count": null
+      }
+    }
+  ]
+}

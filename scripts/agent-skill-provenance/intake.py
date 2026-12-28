@@ -1,21 +1,35 @@
 """Offline inspection of an already staged synthetic directory; never executes its content."""
 import hashlib
+import os
 import re
 from pathlib import Path
 MAX_FILES = 256
 MAX_BYTES = 2_000_000
 
+
+def entries(root):
+    """Propagate directory read errors so a partial inventory cannot qualify."""
+    pending = [root]
+    while pending:
+        with os.scandir(pending.pop()) as directory:
+            for entry in directory:
+                path = Path(entry.path)
+                if entry.is_symlink() or (hasattr(path, "is_junction") and path.is_junction()):
+                    raise ValueError("directory or file link not accepted")
+                if entry.is_dir(follow_symlinks=False):
+                    pending.append(path)
+                yield path
+
+
 def inventory(root):
     root = Path(root)
-    if root.is_symlink() or not root.is_dir():
+    if root.is_symlink() or (hasattr(root, "is_junction") and root.is_junction()) or not root.is_dir():
         raise ValueError("invalid root")
     records = {}
     total = 0
-    for count,p in enumerate(root.rglob("*"),1):
+    for count,p in enumerate(entries(root),1):
         if count>MAX_FILES:
             raise ValueError("entry bound exceeded")
-        if p.is_symlink():
-            raise ValueError("symlink not accepted")
         if p.is_dir():
             continue
         if not p.is_file() or p.stat().st_nlink != 1:

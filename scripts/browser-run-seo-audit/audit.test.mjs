@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
-import { prepareConfig, describeUrl, runAudit } from './audit.mjs';
+import { prepareConfig, describeUrl, runAudit, reviewSeoInvariants } from './audit.mjs';
 
 const input = { origin: 'https://site.example', paths: ['/', '/docs/', '/third/'], readySelector: 'main' };
 
@@ -24,6 +24,7 @@ function mockPage(options) {
       headers: () => ({
         'content-type': options.contentType ?? 'text/html; charset=utf-8',
         'x-robots-tag': redirectHop ? 'nofollow' : 'noindex',
+        ...(options.mitigation ? { 'cf-mitigated': options.mitigation } : {}),
       }),
     };
     page.emit('request', req);
@@ -73,12 +74,13 @@ function mockPage(options) {
       }
       if (options.failReady) throw new Error('not ready');
     },
-    async evaluate(fn) {
+    async evaluate(fn, expectedContentMarker) {
       if (options.navigationAt === 'extract') clientNavigation();
       const raw = options.emptyCanonical ? '' : options.canonical ?? current;
       const canonical = { getAttribute: () => raw, href: new URL(raw, current).href };
       const document = {
         title, URL: current,
+        body: { textContent: options.bodyText ?? 'Public fixture content' },
         querySelectorAll(selector) {
           if (selector === 'link[rel~="canonical"]') return [canonical];
           if (selector === 'h1') return [{}];
@@ -86,8 +88,8 @@ function mockPage(options) {
           return [];
         },
       };
-      const value = structuredClone(runInNewContext(`(${fn.toString()})()`, {
-        document, location: { href: current }, URL,
+      const value = structuredClone(runInNewContext(`(${fn.toString()})(expectedContentMarker)`, {
+        document, location: { href: current }, URL, expectedContentMarker,
       }));
       if (options.navigationAt === 'after-extract') clientNavigation();
       return value;
@@ -323,4 +325,43 @@ test('canonical emptiness is checked before trimming an arbitrary length', async
   const report = await runAudit(mock.api, {}, { ...input, paths: ['/'] });
   assert.equal(report.pages[0].dom.canonicals[0].empty, false);
   assert.equal(report.pages[0].dom.canonicals[0].target.url, 'https://site.example/real');
+});
+
+for (const mitigation of ['challenge', 'guardrails']) test(`HTTP200 ${mitigation} is never collected as site content`, async () => {
+  const mock = mockBrowser({ mitigation });
+  const report = await runAudit(mock.api, {}, input);
+  assert.ok(report.pages.every(page => page.state === 'failed' && !page.dom));
+  assert.equal(report.browserClosed, true);
+});
+test('HTTP200 and generic ready selector do not override a missing content marker', async () => {
+  const mock = mockBrowser({ bodyText: 'Please sign in first' });
+  const report = await runAudit(mock.api, {}, { ...input, contentMarker: 'Public fixture content' });
+  assert.ok(report.pages.every(page => page.state === 'failed' && page.stage === 'content-marker'));
+  assert.equal(report.browserClosed, true);
+});
+test('public content marker is checked inside the actual extraction callback', async () => {
+  const mock = mockBrowser();
+  const report = await runAudit(mock.api, {}, { ...input, paths: ['/'], contentMarker: 'Public fixture content' });
+  assert.equal(report.pages[0].dom.contentMarkerMatched, true);
+  assert.equal(reviewSeoInvariants(report.pages[0], { title: 'Fixture', canonical: 'https://site.example/', robots: [], googlebot: [], xRobotsTag: 'noindex' }).verdict, 'PASS');
+});
+test('a missing optional marker remains unknown when checking SEO invariants', async () => {
+  const mock = mockBrowser();
+  const report = await runAudit(mock.api, {}, { ...input, paths: ['/'] });
+  const review = reviewSeoInvariants(report.pages[0], { title: 'Fixture', canonical: 'https://site.example/', robots: [], googlebot: [], xRobotsTag: 'noindex' });
+  assert.equal(review.verdict, 'UNKNOWN');
+  assert.ok(review.unknown.includes('content_marker_unconfirmed'));
+});
+for (const [field, expected] of [['title', 'Changed title'], ['canonical', 'https://site.example/different'], ['robots', ['noindex']], ['googlebot', ['none']], ['xRobotsTag', 'index']]) test(`SEO invariant catches ${field} difference`, async () => {
+  const mock = mockBrowser();
+  const report = await runAudit(mock.api, {}, { ...input, paths: ['/'], contentMarker: 'Public fixture content' });
+  const baseline = { title: 'Fixture', canonical: 'https://site.example/', robots: [], googlebot: [], xRobotsTag: 'noindex', [field]: expected };
+  assert.equal(reviewSeoInvariants(report.pages[0], baseline).verdict, 'FAIL');
+});
+test('redacted canonical query never becomes an exact invariant match', async () => {
+  const mock = mockBrowser({ canonical: 'https://site.example/?variant=DO_NOT_COPY' });
+  const report = await runAudit(mock.api, {}, { ...input, paths: ['/'], contentMarker: 'Public fixture content' });
+  const review = reviewSeoInvariants(report.pages[0], { title: 'Fixture', canonical: 'https://site.example/', robots: [], googlebot: [], xRobotsTag: 'noindex' });
+  assert.equal(review.verdict, 'UNKNOWN');
+  assert.ok(review.unknown.includes('canonical_not_comparable'));
 });

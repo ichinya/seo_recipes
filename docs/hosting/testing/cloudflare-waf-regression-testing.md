@@ -195,3 +195,84 @@ curl --silent --show-error --connect-timeout 10 --max-time 30 \
 ## Schema Analytics (8 декабря)
 
 [Observe-before-enforce для API Shield](./cloudflare-api-shield-schema-analytics.md): sampled learned violations не заменяют OpenAPI и полноценную регрессию. Не включать production enforcement автоматически.
+
+## Model Drift Regression — 9 декабря
+
+[Changelog 8 декабря](https://developers.cloudflare.com/changelog/post/2026-12-08-ai-security-for-apps-prompt-injection-detection/): изменена модель детектирования, возможен сдвиг cf.llm.prompt.injection_score. Зафиксировать прежние thresholds, policy version и corpus: обычные вопросы, технический код, мультиязычные запросы, цитаты инструкций и синтетические неавторизованные инструкции без реальных секретов. Сравнить score distributions, FP/FN и фактические actions при одинаковых labels и настройках. Если исторические scores отсутствуют, отметить baseline UNKNOWN, не изобретать их. В observe/staging измерять missing scores отдельно; не менять порог автоматически, проверять легитимные запросы и rollback прежней политики. WAF не заменяет внутреннюю авторизацию. Живые тесты NOTRUN.
+
+## WAF 9 декабря — emergency и regular
+
+[Emergency](https://developers.cloudflare.com/changelog/post/2026-12-09-emergency-waf-release/) и [regular](https://developers.cloudflare.com/changelog/post/2026-12-09-waf-release/) проверены 10.12. Суффиксы ID (не полные ID): Free: 667b7886 (ASP.NET CVE-2026-142748), 0b5dd1c7 / 1cff6050 (HTTP.sys CVE-2026-145705); Managed: 2fb9f299, 19b07483 / 45fe2401 соответственно — новые Block. 9b19a3c6 и e82384ae переименованы без изменения detection/action. Regular: c85ea8a1 (CVE-2026-131914) Log→Block, beta 6f1885f2 объединено с e919cd31 (CVE-2026-21589). Сверить полные ID, версию ruleset, overrides, effective action и исключения; не переносить beta override автоматически. На staging проверять легитимные URL, REST, uploads, encoded paths и поисковые страницы без эксплуатации CVE. Сравнить Security Events, response codes и origin logs; при FP точечное согласованное исключение, не отключать весь WAF. Патчи Windows/IIS/.NET обязательны независимо от WAF; live NOTRUN.
+
+## TLS metadata и HTTP block — 17 декабря
+
+Для `cf.tls_client_key_exchange_group` и `request.cf.tlsClientKeyExchangeGroup` использовать [общую таблицу классов и fixtures](./cloudflare-post-quantum-tls.md) из #253. WAF читает признаки уже установленного клиентского TLS; HTTP 403 после handshake не превращать в handshake failure. При UNKNOWN, NONE, missing и unrecognized не применять неявную классификацию «классический клиент». Проверить легитимные SEO URL и фактическое matched rule/action. Offline-классификация не подтверждает работу live Rules; включение PQ-only block не предлагается.
+
+## Emergency WAF 17–18 декабря: PHP и Node.js
+
+Проверено **19.12.2026**. В [статье 17 декабря](https://developers.cloudflare.com/changelog/post/2026-12-17-emergency-waf-release/) есть отдельная отметка обновления **18 декабря, 07:25 UTC**: уточнены метаданные Managed-правила и добавлена Free-версия. Поэтому запись из ранней сводки с Generic Information Disclosure нельзя считать окончательным описанием или датой выпуска Free-правила.
+
+| Публикация / изменение | Ruleset | Суффикс ID | CVE | Действие |
+| --- | --- | --- | --- | --- |
+| 17 декабря; метаданные уточнены 18 декабря 07:25 UTC | Managed | `79d4c0a8` | CVE-2026-150728, PHP | Block |
+| Добавлено 18 декабря 07:25 UTC в обновление статьи от 17-го | Free | `e13e782e` | CVE-2026-150728, PHP | Block |
+| [Emergency 18 декабря](https://developers.cloudflare.com/changelog/post/2026-12-18-emergency-waf-release/) | Managed | `ee639fae` | CVE-2026-143945, Node.js | Block |
+| Тот же релиз 18 декабря | Managed | `dfed6ed0` | CVE-2026-143945, Node.js | Block |
+
+Это **суффиксы**, а не полные идентификаторы для API или исключения. Для конкретной зоны снять полный rule ID, ruleset/version, entitlement, overrides и эффективное действие. Наличие Free-правила для PHP не означает, что оба Node.js-правила также доступны в Free Ruleset. Метаданные CVE, detection и фактическое действие проверять отдельно.
+
+Исправление Node.js включено в **26.15.1 от 17 декабря**, а WAF-релиз датирован 18 декабря. Проверка выполняющегося runtime, старых контейнеров и безопасных JSON API описана в [отдельном рецепте](./nodejs-runtime-security-2026-12.md). WAF не устраняет уязвимость runtime.
+
+### Regression и квалификация
+
+Сначала выполнить локальный корпус:
+
+```bash
+node --test scripts/cloudflare-december-regression/security.test.mjs
+```
+
+В `security-2026-12-19.json` есть безвредные JSON, robots.txt, sitemap и SSR HTML, четыре раздельных release suffix, а также отрицательные наблюдения: HTTP 200 с challenge, неверный body, 403 без события, чужой CF-Ray, Log вместо Block, другой ruleset и попытка сопоставить только суффикс. Тесты не содержат эксплуатации PHP/Node.js и не проверяют detection Cloudflare.
+
+Для live-квалификации сохранить baseline перечисленных маршрутов и закрытого API; повторить их в staging с текущими правилами. Сопоставлять тот же CF-Ray с полным ID и действием из Security Events, затем с origin response. Успешный GET не подтверждает защиту всех JSON endpoints; отсутствие sampled event оставляет причину UNKNOWN. Отдельно проверить обычные webhooks, Unicode JSON и корректные небольшие POST с согласованным контрактом без записи рабочих данных. Зафиксировать правило, время, код, content marker и результат приложения до/после; latency собирать, а не генерировать. При подтверждённом FP применять только минимальное доступное исключение, повторив отрицательную авторизацию и контроль origin.
+
+Статус реальных правил, origin exposure и live-проб: **NOTRUN**. Изменения zone settings из корпуса не выполняются.
+
+## Legacy Anomaly Detection и bot-score drift — 20 декабря
+
+[Объявление 18 декабря](https://developers.cloudflare.com/changelog/post/2026-12-18-anomaly-detection-retired/) завершило работу legacy Anomaly Detection для Enterprise Bot Management. Существующие правила, dashboards и Logpush продолжают работать. Источник score `Behavioral Analysis` остаётся у новых поведенческих детекторов; его наличие после этой даты не доказывает работу старого AD. Heuristics по-прежнему может выставлять 1, а запросы, ранее получавшие AD score 1, могут перейти к ML scores 2–99. Название score source и само число недостаточны для атрибуции движка.
+
+Cloudflare выделяет зоны, где legacy AD использовался при выключенном Auto-update machine learning. Проверьте прежнюю конфигурацию зоны, исторические `BotScoreSrc`/`BotScore` и текущее Auto-update в Security → Settings → Bot Management. Для таких зон поставщик рекомендует Auto-update; по [описанию моделей](https://developers.cloudflare.com/bots/reference/machine-learning-models/) переход с фиксированной модели может сразу изменить распределение score. Скрипты этого рецепта настройки не меняют. Сначала сохраните baseline, затем квалифицируйте отдельное изменение модели и отдельно — возможное изменение WAF policy.
+
+### Сопоставимый корпус
+
+Зафиксируйте zone, UTC, corpus/filter revision, WAF policy revision, состояние Auto-update и доступные сведения о модели. Если точная revision не раскрыта, сохраните `modelRevision: null` и отдельную `observationRevision`: время наблюдения не заменяет версию модели. Это неполное сравнение, а не доказанный model-only эффект.
+
+| Когорта / контроль | Проверка |
+| --- | --- |
+| Легитимные публичные HTML, robots.txt, sitemap, JSON и нужные POST staging | Ожидаемые code/body и action, отсутствие новой блокировки либо interstitial |
+| Независимо размеченные legitimate/abusive образцы | Тот же corpus key и label до/после; labels не выводятся из BotScore |
+| Score 1 от Heuristics и `Behavioral Analysis` | Сохранять source; не объявлять любую единицу следом legacy AD |
+| ML score 2–99 и score 0 | Ноль — [Not computed](https://developers.cloudflare.com/bots/concepts/bot-score/), исключается из score-threshold расчёта; missing сохраняется UNKNOWN |
+| Verified bot и неподтверждённая строка User-Agent | Отдельный признак проверки и фактический доступ к контенту; score/UA не доказывают Google identity |
+| Непарные записи, другая policy/filter, неизвестная модель | `INCOMPLETE_COMPARISON`, без причинного вывода и автоматического нового порога |
+
+`scripts/cloudflare-december-regression/bot-analytics.mjs` экспортирует `describeBotObservation` и `compareBotSnapshots`. Локальный JSON содержит `before`/`after` с одинаковыми corpus keys, labels, score/source и отдельно наблюдаемым `observedAction`. Это нормализованный контракт SEO Recipes, не поля нового Cloudflare API или схема Logpush.
+
+```bash
+node --test scripts/cloudflare-december-regression/bot-analytics.test.mjs
+node scripts/cloudflare-december-regression/bot-analytics-cli.mjs scripts/cloudflare-december-regression/bot-analytics-2026-12-20.json
+```
+
+Число `threshold: 30` в синтетическом корпусе — пример локального предиката `score < threshold`, не рекомендация production. Выход показывает пересечения порога и confusion counts для размеченных scored-записей. Они оценивают выбранный предикат, а не весь WAF ruleset. `observedActionChanged` опирается на сохранённое действие; совпадение порога само по себе не означает Block. Отдельно сопоставьте distributions, missing/zero, долю подтверждённых false positives и результат приложения при одинаковых cohorts. Рост score не является основанием автоматически поднимать порог: это может расширить блокировку легитимных запросов.
+
+Для живой проверки нужны сохранённые настройки и доступная история, фиксированный безопасный corpus, реальные score/source/action и обычные HTTP/SEO-контроли. Если одновременно изменились Precursor, WAF rules, контент или состав трафика, разделите эти периоды. Возврат прежней policy не восстанавливает retired AD; он не доказывает откат модели Adaptive Intelligence. Live model drift и применение настройки — **NOTRUN**.
+
+Связанные [Precursor outcome charts](../../info/analytics/cloudflare-precursor-outcome-analytics.md) используют другие знаменатели и отдельно показывают interstitial friction. Аналитическая основа остаётся в [#226](https://github.com/ichinya/seo_recipes/issues/226); это дополнение с fixtures входит в [#259](https://github.com/ichinya/seo_recipes/pull/259), новая дублирующая задача не требуется.
+
+## Autonomous WAF — рекомендации, 22 декабря 2026
+
+[Анонс Cloudflare](https://blog.cloudflare.com/autonomous-waf): закрытая beta через account team, зональный анализ последовательностей запросов, alert и рекомендуемое custom rule; блокировка по умолчанию отсутствует. Провайдер описывает replay предшествующих семи дней; benchmark провайдера не является SLA или результатом собственного сайта. Managed Rules остаются отдельным механизмом.
+
+Сохранить alert ID, account/zone, ruleset revision, expression/action, период replay и знаменатели attack/benign. Переиграть на размеченных запросах (включая легитимные кампании, verified crawlers, HTML, robots.txt, sitemap, canonical, redirects, assets, checkout), оценить FP/FN и origin 429/5xx/timeouts. Неполный replay и любое нарушение SEO-инварианта блокируют переход; локальный пример требует нулевого benign match, не заявляя это порогом Cloudflare. Хеш рекомендации и replay связывается с явным согласованием, владельцем и сроком; изменение target, ruleset revision или expression требует нового approval. Даже PASS разрешает только отдельный staging/canary по согласованному change plan с rollback и повторной проверкой. Не включать beta и не применять правила автоматически.
+
+Offline: `node --test scripts/cloudflare-december-regression/december23.test.mjs`. Enterprise/closed beta entitlement, реальный replay, staging mutation и production — **NOTRUN**.
