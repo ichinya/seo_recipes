@@ -2,7 +2,7 @@
 title: Поисковый бот Babbar
 icon: fa-solid fa-robot
 category: Поисковые боты
-tag: [боты, Babbar, seo]
+tag: [Боты, Babbar, SEO]
 ---
 
 # Поисковый бот Babbar

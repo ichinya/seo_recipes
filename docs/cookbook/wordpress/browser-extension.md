@@ -2,8 +2,8 @@
 title: WordPress Browser Extension
 description: Официальное расширение WordPress для Chrome, Chromium, Safari и Firefox Desktop; проверка функций, разрешений и сохранения сессии
 icon: fa-brands fa-wordpress
-category: Wordpress
-tag: [Wordpress, Browser Extension, Chrome, Safari, Firefox, Разработка, Тестирование, SEO]
+category: WordPress
+tag: [WordPress, Browser Extension, Chrome, Safari, Firefox, Разработка, Тестирование, SEO]
 ---
 
 # WordPress Browser Extension

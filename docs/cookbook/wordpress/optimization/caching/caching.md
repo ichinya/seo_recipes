@@ -2,8 +2,8 @@
 title: "Кеширование WordPress: Breeze, Varnish и WP Fastest Cache"
 description: Замеры шести режимов кэширования на живом сайте — без кэша, Breeze, Varnish, их комбинации и WP Fastest Cache. Скорость, ресурсы сервера, холодный старт и подводные камни
 icon: fa-solid fa-gauge-high
-category: Wordpress
-tag: [Wordpress, Кеширование, Breeze, Varnish, WP Fastest Cache, Оптимизация, nginx]
+category: WordPress
+tag: [WordPress, Кеширование, Breeze, Varnish, WP Fastest Cache, Оптимизация, nginx]
 ---
 
 # Кеширование WordPress: Breeze, Varnish и WP Fastest Cache — замеры шести режимов на живом сайте

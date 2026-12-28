@@ -2,8 +2,8 @@
 title: "Ревизии WordPress: лимит вместо отключения"
 description: WP_POST_REVISIONS и AUTOSAVE_INTERVAL — как ограничить ревизии с сохранением истории правок, чем опасно полное отключение из хостинговых инструкций, и почему существующие ревизии сама константа не удалит
 icon: fa-solid fa-clock-rotate-left
-category: Wordpress
-tag: [Wordpress, Оптимизация, Ревизии, База данных, wp-config]
+category: WordPress
+tag: [WordPress, Оптимизация, Ревизии, База данных, wp-config]
 ---
 
 # Ревизии WordPress: лимит вместо отключения

@@ -2,7 +2,7 @@
 title: Подозрительные и служебные User Agents
 icon: fa-solid fa-user-secret
 category: Поисковые боты
-tag: [боты, user agent, malware, Google-CloudVertexBot, crawler]
+tag: [Боты, User-Agent, malware, Google-CloudVertexBot, crawler]
 ---
 
 # Подозрительные и служебные User Agents

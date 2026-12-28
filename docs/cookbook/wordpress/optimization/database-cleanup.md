@@ -2,8 +2,8 @@
 title: Чистка базы данных WordPress
 description: "Чистка базы WordPress на трёх живых сайтах — ревизии, спам, сироты, логи планировщика. Замеры до/после: что реально изменилось, а что нет. Готовые команды и подводные камни MySQL 8.4"
 icon: fa-solid fa-broom
-category: Wordpress
-tag: [Wordpress, Оптимизация, База данных, WP-CLI, Чистка]
+category: WordPress
+tag: [WordPress, Оптимизация, База данных, WP-CLI, Чистка]
 ---
 
 # Чистка базы данных WordPress: замеры на трёх живых сайтах

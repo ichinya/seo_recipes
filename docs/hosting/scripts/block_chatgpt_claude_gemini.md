@@ -2,7 +2,7 @@
 title: Управление доступом ботов ChatGPT, Claude и Google AI
 icon: fa-solid fa-robot
 category: Поисковые боты
-tag: [боты, ChatGPT, Claude, Gemini, Google-CloudVertexBot, Google-Extended, robots.txt, htaccess]
+tag: [Боты, ChatGPT, Claude, Gemini, Google-CloudVertexBot, Google-Extended, robots.txt, htaccess]
 ---
 
 # Управление доступом ботов ChatGPT, Claude и Google AI

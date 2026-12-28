@@ -2,8 +2,8 @@
 title: WP-Optimize
 description: WP-Optimize — чистка базы и кэш страниц в одном плагине. Замеры кэша на живом сайте с nginx, найденный баг с http-доменом в dropin и когда плагин бесполезен
 icon: fa-solid fa-database
-category: Wordpress
-tag: [Wordpress, Кеширование, WP-Optimize, Оптимизация, База данных, WP-CLI]
+category: WordPress
+tag: [WordPress, Кеширование, WP-Optimize, Оптимизация, База данных, WP-CLI]
 ---
 
 # WP-Optimize

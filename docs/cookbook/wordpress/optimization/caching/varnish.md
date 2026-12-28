@@ -2,8 +2,8 @@
 title: Varnish для WordPress
 description: Varnish перед WordPress на nginx — 207 запросов/сек вместо 2,4. VCL для анонимного кэша, обработка PURGE от Breeze, привязка к localhost и подводные камни
 icon: fa-solid fa-layer-group
-category: Wordpress
-tag: [Wordpress, Кэширование, Varnish, Оптимизация, nginx, VCL]
+category: WordPress
+tag: [WordPress, Кэширование, Varnish, Оптимизация, nginx, VCL]
 ---
 
 # Varnish для WordPress

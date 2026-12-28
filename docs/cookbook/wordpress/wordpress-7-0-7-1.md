@@ -2,8 +2,8 @@
 title: WordPress 7.0 и 7.1
 description: Что изменилось в WordPress 7.0 и 7.1, security-релизы ветки 7.0, тестирование 7.1.1 RC1 и безопасное обновление рабочего сайта
 icon: fa-brands fa-wordpress
-category: Wordpress
-tag: [Wordpress, WordPress 7.0, WordPress 7.1, Security, Обновление, AI, Gutenberg]
+category: WordPress
+tag: [WordPress, WordPress 7.0, WordPress 7.1, Security, Обновление, AI, Gutenberg]
 ---
 
 # WordPress 7.0 и 7.1: изменения и безопасное обновление

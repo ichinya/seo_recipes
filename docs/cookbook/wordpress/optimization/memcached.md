@@ -2,8 +2,8 @@
 title: Memcached как объектный кэш WordPress
 description: "Memcached как бэкенд объектного кэша WordPress — замер трёх состояний на живом сайте (без кэша / Redis / Memcached), почему связка не заработала из коробки и как всё-таки подружить: Memcached Redux без активации плагина"
 icon: fa-solid fa-server
-category: Wordpress
-tag: [Wordpress, Кеширование, Memcached, Объектный кэш, Оптимизация]
+category: WordPress
+tag: [WordPress, Кеширование, Memcached, Объектный кэш, Оптимизация]
 ---
 
 # Memcached как объектный кэш WordPress
