@@ -326,3 +326,5 @@ bash speedtest.sh -f
 - [WARP и Conditional Access](./cloudflare-network-path-diagnostics.md#warp-transport-и-conditional-access-22-декабря) — независимые transport, IdP decision и проверка содержимого приложения.
 
 [Cloudflare Observability: freshness и полнота](./cloudflare-observability-freshness.md) — ingestion lag, watermark и late arrivals.
+
+[Agent skills: проверка происхождения](./agent-skill-provenance.md) — статический intake без исполнения.
