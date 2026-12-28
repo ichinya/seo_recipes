@@ -1,0 +1,2 @@
+{"type":"request","data":{"projectId":"prj_fixture","environment":"production","deploymentId":"dpl_fixture","timestamp":"2026-12-20T12:30:00Z","requestId":"request-a","httpStatus":200,"pathType":"func","cacheResult":"MISS"}}
+{"type":"summary","recordsReturned":1,"timeRange":{"start":"2026-12-20T12:00:00Z","end":"2026-12-20T13:00:00Z"},"pagination":{"hasMore":true,"next":"synthetic-opaque-next"},"excludedIntervals":[]}

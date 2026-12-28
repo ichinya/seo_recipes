@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic-local-contract-fixtures",
+  "live_qualification": "NOT_RUN",
+  "captures": [
+    {
+      "capture_id": "cdn-request-capture",
+      "query_id": "cdn-window",
+      "source": "requests",
+      "cli_version": "69.6.0",
+      "page_index": 0,
+      "cursor_in": null,
+      "records_only": false,
+      "fields": null,
+      "timestamp_encoding": "iso8601",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC selected project context",
+      "window": {
+        "start": "2026-12-21T12:00:00Z",
+        "end": "2026-12-21T13:00:00Z"
+      },
+      "captured_at": "2026-12-21T13:05:00Z",
+      "filter": "",
+      "retention": {
+        "available_since": "2026-12-21T00:00:00Z",
+        "evidence": "SYNTHETIC available interval"
+      },
+      "exit_code": 0,
+      "stdout": {
+        "path": "cdn.stdout.jsonl",
+        "sha256": "5e0cd0d38f09f95439b9ca0edbd6c000e85d73776f6b5709d75396584a187470"
+      },
+      "stderr": {
+        "path": "cdn.stderr.jsonl",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}
