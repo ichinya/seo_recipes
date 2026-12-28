@@ -18,7 +18,7 @@ tag: [Cloudflare, Workers, Fetch, Безопасность, Редиректы, 
 
 ## 1. Включить поддержку без смены всей модели совместимости
 
-В [таблице compatibility flags](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch) указаны `fetch_redirect_error`, обратный флаг `no_fetch_redirect_error` и дата включения поддержки по умолчанию **22 декабря 2026 года**. На дату этой статьи это будущее изменение.
+Согласно [таблице compatibility flags](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch), при `compatibility_date` с **22 декабря 2026 года** поддержка включена по умолчанию. На более ранних датах её включает `fetch_redirect_error`. Обратный флаг — `no_fetch_redirect_error`.
 
 В существующем `wrangler.jsonc` сохраните проверенную `compatibility_date` и остальные флаги; добавьте `fetch_redirect_error` в имеющийся массив. Не заменяйте конфигурацию целиком. Для изолированного тестового Worker пример выглядит так:
 
@@ -103,9 +103,9 @@ npm ci
 npm run test:runtime
 ```
 
-**Локальный результат на 30 ноября:** Node.js `v24.22.3`, все **26 offline-тестов** аудитора прошли. Настоящий workerd выполнил **14 контрольных проверок без флага**, включая различие отказа до сети и реального обращения к origin.
+**Локальная проверка 28 декабря 2026 года.** На Node.js `v24.13.0` прошли 26 тестов аудитора. С Miniflare `5.20261208.1` и workerd `1.20261208.1` прошли обе группы проверок. При дате совместимости `2026-07-01` выполнены 14 сценариев без флага и 52 с флагом `fetch_redirect_error`. Для редиректов с флагом счётчики подтверждают одно обращение к исходному серверу и ноль обращений к цели.
 
-**Ограничение среды:** установленные в этой среде Miniflare `4.20260730.0` и workerd `1.20260730.1` не распознают `fetch_redirect_error`. Вложенный lockfile фиксирует именно проверенную среду. Проверка режима с флагом завершается ошибкой `UNSUPPORTED_WORKERS_RUNTIME` до запуска его матрицы; это не успешная проверка новой функции и не повод заменять её Node.js-моком. Для приёмки обновите только зависимости тестового каталога до фактически доступной версии с поддержкой флага, зафиксируйте новый lockfile и повторите весь набор. Версия с такой поддержкой здесь не установлена.
+В конфигурации Miniflare 5 первый Worker выполняет тестируемый `fetch`. Второй пересылает каждый запрос через сетевую привязку workerd с разрешённым адресом `127.0.0.1/32` и режимом `manual`. Поэтому решение о переходе по `Location` остаётся за первым Worker. Оба HTTP-сервера слушают только локальный интерфейс. Если установленная версия workerd не знает флаг, набор завершается ошибкой `UNSUPPORTED_WORKERS_RUNTIME`.
 
 ## 5. Отдельный режим SEO-аудита цепочек
 
@@ -155,4 +155,4 @@ Allowlist должен содержать только доверенные уп
 - [Request: headers и redirect handling](https://developers.cloudflare.com/workers/runtime-apis/request/#redirect-handling).
 - [WHATWG Fetch: HTTP-redirect fetch](https://fetch.spec.whatwg.org/#http-redirect-fetch).
 
-Изменения Cloudflare zones, deployment Workers, вызовы клиентских API и живой SEO-аудит при подготовке не выполнялись. Результаты offline-тестов относятся к алгоритму; доступная версия workerd не подтвердила поддержку нового флага. См. также [регрессионные проверки WAF и multipart](./cloudflare-waf-regression-testing.md).
+Проверка ограничена локальным workerd и тестовыми HTTP-серверами. Изменения Cloudflare zones, развёртывание Workers, вызовы клиентских API и живой SEO-аудит не выполнялись. См. также [регрессионные проверки WAF и multipart](./cloudflare-waf-regression-testing.md).
