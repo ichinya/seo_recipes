@@ -1,6 +1,7 @@
 """Interpret local alert evidence. Does not verify signatures, contact Vercel or send alerts."""
 from copy import deepcopy
 from datetime import timedelta
+import json
 
 from billing import timestamp
 
@@ -108,6 +109,11 @@ def delivery_state(record, expected_scope):
     return "HTTP_ACK_ONLY" if timely_ack else "NO_CONFIRMED_RECEIPT"
 
 
+def evidence_key(value):
+    """Compare JSON values without treating true as 1 or false as 0."""
+    return json.dumps(value, sort_keys=True, allow_nan=False, separators=(",", ":"))
+
+
 def deduplicate_attempts(records):
     """Dedup repeated local capture IDs, not all publications of an alert group."""
     seen = {}
@@ -122,11 +128,11 @@ def deduplicate_attempts(records):
         if group_conflicts(record):
             raise ValueError("payload group contradicts the normalized group identity")
         delivery_key = identity[:-1]
-        facts = (record.get("group_id"), record.get("event_type"), event_facts)
+        facts = evidence_key([record.get("group_id"), record.get("event_type"), event_facts])
         if delivery_key in deliveries and deliveries[delivery_key] != facts:
             raise ValueError("conflicting event facts for the same delivery ID")
         deliveries[delivery_key] = facts
-        if identity in seen and seen[identity] != record:
+        if identity in seen and evidence_key(seen[identity]) != evidence_key(record):
             raise ValueError("conflicting observations for the same capture")
         seen[identity] = record
     return list(seen.values())
@@ -145,7 +151,7 @@ def report_attempts(records):
         try:
             unique = deduplicate_attempts([record for _, record in group])
             for record in unique:
-                index = next(index for index, original in group if original == record)
+                index = next(index for index, original in group if original is record)
                 results.append((index, record, None, None))
         except ValueError as exc:
             # Missing facts cannot be upgraded to a successful receipt; distinct
@@ -156,11 +162,12 @@ def report_attempts(records):
             ) else "INCONSISTENT"
             if any(group_conflicts(record) for _, record in group):
                 state = "INCONSISTENT"
-            retained = []
+            retained = set()
             for index, record in group:
-                if any(record == original for original in retained):
+                key = evidence_key(record)
+                if key in retained:
                     continue
-                retained.append(record)
+                retained.add(key)
                 results.append((index, record, state, str(exc)))
     return sorted(results, key=lambda result: result[0])
 

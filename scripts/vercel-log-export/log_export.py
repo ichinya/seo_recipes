@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import math
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 import sys
 
@@ -179,7 +179,7 @@ def _read_artifact(descriptor, loader, issues, stream):
     if not isinstance(descriptor, dict) or not known(descriptor.get("path")):
         raise ValueError("invalid artifact descriptor")
     path = Path(descriptor["path"])
-    if path.is_absolute() or ".." in path.parts or "\\" in descriptor["path"]:
+    if PureWindowsPath(descriptor["path"]).anchor or ".." in path.parts or "\\" in descriptor["path"]:
         raise ValueError("artifact must be relative to the manifest")
     body = loader(descriptor["path"])
     if not isinstance(body, bytes) or len(body) > MAX_FILE_BYTES:

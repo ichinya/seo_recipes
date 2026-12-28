@@ -10,6 +10,26 @@ BASE = DATA["alerts"]
 
 
 class AlertsTests(unittest.TestCase):
+    def test_conflicting_capture_types_survive_in_both_orders(self):
+        valid = BASE["receipt"]
+        invalid = dict(valid, signature_verified=1)
+        for pair in ([valid, invalid], [invalid, valid]):
+            with self.assertRaises(ValueError):
+                deduplicate_attempts(pair)
+            report = destination_report("webhook_old", [], [], pair + [pair[0]], BASE["scope"])
+            self.assertEqual(report["delivery_states"], ["INCONSISTENT", "INCONSISTENT"])
+            self.assertEqual([type(r["raw_record"]["signature_verified"]) for r in report["receipts"]],
+                             [type(r["signature_verified"]) for r in pair])
+
+    def test_delivery_facts_distinguish_nested_json_types(self):
+        first = copy.deepcopy(BASE["receipt"])
+        first["event_facts"]["checks"] = [False]
+        second = copy.deepcopy(first)
+        second["attempt_id"] = "next"
+        second["event_facts"]["checks"] = [0]
+        with self.assertRaises(ValueError):
+            deduplicate_attempts([first, second])
+
     def test_timeline_durations(self):
         self.assertEqual(timeline_durations(BASE["timeline"]), {
             "detection_seconds": 300, "publication_seconds": 60, "resolution_seconds": 3600,

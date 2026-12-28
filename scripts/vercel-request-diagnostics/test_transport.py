@@ -1,9 +1,12 @@
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from evidence import load_json, strict_json
 import latency
@@ -20,6 +23,21 @@ class TransportTests(unittest.TestCase):
         self.root = Path(self.directory.name)
         self.trace = self.root / 'calls.jsonl'
         self.environment = {'PATH': str(self.root), 'TRACE_FILE': str(self.trace)}
+        if os.name == 'nt':
+            # Windows cannot launch a shebang directly. Only adapt the two
+            # generated Python fixtures, keeping real subprocess I/O and timeouts.
+            self.environment['SystemRoot'] = os.environ['SystemRoot']
+            run = subprocess.run
+
+            def launch(argv, **kwargs):
+                tool = Path(argv[0])
+                if tool.is_file() and tool.read_bytes().startswith(b'#!'):
+                    argv = [sys.executable, '-I', '-S', *argv]
+                return run(argv, **kwargs)
+
+            launcher = patch('transport.subprocess.run', side_effect=launch)
+            launcher.start()
+            self.addCleanup(launcher.stop)
 
     def executable(self, name, exit_code=0, output='{}', delay=0, stderr=''):
         code = '#!' + sys.executable + '\n' + '\n'.join([
@@ -69,9 +87,9 @@ class TransportTests(unittest.TestCase):
         self.assertEqual([row['tool'] for row in self.calls()], ['httpstat'])
 
     def test_httpstat_process_timeout_never_retries(self):
-        self.executable('httpstat', delay=2)
+        self.executable('httpstat', delay=5)
         self.executable('curl')
-        result = self.run_tools(timeout_seconds=0.15)
+        result = self.run_tools(timeout_seconds=1)
         self.assertEqual(result['state'], 'PROCESS_TIMEOUT')
         self.assertEqual([row['tool'] for row in self.calls()], ['httpstat'])
 
@@ -97,8 +115,9 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(self.calls(), [])
 
     def test_non_executable_httpstat_is_start_failure_not_fallback(self):
-        self.executable('httpstat')
-        (self.root / 'httpstat').chmod(0o600)
+        blocked = self.root / 'httpstat'
+        blocked.write_text('not an executable')
+        blocked.chmod(0o600)
         self.executable('curl')
         result = self.run_tools()
         self.assertEqual(result['state'], 'START_FAILED')

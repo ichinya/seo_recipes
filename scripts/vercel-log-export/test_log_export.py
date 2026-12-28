@@ -217,7 +217,7 @@ class LogExportTests(unittest.TestCase):
             self.report()
 
     def test_absolute_and_parent_artifact_paths_are_rejected(self):
-        for name in ['/tmp/private', '../private', 'dir\\private']:
+        for name in ['/tmp/private', '../private', 'dir\\private', 'C:/private', 'C:private', '//host/share']:
             with self.subTest(name=name):
                 self.capture('runtime')['stdout']['path'] = name
                 with self.assertRaises(ValueError):
