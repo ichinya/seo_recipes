@@ -5,8 +5,7 @@
  *
  * Contract: https://developers.cloudflare.com/workers/runtime-apis/request/#redirect-handling
  * Opt-in: https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch
- * The pinned July 2026 runtime is expected to FAIL the opt-in startup gate until
- * a supporting Miniflare/workerd version is deliberately installed and locked.
+ * The compatibility date stays fixed so the opt-in flag is the only difference.
  */
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -170,19 +169,43 @@ async function fixtures(t) {
 
 async function runtime(t, local, enableFlag) {
   let started = false;
-  const mf = new Miniflare({
-    modules: true,
-    script: WORKER_SOURCE,
-    compatibilityDate: COMPATIBILITY_DATE,
+  const moduleConfig = (name, contents, env) => ({
+    name, compatibilityDate: COMPATIBILITY_DATE,
     compatibilityFlags: enableFlag ? ["fetch_redirect_error"] : [],
+    manifest: {
+      mainModule: "worker.mjs",
+      modulesRoot: process.cwd(),
+      modules: { "worker.mjs": { type: "esm", contents } },
+    },
+    env,
+  });
+  const mf = new Miniflare({
     host: "127.0.0.1",
     port: 0,
-    cf: false, // Disable fetching Cloudflare metadata; no network account is used.
+    cf: false,
     log: new Log(LogLevel.NONE),
-    // Native workerd network service, NOT a replacement fetch implementation.
-    // DNS results must be IPv4 loopback; public/private upstreams are disallowed.
-    outboundService: { network: { allow: ["127.0.0.1/32"] } },
-    bindings: { ORIGIN_A: local.origins.a, ORIGIN_B: local.origins.b },
+    telemetry: { enabled: false },
+    enableDevRegistry: false,
+    workers: [
+      {
+        config: moduleConfig("redirect-test", WORKER_SOURCE, {
+          ORIGIN_A: { type: "text", value: local.origins.a },
+          ORIGIN_B: { type: "text", value: local.origins.b },
+        }),
+        dev: { outboundService: { type: "worker", worker: "loopback" } },
+      },
+      {
+        // Miniflare 5 exposes native network restrictions as an env binding.
+        // Return each response unchanged so only the tested worker follows redirects.
+        config: moduleConfig("loopback", `
+          export default {
+            fetch(request, env) {
+              return env.LOCAL.fetch(request, { redirect: "manual" });
+            }
+          };
+        `, { LOCAL: { type: "network", allow: ["127.0.0.1/32"] } }),
+      },
+    ],
   });
   t.after(async () => {
     try {
