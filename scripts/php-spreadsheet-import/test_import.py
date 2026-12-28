@@ -89,6 +89,19 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(state(self.db), before)
         self.reject(newer)
 
+    def test_invalid_job_cannot_replace_newer_catalog(self):
+        publish(self.db, 'newer', dict(SAMPLE, rows=[['gamma', 'Three']]))
+        before = state(self.db)
+        for job in (None, '', '  ', 0, False, b'newer'):
+            with self.subTest(job=job):
+                with self.assertRaisesRegex(ValueError, 'job id'):
+                    publish(self.db, job, SAMPLE)
+                self.assertEqual(state(self.db), before)
+
+    def test_journal_rejects_null_job(self):
+        with self.assertRaises(sqlite3.IntegrityError), self.db:
+            self.db.execute("INSERT INTO published VALUES (NULL, 'digest')")
+
     def test_process_exit_before_commit(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'catalog.sqlite'

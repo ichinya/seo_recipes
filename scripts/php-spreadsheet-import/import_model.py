@@ -18,13 +18,15 @@ MAX_CELL_BYTES = 64
 def initialize(db):
     db.executescript("""
         CREATE TABLE catalog (slug TEXT PRIMARY KEY, title TEXT NOT NULL);
-        CREATE TABLE published (job TEXT PRIMARY KEY, digest TEXT NOT NULL);
+        CREATE TABLE published (job TEXT PRIMARY KEY NOT NULL, digest TEXT NOT NULL);
         INSERT INTO catalog VALUES ('before', 'Previous title');
     """)
 
 
 def publish(db, job, report, *, before_commit=lambda: None):
     """Single writer fixture, one report per job. SQLite rollback also covers worker exit."""
+    if not isinstance(job, str) or not job.strip():
+        raise ValueError('job id')
     for field, cap in LIMITS.items():
         seen = report.get(field)
         minimum = 0 if field in ('temp_bytes', 'elapsed_ms') else 1
