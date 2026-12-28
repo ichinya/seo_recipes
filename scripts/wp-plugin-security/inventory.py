@@ -4,11 +4,17 @@ import re
 import sys
 from pathlib import Path
 
-RULES = {
-    'smart-admin-assistant': ('CVE-2026-159325', '2.4.6'),
-    'wc-vendors': ('CVE-2026-159307', '2.7.4.2'),
-    'wp-travel': ('CVE-2026-159303', '12.2.3'),
-}
+# One result per site and CVE. A plugin may have several distinct fixed versions.
+RULES = (
+    ('smart-admin-assistant', 'CVE-2026-159325', '2.4.6'),
+    ('wc-vendors', 'CVE-2026-159307', '2.7.4.2'),
+    ('wp-travel', 'CVE-2026-159303', '12.2.3'),
+    ('asgaros-forum', 'CVE-2026-159679', '3.6.3'),
+    ('defender-security', 'CVE-2026-159672', '6.5.0.1'),
+    ('translatepress-multilingual', 'CVE-2026-158525', '3.4.4'),
+    ('translatepress-multilingual', 'CVE-2026-158768', '3.4.5'),
+)
+SLUGS = {slug for slug, _, _ in RULES}
 
 
 def version(value):
@@ -24,10 +30,10 @@ def audit(data):
         raise ValueError
     seen = set()
     for site in sites:
-        name, plugins = site['site'], site['plugins']
-        if not isinstance(name, str) or not name.strip() or name in seen:
+        site_id, plugins = site['site'], site['plugins']
+        if not isinstance(site_id, str) or not site_id.strip() or site_id in seen:
             raise ValueError
-        seen.add(name)
+        seen.add(site_id)
         if not isinstance(plugins, list) or any(
                 not isinstance(p, dict) or not isinstance(p.get('name'), str)
                 or not re.fullmatch(r'[a-z0-9_-]+', p['name']) for p in plugins):
@@ -36,13 +42,13 @@ def audit(data):
         unresolved = False
         for plugin in plugins:
             name = plugin['name']
-            original = plugin.get('original_slug', name if name in RULES else None)
+            original = plugin.get('original_slug', name if name in SLUGS else None)
             if (not isinstance(original, str) or not re.fullmatch(r'[a-z0-9_-]+', original)
-                    or (name in RULES and name != original)):
+                    or (name in SLUGS and name != original)):
                 unresolved = True
                 continue
             identified.append((original, plugin))
-        for slug, (cve, floor) in RULES.items():
+        for slug, cve, floor in RULES:
             matches = [p for original, p in identified if original == slug]
             result = 'UNKNOWN'
             if not matches and not unresolved and site.get('complete') is True:
@@ -51,7 +57,7 @@ def audit(data):
                 installed = version(matches[0].get('version'))
                 if installed is not None and (not unresolved or installed < version(floor)):
                     result = 'UPDATE' if installed < version(floor) else 'AT_OR_ABOVE'
-            yield dict(site=name, plugin=slug, cve=cve, minimum=floor,
+            yield dict(site=site_id, plugin=slug, cve=cve, minimum=floor,
                        result=result, copies=[{k: p.get(k) for k in ('name', 'status', 'version')}
                                               for p in matches])
 

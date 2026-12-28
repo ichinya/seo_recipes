@@ -6,7 +6,7 @@ icon: fa-brands fa-wordpress
 
 # Wordpress
 
-- [Безопасность плагинов WordPress — Smart Admin Assistant, WC Vendors и WP Travel](./plugin-security-2026-12.md)
+- [Безопасность шести плагинов WordPress в декабре 2026](./plugin-security-2026-12.md) — инвентаризация, контроль доступа и SEO после обновления
 - [Оптимизация](./optimization/) — кеширование: Breeze, Varnish, WP Fastest Cache
 - [Плагины согласия на cookie для WordPress](./consent-plugins.md) — Complianz, CookieYes, Real Cookie Banner и другие: что умеют, что выбрать, чек-лист 152-ФЗ
 - [WordPress 7.2: developer preview, WebMCP и изменения Gutenberg](./wordpress-7-2-developer-preview.md)

@@ -111,15 +111,20 @@
       "robots": "index,follow",
       "sitemap": true,
       "private_data": false,
-      "title": "Trip B",
-      "h1": "Trip B",
+      "title": "Тур Б",
+      "h1": "Тур Б",
       "links": [
         "/vendor/",
         "/trip/"
       ],
       "schema": [
         "TouristTrip"
-      ]
+      ],
+      "lang": "ru",
+      "hreflang": {
+        "ru": "https://shop.test/trip/",
+        "en": "https://shop.test/en/trip/"
+      }
     },
     "after": {
       "status": 200,
@@ -127,15 +132,179 @@
       "robots": "index,follow",
       "sitemap": true,
       "private_data": false,
-      "title": "Trip B",
-      "h1": "Trip B",
+      "title": "Тур Б",
+      "h1": "Тур Б",
       "links": [
         "/vendor/",
         "/trip/"
       ],
       "schema": [
         "TouristTrip"
+      ],
+      "lang": "ru",
+      "hreflang": {
+        "ru": "https://shop.test/trip/",
+        "en": "https://shop.test/en/trip/"
+      }
+    }
+  },
+  "asgaros-forum": {
+    "missing_nonce": [
+      403,
+      "unchanged"
+    ],
+    "invalid_nonce": [
+      403,
+      "unchanged"
+    ],
+    "missing_capability": [
+      403,
+      "unchanged"
+    ],
+    "authorized": [
+      200,
+      "changed"
+    ]
+  },
+  "defender-security": {
+    "guest_2fa": [
+      403,
+      "unchanged"
+    ],
+    "other_profile_2fa": [
+      403,
+      "unchanged"
+    ],
+    "own_profile_2fa": [
+      200,
+      "changed"
+    ],
+    "rejected_login": "denied",
+    "verified_login": "allowed"
+  },
+  "translatepress-multilingual": {
+    "missing_nonce": [
+      403,
+      "unchanged"
+    ],
+    "invalid_nonce": [
+      403,
+      "unchanged"
+    ],
+    "missing_capability": [
+      403,
+      "unchanged"
+    ],
+    "authorized": [
+      200,
+      "changed"
+    ],
+    "saved_html_text": "Trip &amp; &lt;sample&gt;",
+    "visible_text": "Trip & <sample>",
+    "extra_nodes": 0
+  },
+  "en/trip": {
+    "before": {
+      "status": 200,
+      "canonical": "https://shop.test/en/trip/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Trip B",
+      "h1": "Trip B",
+      "links": [
+        "/en/vendor/",
+        "/en/trip/"
+      ],
+      "schema": [
+        "TouristTrip"
+      ],
+      "lang": "en",
+      "hreflang": {
+        "ru": "https://shop.test/trip/",
+        "en": "https://shop.test/en/trip/"
+      }
+    },
+    "after": {
+      "status": 200,
+      "canonical": "https://shop.test/en/trip/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Trip B",
+      "h1": "Trip B",
+      "links": [
+        "/en/vendor/",
+        "/en/trip/"
+      ],
+      "schema": [
+        "TouristTrip"
+      ],
+      "lang": "en",
+      "hreflang": {
+        "ru": "https://shop.test/trip/",
+        "en": "https://shop.test/en/trip/"
+      }
+    }
+  },
+  "forum": {
+    "before": {
+      "status": 200,
+      "canonical": "https://shop.test/forum/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Forum",
+      "h1": "Forum",
+      "links": [
+        "/forum/topic/"
+      ],
+      "schema": [
+        "CollectionPage"
       ]
+    },
+    "after": {
+      "status": 200,
+      "canonical": "https://shop.test/forum/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Forum",
+      "h1": "Forum",
+      "links": [
+        "/forum/topic/"
+      ],
+      "schema": [
+        "CollectionPage"
+      ]
+    }
+  },
+  "login": {
+    "before": {
+      "status": 200,
+      "robots": "noindex",
+      "private_data": false,
+      "sitemap": false
+    },
+    "after": {
+      "status": 200,
+      "robots": "noindex",
+      "private_data": false,
+      "sitemap": false
+    }
+  },
+  "forum/private": {
+    "before": {
+      "status": 403,
+      "robots": "noindex",
+      "private_data": false,
+      "sitemap": false
+    },
+    "after": {
+      "status": 403,
+      "robots": "noindex",
+      "private_data": false,
+      "sitemap": false
     }
   }
 }
