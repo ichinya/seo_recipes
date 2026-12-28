@@ -23,19 +23,24 @@ def assess_process(process):
         return "UNKNOWN"
     if not process.get("sapi") or not process.get("observed_at"):
         return "UNKNOWN"
-    status = patch_level(process.get("loaded_version"))
+    loaded = process.get("loaded_version")
+    if not isinstance(loaded, str) or not loaded.strip():
+        return "UNKNOWN"
+    status = patch_level(loaded)
     if status == "PATCH_LEVEL_MET":
         return status
     vendor = process.get("vendor_evidence", {})
+    revision = process.get("loaded_package_revision")
     # Caller must verify the vendor advisory. A plain bool or unrelated revision is insufficient.
     if (
         isinstance(vendor, dict)
         and vendor.get("verified") is True
         and vendor.get("cve") == CVE
-        and vendor.get("advisory_url", "").startswith("https://")
-        and bool(process.get("loaded_package_revision"))
-        and vendor.get("fixed_package_revision") == process.get("loaded_package_revision")
-        and vendor.get("loaded_version") == process.get("loaded_version")
+        and isinstance(vendor.get("advisory_url"), str)
+        and re.fullmatch(r"https://[^/\s?#]+(?:[/?#]\S*)?", vendor["advisory_url"])
+        and isinstance(revision, str) and revision.strip()
+        and vendor.get("fixed_package_revision") == revision
+        and vendor.get("loaded_version") == loaded
     ):
         return "VENDOR_FIX_CONFIRMED"
     return status

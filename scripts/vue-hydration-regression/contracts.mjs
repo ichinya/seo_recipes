@@ -19,8 +19,9 @@ const scenarioFields = Object.freeze({
 
 export function qualify(evidence) {
   if (!evidence || typeof evidence !== 'object') return 'UNKNOWN';
+  if (typeof evidence.profile !== 'string' || !Object.hasOwn(profiles, evidence.profile) ||
+      typeof evidence.scenario !== 'string' || !Object.hasOwn(scenarioFields, evidence.scenario)) return 'UNKNOWN';
   const version = profiles[evidence.profile];
-  if (!version || !scenarioFields[evidence.scenario]) return 'UNKNOWN';
   if (['vapor', 'vapor-to-vdom', 'vdom-to-vapor'].includes(evidence.mode) && evidence.profile.startsWith('stable-')) return 'N/A';
   if (evidence.executed !== true) return 'NOTRUN';
   if (!['vdom', 'vapor', 'vapor-to-vdom', 'vdom-to-vapor'].includes(evidence.mode)) return 'UNKNOWN';

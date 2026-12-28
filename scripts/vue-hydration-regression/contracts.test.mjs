@@ -16,6 +16,13 @@ test('fixture collection is explicitly synthetic and live qualification is NOTRU
   for (const profile of fixtures.profiles) assert.equal(profile.qualification, 'NOTRUN');
 });
 
+test('only explicit profile and scenario names can qualify', () => {
+  for (const key of ['constructor', 'toString', '__proto__', ['input-before-hydration'], {}]) {
+    assert.equal(qualify({ ...evidence(), scenario: key, observation: {} }), 'UNKNOWN');
+    assert.equal(qualify({ ...evidence(), profile: key }), 'UNKNOWN');
+  }
+});
+
 for (const scenario of fixtures.scenarios) {
   test(scenario.id + ': complete observations satisfy the contract', () => {
     assert.equal(qualify(evidence(scenario.id)), 'PASS');

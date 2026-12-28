@@ -46,6 +46,23 @@ class InventoryTests(unittest.TestCase):
     def test_vendor_evidence_scoped(self):
         self.assertEqual(assess_process(DATA["vendor_process"]), "VENDOR_FIX_CONFIRMED")
 
+    def test_missing_and_invalid_loaded_versions_do_not_confirm_backport(self):
+        process = copy.deepcopy(DATA["vendor_process"])
+        del process["loaded_version"]
+        del process["vendor_evidence"]["loaded_version"]
+        self.assertEqual(assess_process(process), "UNKNOWN")
+        for value in (None, "", "   ", 1):
+            with self.subTest(value=value):
+                process["loaded_version"] = process["vendor_evidence"]["loaded_version"] = value
+                self.assertEqual(assess_process(process), "UNKNOWN")
+
+    def test_invalid_advisory_url_does_not_confirm_backport(self):
+        process = copy.deepcopy(DATA["vendor_process"])
+        for value in (None, 42, "https://", "https:///no-host", "http://vendor.example.test"):
+            with self.subTest(value=value):
+                process["vendor_evidence"]["advisory_url"] = value
+                self.assertEqual(assess_process(process), "UPDATE_REQUIRED")
+
     def test_unverified_vendor_claim(self):
         process = copy.deepcopy(DATA["vendor_process"])
         process["vendor_evidence"]["verified"] = False
