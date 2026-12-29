@@ -1,0 +1,138 @@
+[
+  {
+    "name": "configuration",
+    "request": {
+      "mask": "pubsubTopic",
+      "topic": "projects/111111111111/topics/demo"
+    },
+    "response": [
+      200,
+      {
+        "pubsubTopic": "projects/111111111111/topics/demo",
+        "notificationTypes": [
+          "NEW_REVIEW"
+        ]
+      }
+    ],
+    "expected": "configured"
+  },
+  {
+    "name": "clear",
+    "request": {
+      "mask": "pubsubTopic",
+      "topic": ""
+    },
+    "response": [
+      200,
+      {
+        "pubsubTopic": "projects/111111111111/topics/demo",
+        "notificationTypes": [
+          "NEW_REVIEW"
+        ]
+      }
+    ],
+    "expected": "stop"
+  },
+  {
+    "name": "types lost",
+    "request": {
+      "mask": "pubsubTopic",
+      "topic": "projects/111111111111/topics/demo"
+    },
+    "response": [
+      200,
+      {
+        "pubsubTopic": "projects/111111111111/topics/demo"
+      }
+    ],
+    "expected": "mismatch"
+  },
+  {
+    "name": "delivery",
+    "request": {
+      "mask": "pubsubTopic",
+      "topic": "projects/111111111111/topics/demo"
+    },
+    "response": [
+      200,
+      {
+        "pubsubTopic": "projects/111111111111/topics/demo",
+        "notificationTypes": [
+          "NEW_REVIEW"
+        ]
+      }
+    ],
+    "event": {
+      "received": true,
+      "persisted": true,
+      "ack": true,
+      "backlog": 0
+    },
+    "expected": "ready"
+  },
+  {
+    "name": "pending",
+    "request": {
+      "mask": "pubsubTopic",
+      "topic": "projects/111111111111/topics/demo"
+    },
+    "response": [
+      200,
+      {
+        "pubsubTopic": "projects/111111111111/topics/demo",
+        "notificationTypes": [
+          "NEW_REVIEW"
+        ]
+      }
+    ],
+    "event": {
+      "received": true,
+      "persisted": true,
+      "ack": true,
+      "backlog": 4
+    },
+    "expected": "drain"
+  },
+  {
+    "name": "project",
+    "request": {
+      "mask": "pubsubTopic",
+      "topic": "projects/111111111111/topics/demo"
+    },
+    "response": [
+      400,
+      {
+        "reason": "PUBSUB_TOPIC_NOT_IN_CALLER_PROJECT"
+      }
+    ],
+    "expected": "project"
+  },
+  {
+    "name": "iam",
+    "request": {
+      "mask": "pubsubTopic",
+      "topic": "projects/111111111111/topics/demo"
+    },
+    "response": [
+      400,
+      {
+        "reason": "PUBLISH_PERMISSIONS_MISSING_FOR_PUBSUB_TOPIC"
+      }
+    ],
+    "expected": "iam"
+  },
+  {
+    "name": "topic",
+    "request": {
+      "mask": "pubsubTopic",
+      "topic": "projects/111111111111/topics/demo"
+    },
+    "response": [
+      400,
+      {
+        "reason": "INVALID_PUBSUB_TOPIC"
+      }
+    ],
+    "expected": "topic"
+  }
+]

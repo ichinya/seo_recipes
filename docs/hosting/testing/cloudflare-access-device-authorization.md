@@ -34,7 +34,7 @@ node --test scripts/cloudflare-december-regression/device-authorization.test.mjs
 node scripts/cloudflare-december-regression/device-authorization-cli.mjs
 ```
 
-Проверено на Node **24.24.0: 75/75 PASS**. [Файлы корпуса](../../../scripts/cloudflare-december-regression/README.md) содержат state machine с внедряемыми transport/clock/wait и девять JSON-сценариев. CLI исполняет только локальную последовательность ответов. У него нет сетевого transport; реальные endpoints, аккаунт, credentials и логин не используются. Отчёт выводится по allowlist полей и не содержит device/access tokens.
+Проверено на Node **24.24.0 и 24.13.0 — 75/75 PASS**. [Файлы корпуса](https://github.com/ichinya/seo_recipes/blob/main/scripts/cloudflare-december-regression/README.md) содержат автомат состояний с заменяемыми transport/clock/wait и девять JSON-сценариев. CLI исполняет только локальную последовательность ответов. Реальные адреса, аккаунт и вход не используются. В отчёт попадают только разрешённые поля без токенов.
 
 | Группа | Проверяемое поведение | Что остаётся отдельной квалификацией |
 | --- | --- | --- |

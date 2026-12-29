@@ -1,0 +1,70 @@
+{
+  "before": {
+    "at": "2026-12-28T07:00:00Z",
+    "source": "synthetic origin A",
+    "observed": {
+      "A": ["192.0.2.10"], "AAAA": ["2001:db8::10"],
+      "NS": ["ns1.old.example", "ns2.old.example"], "DS": "old-key-id",
+      "dnssec": "valid", "tls_name": "shop.example", "tls_chain": "trusted",
+      "robots.txt": "User-agent: *\nAllow: /",
+      "sitemap": ["/", "/catalog/"],
+      "urls": {
+        "/": [200, [], "https://shop.example/", "index,follow", null, "storefront-v3"],
+        "/old/": [301, ["/catalog/"], "https://shop.example/catalog/", "index,follow", null, "catalog-v2"],
+        "/catalog/": [200, [], "https://shop.example/catalog/", "index,follow", null, "catalog-v2"],
+        "/static/site.css": [200, [], null, null, null, "asset-rev-18"]
+      }
+    }
+  },
+  "after": {
+    "at": "2026-12-28T07:21:00Z",
+    "source": "synthetic origin A after switch, independent resolver",
+    "observed": {
+      "site_owner": "A", "backup_owner": "A",
+      "A": ["192.0.2.20"], "AAAA": ["2001:db8::20"],
+      "NS": ["ns1.new.example", "ns2.new.example"], "DS": "new-key-id",
+      "dnssec": "valid", "tls_name": "shop.example", "tls_chain": "trusted",
+      "robots.txt": "User-agent: *\nAllow: /",
+      "sitemap": ["/", "/catalog/"],
+      "urls": {
+        "/": [200, [], "https://shop.example/", "index,follow", null, "storefront-v3"],
+        "/old/": [301, ["/catalog/"], "https://shop.example/catalog/", "index,follow", null, "catalog-v2"],
+        "/catalog/": [200, [], "https://shop.example/catalog/", "index,follow", null, "catalog-v2"],
+        "/static/site.css": [200, [], null, null, null, "asset-rev-18"]
+      },
+      "switched_at": "2026-12-28T07:06:00Z",
+      "observed_seconds": 900, "requests": 100, "http_5xx": 0
+    }
+  },
+  "suspended_new": {
+    "at": "2026-12-28T07:01:00Z", "source": "synthetic new suspension",
+    "observed": {
+      "panel": "deny", "session": "closed", "api": "deny", "mcp": "deny",
+      "ftp": "deny", "ftp_session": "closed", "inbound": "accept",
+      "mail_read": "deny", "mail_send": "deny", "forward": "deny",
+      "queue": "held", "dns_job": "deny"
+    }
+  },
+  "suspended_legacy": {
+    "at": "2026-12-28T07:02:00Z", "source": "synthetic previously suspended account, verified",
+    "observed": {
+      "panel": "deny", "session": "closed", "api": "deny", "mcp": "deny",
+      "ftp": "deny", "ftp_session": "closed", "inbound": "accept",
+      "mail_read": "deny", "mail_send": "deny", "forward": "deny",
+      "queue": "held", "dns_job": "deny"
+    }
+  },
+  "restarted": {
+    "at": "2026-12-28T07:04:00Z", "source": "synthetic restart while suspended",
+    "observed": {
+      "panel": "deny", "session": "closed", "api": "deny", "mcp": "deny",
+      "ftp": "deny", "ftp_session": "closed", "inbound": "accept",
+      "mail_read": "deny", "mail_send": "deny", "forward": "deny",
+      "queue": "held", "dns_job": "deny"
+    }
+  },
+  "restored": {
+    "at": "2026-12-28T07:05:00Z", "source": "synthetic restore, separate domain suspension",
+    "observed": {"panel": "allow", "domain_mail": "deny", "admin_hold": "held"}
+  }
+}

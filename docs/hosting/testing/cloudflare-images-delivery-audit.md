@@ -8,6 +8,8 @@ tag: [Cloudflare, Images, WordPress, Аналитика, Тестировани�
 
 # ImageDeliveryAudit: что происходит с изображениями после загрузки
 
+После проверки доставки [сравните изображение с alt, текстом карточки и JSON-LD](./cloudflare-multimodal-seo-audit.md).
+
 **Источники, API и тарифы проверены 23 ноября 2026 года.** Рецепт помогает найти проблемные изображения и варианты, проверить доставку и собрать данные для решения о внедрении. Запросы к клиентскому аккаунту и тесты WordPress при подготовке материала не выполнялись.
 
 **CLI и account-scoped SQL endpoints обновлены 22.12.2026** по [релизу 21 декабря](https://developers.cloudflare.com/changelog/post/2026-12-21-sql-account-scoped-endpoints/). Общий [контракт выбора аккаунта и permissions](./cloudflare-sql-account-scoping.md) включает fixtures для account/zone mismatch и изоляции профилей. Историческое окно Images ниже сохранено.

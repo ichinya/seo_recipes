@@ -6,6 +6,9 @@ index: false
 
 # Гугл
 
+- [Google Business Profile — проверка уведомлений Pub/Sub](./business-profile-notifications-api.md)
+- [Программа UGC Fresh Data для форумов и Q&A](./ugc-fresh-data-program.md)
+
 - [Crawler и fetcher Google: классификация и проверка запросов](./google-crawlers.md)
 - [AI Mode и AI Overviews: управление доступом и показом контента](./ai-mode-controls.md)
 - [Search Console в 2026 году](./search-console-2026.md)

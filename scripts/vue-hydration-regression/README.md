@@ -10,6 +10,10 @@ The JSON observations are synthetic. PASS means a synthetic observation meets
 the comparator contract; it does not mean Vue, a browser, or an SSR adapter ran.
 The live qualification field remains NOTRUN. No site dependencies are changed.
 
+## RC19 local Chromium run
+
+For each of 3.5.48, 3.6.0-rc.18 and 3.6.0-rc.19, create a separate empty npm project. Install exact matching versions of vue, @vue/compiler-sfc and @vue/server-renderer and playwright-core 1.61.1 with --save-exact. Keep package-lock.json and use npm ci for repeats. Copy rc19.browser.mjs beside package.json. Set CHROMIUM to a local Chrome executable and run node rc19.browser.mjs. Archive JSON and compare the input, identity, lifecycle, cleanup and seo fields. Exit zero means the measurement finished, not that every observation passed. Only the input and markup component use Vapor on RC builds. Stable uses VDOM. All HTTP responses are local fixtures.
+
 ## Isolated SSR adapter contract
 
 For every profile in `fixtures.json`, create an isolated fixture app with exact

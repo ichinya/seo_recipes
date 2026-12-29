@@ -20,6 +20,12 @@ icon: fa-solid fa-server
 | Тестирование | Практические проверки VPS: сеть, диск, CPU, поддержка и базовая доступность | [Тестирование](./testing/) |
 | Скрипты | Серверные инструкции, настройки Linux, Docker, swap, очистка диска и правила для ботов | [Скрипты](./scripts/) |
 
+## Смена хостинга
+
+[Переезд сайта без смены URL](./testing/hosting-move-isolation.md) — как принять решение о переключении трафика и сохранить новые заказы при откате.
+
 ## Проверка безопасности CI
+
+[GitHub Actions и Vercel Preview](./testing/github-actions-preview-trust.md) — проверка прав сборки из PR и происхождения артефактов до публикации.
 
 [GitHub Actions workflow lockfiles](./testing/github-actions-workflow-lockfiles.md) — отдельный пилот фиксации зависимостей, проверка без записи и границы защиты. Рецепт не включает механизм в рабочих workflow SEO Recipes автоматически.

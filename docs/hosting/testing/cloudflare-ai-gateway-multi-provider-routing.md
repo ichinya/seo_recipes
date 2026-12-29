@@ -7,6 +7,8 @@ tag: [Cloudflare, Тестирование]
 
 # Cloudflare AI Gateway — multi-provider routing
 
+Для собственного хоста [проверьте итоговый путь и получателя каждого ключа](./cloudflare-ai-gateway-custom-domains.md).
+
 [Анонс 2 декабря 2026](https://developers.cloudflare.com/changelog/post/2026-12-02-multi-provider-routing/): с 9 декабря для новых Gateway настройка включена по умолчанию; существующие сохраняют конфигурацию. При включении одна модель может обслуживаться несколькими провайдерами. Model aliases могут использовать разных провайдеров даже при выключенной настройке; явный заголовок allowed-providers работает и при выключенной.
 
 ## Пилот
