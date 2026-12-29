@@ -7,17 +7,33 @@ from output_manifest import manifest
 
 def deployment_status(expected, receipt, active):
     """Reconcile a synthetic upload with independently read active deployment data."""
-    if active is not None and active.get('environment') == expected['environment']:
-        if active.get('deployment_id') and active.get('sha256') == expected['sha256']:
-            if receipt is None:
-                return 'unknown'
-            if (receipt.get('deployment_id') == active['deployment_id']
-                    and receipt.get('status') == 'accepted'):
-                return 'verified'
+    if not receipt or not active:
+        return 'unknown'
+    for field in ('operation_id', 'environment'):
+        value = expected.get(field)
+        if not isinstance(value, str) or not value.strip() or receipt.get(field) != value:
             return 'unknown'
-        if receipt and receipt.get('status') == 'failed' and active == expected['before']:
-            return 'failed'
-    return 'unknown'
+    deployment_id = active.get('deployment_id')
+    if active.get('environment') != expected['environment']:
+        return 'unknown'
+    if not isinstance(deployment_id, str) or not deployment_id.strip():
+        return 'unknown'
+
+    # A rejected redeploy can leave the same approved bytes serving under the old ID.
+    before = expected.get('before')
+    if receipt.get('status') == 'failed':
+        return 'failed' if active == before else 'unknown'
+    if receipt.get('status') != 'accepted' or receipt.get('deployment_id') != deployment_id:
+        return 'unknown'
+    if before and deployment_id == before.get('deployment_id'):
+        return 'unknown'
+
+    digest = expected.get('sha256')
+    if not isinstance(digest, str) or not digest.strip():
+        return 'unknown'
+    if active.get('sha256') != digest or receipt.get('sha256', digest) != digest:
+        return 'unknown'
+    return 'verified'
 
 
 def audit_status(events, expected_id, checkpoint):
@@ -35,18 +51,54 @@ def audit_status(events, expected_id, checkpoint):
 
 
 class Reconciliation(unittest.TestCase):
+    def setUp(self):
+        self.before = dict(environment='staging', deployment_id='old', sha256='previous')
+        self.expected = dict(operation_id='upload-2', environment='staging',
+                             sha256='approved', before=self.before)
+        self.active = dict(environment='staging', deployment_id='new', sha256='approved')
+        self.accepted = dict(operation_id='upload-2', environment='staging',
+                             status='accepted', deployment_id='new')
+        self.failed = dict(operation_id='upload-2', environment='staging', status='failed')
+
     def test_upload_and_readback(self):
-        before = dict(environment='staging', deployment_id='old', sha256='previous')
-        expected = dict(environment='staging', sha256='approved', before=before)
-        active = dict(environment='staging', deployment_id='new', sha256='approved')
-        accepted = dict(status='accepted', deployment_id='new')
         # A timeout may happen after a successful upload. Re-read the receipt, never retry here.
-        self.assertEqual(deployment_status(expected, None, active), 'unknown')
-        self.assertEqual(deployment_status(expected, accepted, active), 'verified')
-        self.assertEqual(deployment_status(expected, dict(status='failed'), before), 'failed')
-        for other in (None, before, active | dict(environment='default'),
-                      active | dict(sha256='other'), active | dict(deployment_id='unrelated')):
-            self.assertEqual(deployment_status(expected, accepted, other), 'unknown')
+        self.assertEqual(deployment_status(self.expected, None, self.active), 'unknown')
+        self.assertEqual(deployment_status(self.expected, self.accepted, self.active), 'verified')
+        self.assertEqual(deployment_status(self.expected, self.failed, self.before), 'failed')
+        self.assertEqual(deployment_status(self.expected, self.failed, self.active), 'unknown')
+        for other in (None, self.before, self.active | dict(environment='default'),
+                      self.active | dict(sha256='other'), self.active | dict(deployment_id='unrelated')):
+            self.assertEqual(deployment_status(self.expected, self.accepted, other), 'unknown')
+
+    def test_receipt_must_belong_to_this_operation_and_environment(self):
+        for receipt, state in [(self.accepted, self.active), (self.failed, self.before)]:
+            for field, invalid in [('operation_id', 'upload-1'), ('environment', 'default')]:
+                with self.subTest(status=receipt['status'], field=field):
+                    self.assertEqual(deployment_status(self.expected, receipt | {field: invalid}, state),
+                                     'unknown')
+                    incomplete = {key: value for key, value in receipt.items() if key != field}
+                    self.assertEqual(deployment_status(self.expected, incomplete, state), 'unknown')
+                    self.assertEqual(deployment_status(self.expected | {field: ' '},
+                                                       receipt | {field: ' '}, state), 'unknown')
+
+    def test_redeploy_identical_artifact(self):
+        before = self.before | dict(sha256='approved')
+        expected = self.expected | dict(before=before)
+        previous = self.accepted | dict(operation_id='upload-1', deployment_id='old')
+        self.assertEqual(deployment_status(expected, previous, before), 'unknown')
+        self.assertEqual(deployment_status(expected, self.accepted | dict(deployment_id='old'), before),
+                         'unknown')
+        self.assertEqual(deployment_status(expected, self.failed, before), 'failed')
+        self.assertEqual(deployment_status(expected, self.accepted, self.active), 'verified')
+
+    def test_incomplete_or_conflicting_readback(self):
+        incomplete = dict(environment='staging')
+        self.assertEqual(deployment_status(self.expected | dict(before=incomplete),
+                                           self.failed, incomplete), 'unknown')
+        self.assertEqual(deployment_status(self.expected, self.accepted | dict(sha256='other'),
+                                           self.active), 'unknown')
+        self.assertEqual(deployment_status(self.expected | dict(sha256=None), self.accepted,
+                                           self.active | dict(sha256=None)), 'unknown')
 
     def test_audit_lag_and_backfill(self):
         event = dict(event_id='e7', deployment_id='new', action='activate', sequence=7)
