@@ -8,10 +8,9 @@ import {socialSharePlugin} from 'vuepress-plugin-social-share'
 const __dirname = getDirname(import.meta.url)
 
 const searchPluginOption = {
-    getExtraFields: (page) => [
-        ...(page.frontmatter.category ? [page.frontmatter.category] : []),
-        ...(page.frontmatter.tag ? [page.frontmatter.tag] : []),
-    ],
+    getExtraFields: ({ frontmatter }) => [frontmatter.category, frontmatter.tag]
+        .flat()
+        .filter((label): label is string => typeof label === 'string'),
 }
 
 const extendsNetworks: any = {
@@ -96,7 +95,8 @@ export default defineUserConfig({
                 updatedTime: true,
                 contributors: true,
             },
-            components: {components: ["VidStack", "SiteInfo"]},
+            components: {components: ["SiteInfo"]},
+            media: {embeds: ["youtube"]},
             comment: {
                 provider: 'Giscus',
                 repoId: 'R_kgDOGHxn6A',
@@ -158,5 +158,8 @@ export default defineUserConfig({
             extendsNetworks,
         }),
     ],
-    bundler: viteBundler(),
+    bundler: viteBundler({
+        // Resolve VuePress virtual routes inside the theme helper during SSR.
+        viteOptions: {ssr: {noExternal: ["@vuepress/theme-helper"]}},
+    }),
 })

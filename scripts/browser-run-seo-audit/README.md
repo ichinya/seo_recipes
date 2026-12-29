@@ -15,6 +15,8 @@ node scripts/browser-run-seo-audit/crawl-cli.mjs plan scripts/browser-run-seo-au
 
 ## Managed crawl: явный запуск и checkpoint
 
+Файл состояния содержит идентификаторы задания и параметры обхода. Выберите каталог, доступный только оператору. На POSIX файл создаётся с правами `0600`. В Windows доступ зависит от ACL родительского каталога. Перед запуском проверьте, кому разрешено чтение. Локальный тест проверяет отсутствие широких разрешений для стандартных групп Windows в тестовом каталоге.
+
 Скопируйте `crawl.config.example.json` в приватный каталог и замените `site.example` на свой согласованный HTTPS origin. `approvedOrigin` означает решение оператора о разрешённом сайте; право на `ownedZoneCrawl` проверяет Cloudflare по активной zone и аккаунту. REST payload содержит `ownedZoneCrawl`, `render`, фиксированные `formats: ["html"]`, `crawlPurposes: ["search"]`, `contentUse: "reference"`; ссылки на другие origins и subdomains выключены. Произвольные cookies, credentials и concurrency overrides не принимаются.
 
 После проверки плана передайте через менеджер секретов переменные `SEO_CRAWL_ACCOUNT_ID` и `SEO_CRAWL_API_TOKEN` с правом Browser Run — Edit для выбранного аккаунта. Не вставляйте секреты в JSON, аргументы процесса и Git. Следующие команды являются операторской интеграцией и **создают/читают/отменяют реальное тарифицируемое задание**; при подготовке они не выполнялись:

@@ -2,7 +2,7 @@
 title: "WordPress 7.2: стабильный релиз, WebMCP и регрессия"
 description: "Стабильный WordPress 7.2, SEO-регрессия, API и исторические developer preview/RC"
 icon: fa-brands fa-wordpress
-category: Wordpress
+category: WordPress
 tag: [WordPress, Gutenberg, Playground, WebMCP, AI, Plugins, Themes, "7.2"]
 ---
 

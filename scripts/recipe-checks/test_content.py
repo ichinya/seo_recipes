@@ -74,16 +74,37 @@ def import_report(events, today):
     return len(seen), sum(amounts), sum(refunds), len(conflicts)
 
 
-def ugc(item):
-    if item.get('deleted'):
-        return 'withdraw'
-    if not item.get('public') or item.get('url_type') != 'item' or not item.get('author'):
-        return 'reject'
-    if item['kind'] == 'social' and not item['profile']:
-        return 'defer'
-    if item['visible'] != item['markup'] or not all(item.get(k) for k in ('moderated','oauth','audience')):
-        return 'defer'
-    return 'apply-for-review'
+def ugc(item, observed_at):
+    """Local readiness assessment. Google decides whether to accept the application."""
+    if datetime.fromisoformat(observed_at).utcoffset() != timedelta(0):
+        raise ValueError('UTC observation required')
+    source = 'https://developers.google.com/search/docs/appearance/ugc-fresh-data-program'
+    author = item.get('author')
+    deleted = item.get('deleted')
+    checks = {
+        'public_item': item.get('public') if item.get('url_type') == 'item' else
+                       (False if item.get('url_type') in ('feed', 'profile') else None),
+        'author': (isinstance(author, str) and bool(author.strip())) if 'author' in item else None,
+        'profile': True if item.get('kind') in ('forum', 'qa') else
+                   item.get('profile') if item.get('kind') == 'social' else None,
+        'markup': (item['visible'] == item['markup']
+                   if item.get('visible') is not None and item.get('markup') is not None else None),
+        'moderated': item.get('moderated'), 'oauth': item.get('oauth'),
+        'audience': item.get('audience'),
+        'available': not deleted if isinstance(deleted, bool) else None,
+    }
+    evidence = {key: dict(source=source, observed_at=observed_at,
+                          status='eligible' if value is True else 'ineligible' if value is False else 'unknown')
+                for key, value in checks.items()}
+    if deleted is True:
+        decision = 'withdraw'
+    elif checks['public_item'] is False or checks['author'] is False:
+        decision = 'reject'
+    elif all(value is True for value in checks.values()):
+        decision = 'apply-for-review'
+    else:
+        decision = 'defer'
+    return decision, evidence
 
 
 class Content(unittest.TestCase):
@@ -154,9 +175,41 @@ class Content(unittest.TestCase):
 
     def test_ugc(self):
         item=dict(kind='forum',author='author-1',profile=False,public=True,url_type='item',
-                  visible=5,markup=5,moderated=True,oauth=True,audience=True)
+                  visible=5,markup=5,moderated=True,oauth=True,audience=True,deleted=False)
         for delta, expected in [({},'apply-for-review'),({'kind':'qa'},'apply-for-review'),
             ({'kind':'social'},'defer'),({'public':False},'reject'),({'url_type':'feed'},'reject'),
             ({'url_type':'profile'},'reject'),({'author':None},'reject'),({'deleted':True},'withdraw'),
             ({'visible':6},'defer'),({'audience':None},'defer'),({'visible':6,'markup':6},'apply-for-review')]:
-            self.assertEqual(ugc(item|delta),expected)
+            decision, evidence = ugc(item|delta, '2026-12-29T07:00:00Z')
+            self.assertEqual(decision, expected)
+            self.assertTrue(all(entry['source'].startswith('https://developers.google.com/')
+                                and entry['observed_at'].endswith('Z') for entry in evidence.values()))
+        for delta, field, status in [({'audience': None}, 'audience', 'unknown'),
+                                     ({'markup': None, 'visible': None}, 'markup', 'unknown'),
+                                     ({'kind': 'social'}, 'profile', 'ineligible'),
+                                     ({'public': False}, 'public_item', 'ineligible'),
+                                     ({'visible': 0, 'markup': 0}, 'markup', 'eligible')]:
+            decision, evidence = ugc(item|delta, '2026-12-29T07:00:00Z')
+            self.assertEqual(evidence[field]['status'], status)
+            if status != 'eligible':
+                self.assertNotEqual(decision, 'apply-for-review')
+        with self.assertRaises(ValueError):
+            ugc(item, '2026-12-29T07:00:00')
+
+    def test_ugc_requires_author_and_known_deletion_status(self):
+        item = dict(kind='forum', author='author-1', profile=False, public=True, url_type='item',
+                    visible=5, markup=5, moderated=True, oauth=True, audience=True)
+        now = '2026-12-29T07:00:00Z'
+        for author in ('', ' \t ', '\u00a0', 123):
+            with self.subTest(author=author):
+                decision, evidence = ugc(item | dict(author=author, deleted=False), now)
+                self.assertEqual(decision, 'reject')
+                self.assertEqual(evidence['author']['status'], 'ineligible')
+        for extra in ({}, {'deleted': None}, {'deleted': 'false'}, {'deleted': 'true'},
+                      {'deleted': 0}, {'deleted': 1}):
+            with self.subTest(extra=extra):
+                decision, evidence = ugc(item | extra, now)
+                self.assertEqual(decision, 'defer')
+                self.assertEqual(evidence['available']['status'], 'unknown')
+        self.assertEqual(ugc(item | dict(deleted=True), now)[0], 'withdraw')
+        self.assertEqual(ugc(item | dict(deleted=False), now)[0], 'apply-for-review')

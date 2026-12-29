@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync, statSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
@@ -35,7 +35,7 @@ function harness(t, mode = 'success') {
       throw new Error('Unexpected method');
     };
   `, { mode: 0o600 });
-  const run = command => spawnSync(process.execPath, ['--import', paths.preload, cli, command, paths.config, ...(command === 'plan' ? [] : [paths.state])], {
+  const run = command => spawnSync(process.execPath, ['--import', pathToFileURL(paths.preload).href, cli, command, paths.config, ...(command === 'plan' ? [] : [paths.state])], {
     encoding: 'utf8', timeout: 10_000,
     env: { SEO_CRAWL_ACCOUNT_ID: '00000000000000000000000000000000', SEO_CRAWL_API_TOKEN: 'fixture-not-a-credential',
       SEO_TEST_STATE: paths.state, SEO_TEST_CALLS: paths.calls, SEO_TEST_FIXTURE: paths.fixture, SEO_TEST_MODE: mode }
@@ -53,6 +53,30 @@ test('real CLI plan does not create state or call API', t => {
   assert.equal(existsSync(h.paths.state), false);
   assert.deepEqual(h.calls(), []);
 });
+function assertPrivateCheckpoint(path) {
+  if (process.platform !== 'win32') {
+    assert.equal(statSync(path).mode & 0o777, 0o600);
+    return;
+  }
+  // Windows inherits the directory ACL. File mode bits cannot express who can read the job.
+  const script = `
+    $ErrorActionPreference = 'Stop'
+    $acl = [System.IO.File]::GetAccessControl($env:SEO_TEST_CHECKPOINT)
+    $rules = $acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier])
+    $broadGroups = 'S-1-1-0','S-1-5-11','S-1-5-32-545','S-1-5-32-546'
+    foreach ($rule in $rules) {
+      if ($rule.AccessControlType -eq 'Allow' -and $rule.IdentityReference.Value -in $broadGroups -and
+          ($rule.FileSystemRights -band [System.Security.AccessControl.FileSystemRights]::ReadData)) {
+        throw 'Checkpoint grants broad read access'
+      }
+    }
+  `;
+  const shell = join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const result = spawnSync(shell, ['-NoProfile', '-NonInteractive', '-Command', script], {
+    env: { ...process.env, SEO_TEST_CHECKPOINT: path }, encoding: 'utf8', windowsHide: true, timeout: 15_000
+  });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+}
 test('real CLI checkpoints before POST and GET and stores private complete state', t => {
   const h = harness(t);
   const result = h.run('start');
@@ -61,7 +85,7 @@ test('real CLI checkpoints before POST and GET and stores private complete state
   assert.equal(h.calls()[0].state, 'submission_started');
   assert.ok(h.calls().slice(1).every(call => call.jobId === fixture.jobId));
   assert.equal(h.state().lastRun.coverage, 'COMPLETE');
-  assert.equal(statSync(h.paths.state).mode & 0o777, 0o600);
+  assertPrivateCheckpoint(h.paths.state);
   assert.ok(!readFileSync(h.paths.state, 'utf8').includes('fixture-not-a-credential'));
 });
 test('real CLI rejects duplicate start before a second POST', t => {

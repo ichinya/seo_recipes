@@ -14,7 +14,7 @@ tag: [SEO, Тестирование, Cloudflare, Browser Run, Puppeteer, CDP, CI
 
 Cloudflare [разрешила несколько одновременных подключений к одной Browser Run session](https://developers.cloudflare.com/changelog/post/2026-09-29-concurrent-session-connections/). Каждому `puppeteer.connect()` соответствует отдельное CDP-соединение. Это полезно для независимых исполнителей, использующих один браузер. Параллельные вкладки сами по себе не являются новой возможностью этого релиза.
 
-Для concurrent connections достаточно `@cloudflare/puppeteer >= 1.1.0`. **В нашем примере используется 1.4.0**, поскольку [hostname guardrails требуют 1.4.0 или новее](https://developers.cloudflare.com/browser-run/features/guardrails/). Это две разные границы совместимости.
+Для одновременных подключений достаточно `@cloudflare/puppeteer >= 1.1.0`. [Ограничения по хостам (guardrails) требуют версии 1.4.0 или новее](https://developers.cloudflare.com/browser-run/features/guardrails/). В примере закреплена версия `3.0.0`.
 
 Пример создаёт собственную сессию на один небольшой пакет заданий: два независимых CDP-клиента одновременно, новый browser context для каждого URL. Он демонстрирует новый способ подключения внутри одного Worker, **не реализует распределённый пул между несколькими Workers**.
 
@@ -71,12 +71,12 @@ node --test audit.test.mjs crawl.test.mjs crawl-cli.test.mjs
 Для интеграционной проверки скопируйте каталог в **отдельный Worker-проект**. Установочные команды меняют только этот проект, не зависимости SEO Recipes:
 
 ```bash
-npm install
+npm ci
 npm install --save-dev --save-exact wrangler@4
 cp wrangler.example.json wrangler.json
 ```
 
-Зафиксируйте полученные `package.json` и lockfile перед CI. В поставляемом примере lockfile не создан: установка SDK и Wrangler при подготовке материала не выполнялась. Версия Puppeteer в `package.json` закреплена как `1.4.0`; версию Wrangler выберите, проверьте и закрепите в своём окружении.
+Команда `npm ci` устанавливает SDK и его зависимости по прилагаемому `package-lock.json`. Wrangler устанавливается отдельно. Проверьте его версию в своём окружении и сохраните обновлённые `package.json` и `package-lock.json` в репозитории Worker перед запуском CI.
 
 В `wrangler.json` уже указаны `nodejs_compat` и `compatibility_date: "2026-09-30"`. Настройте собственный непубличный R2 bucket для `REPORTS`; не включайте для него публичный домен или `r2.dev`. Задайте срок хранения отчётов. R2 и Browser Run должны быть доступны в выбранном аккаунте; создание ресурсов и деплой здесь не выполняются.
 

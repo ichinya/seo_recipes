@@ -2,8 +2,8 @@
 title: WP-cron по расписанию
 description: Почему встроенный планировщик WordPress вызывает всплески нагрузки и предупреждения хостинга, и как перевести его на расписание — DISABLE_WP_CRON, крон панели или wp-cli. С реальным случаем диагностики от хостинга
 icon: fa-solid fa-clock
-category: Wordpress
-tag: [Wordpress, Оптимизация, WP-cron, Крон, Хостинг, WP-CLI]
+category: WordPress
+tag: [WordPress, Оптимизация, WP-cron, Крон, Хостинг, WP-CLI]
 ---
 
 # WP-cron по расписанию: зачем переводить и как настроить

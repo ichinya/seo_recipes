@@ -2,8 +2,8 @@
 title: "Шрифты и CSS: четыре мелкие оптимизации одним сборником"
 description: "Локальные Google Fonts вместо внешних, preload шрифтов и LCP-картинки, font-display: swap, критический CSS — что даёт каждая, как настроить и какие грабли. С проверкой на живом сайте"
 icon: fa-solid fa-font
-category: Wordpress
-tag: [Wordpress, Оптимизация, Шрифты, CSS, Preload, FCP, LCP]
+category: WordPress
+tag: [WordPress, Оптимизация, Шрифты, CSS, Preload, FCP, LCP]
 ---
 
 # Шрифты и CSS: четыре мелкие оптимизации одним сборником

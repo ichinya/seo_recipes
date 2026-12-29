@@ -2,8 +2,8 @@
 title: WP Fastest Cache
 description: "WP Fastest Cache — простой плагин кэширования страниц для WordPress. Замеры на живом сайте с nginx: 20-кратное ускорение, но втрое медленнее связки Breeze + Varnish и конфликт с DONOTCACHEPAGE"
 icon: fa-solid fa-bolt
-category: Wordpress
-tag: [Wordpress, Кэширование, WP Fastest Cache, Плагины, Оптимизация, nginx]
+category: WordPress
+tag: [WordPress, Кэширование, WP Fastest Cache, Плагины, Оптимизация, nginx]
 ---
 
 # WP Fastest Cache

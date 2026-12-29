@@ -2,8 +2,8 @@
 title: Плагин кэширования Breeze
 description: Плагин кэширования Breeze
 icon: fa-solid fa-b
-category: Wordpress
-tag: [Wordpress, Breeze, Кэширование, Плагины]
+category: WordPress
+tag: [WordPress, Breeze, Кэширование, Плагины]
 ---
 
 # Плагин кэширования Breeze

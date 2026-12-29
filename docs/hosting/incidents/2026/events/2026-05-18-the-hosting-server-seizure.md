@@ -3,7 +3,7 @@ title: Изъятие более 800 серверов в Нидерландах 
 description: Правоохранительная операция против хостинговой инфраструктуры, которую СМИ связывают с WorkTitans, Stark Industries, THE.Hosting и возможным воздействием на UFO.Hosting
 icon: fa-solid fa-building-shield
 category: Хостинг
-tag: [Хостинг, Инциденты, "2026", Нидерланды, THE.Hosting, UFO.Hosting, WorkTitans, Stark Industries, Санкции, Дата-центры]
+tag: [Хостинг, Инциденты, "2026", Нидерланды, THE.Hosting, UFO.hosting, WorkTitans, Stark Industries, Санкции, Дата-центры]
 year: 2026
 event: netherlands-hosting-seizure-2026-05-18
 ---

@@ -2,7 +2,7 @@
 title: Обновление Debian 12 до 13
 icon: fa-brands fa-debian
 category: Linux
-tag: [Debian, Linux, обновление]
+tag: [Debian, Linux, Обновление]
 ---
 
 # Обновление Debian 12 “Bookworm” до Debian 13 “Trixie”
