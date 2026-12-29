@@ -1,0 +1,42 @@
+{
+  "profiles": {
+    "fork": {"event":"pull_request","repo":"fork","job":"test","access":"read","inputs":"isolated"},
+    "label": {"event":"pull_request_target","repo":"fork","job":"metadata","access":"labels","inputs":"metadata-only"},
+    "release": {
+      "event":"workflow_run","repo":"origin","ref":"refs/heads/main","job":"publish",
+      "access":"scoped","inputs":"approved","commit":"revision-1","reviewed":"revision-1",
+      "actor":"approved","parent_event":"push","parent_workflow":"build","result":"success",
+      "artifact":"revision-1","cache":"trusted"
+    },
+    "preview": {
+      "event":"preview","repo":"fork","job":"build","access":"read","inputs":"isolated",
+      "authorization":"approved","commit":"revision-1","reviewed":"revision-1","env":"empty"
+    }
+  },
+  "cases": [
+    ["fork-unprivileged","fork",{},"ALLOW"],
+    ["fork-secret","fork",{"access":"secret"},"DENY"],
+    ["same-repo-pr","fork",{"repo":"origin"},"ALLOW"],
+    ["same-repo-write","fork",{"repo":"origin","access":"write"},"DENY"],
+    ["target-label","label",{},"ALLOW"],
+    ["target-checkout","label",{"inputs":"head-code"},"DENY"],
+    ["target-artifact","label",{"inputs":"pr-artifact"},"DENY"],
+    ["target-wide-write","label",{"access":"write"},"DENY"],
+    ["approved-release","release",{},"ALLOW"],
+    ["green-pr-parent","release",{"parent_event":"pull_request"},"DENY"],
+    ["foreign-main","release",{"repo":"fork"},"DENY"],
+    ["failed-parent","release",{"result":"failure"},"DENY"],
+    ["wrong-workflow","release",{"parent_workflow":"other"},"DENY"],
+    ["untrusted-cache","release",{"cache":"untrusted"},"DENY"],
+    ["wrong-artifact","release",{"artifact":"revision-0"},"DENY"],
+    ["dispatch-branch","release",{"event":"workflow_dispatch","ref":"refs/heads/topic"},"DENY"],
+    ["dispatch-approved","release",{"event":"workflow_dispatch"},"ALLOW"],
+    ["push-unknown-actor","release",{"event":"push","actor":null},"UNKNOWN"],
+    ["push-wrong-ref","release",{"event":"push","ref":"refs/tags/example"},"DENY"],
+    ["preview-approved","preview",{},"ALLOW"],
+    ["preview-env-unknown","preview",{"env":null},"UNKNOWN"],
+    ["preview-secret","preview",{"env":"production"},"DENY"],
+    ["preview-no-authorization","preview",{"authorization":"pending"},"DENY"],
+    ["preview-changed-source","preview",{"commit":"revision-2"},"DENY"]
+  ]
+}
