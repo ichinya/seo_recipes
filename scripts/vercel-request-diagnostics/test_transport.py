@@ -104,8 +104,13 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(result['state'], 'FORWARDED_FLAGS_REQUIRE_HTTPSTAT')
         self.assertEqual(self.calls(), [])
         self.executable('httpstat')
-        self.run_tools(forwarded=['-I', 'literal-$(not-executed)'])
-        self.assertEqual(self.calls()[0]['args'][-2:], ['-I', 'literal-$(not-executed)'])
+        flags = ['-I', 'literal-$(not-executed)']
+        # This test checks argument forwarding, not the child startup deadline.
+        result = self.run_tools(forwarded=flags, timeout_seconds=30)
+        self.assertEqual(result['state'], 'COMPLETED')
+        calls = self.calls()
+        self.assertEqual([row['tool'] for row in calls], ['httpstat'])
+        self.assertEqual(calls[0]['args'][-2:], flags)
 
     def test_old_cli_profile_does_not_claim_supported_fallback(self):
         self.executable('curl')

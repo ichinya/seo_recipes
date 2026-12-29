@@ -1,0 +1,24 @@
+{
+  "version": 3,
+  "afterCacheBypass": [
+    {
+      "name": "Only incomplete metadata",
+      "hasAll": [
+        {
+          "type": "request.header",
+          "key": "user-agent",
+          "value": {
+            "re": "FixtureBot"
+          }
+        },
+        {
+          "type": "cache.response.header",
+          "key": "x-has-head-metadata",
+          "value": {
+            "eq": "0"
+          }
+        }
+      ]
+    }
+  ]
+}

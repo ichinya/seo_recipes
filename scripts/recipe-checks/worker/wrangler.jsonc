@@ -1,0 +1,43 @@
+{
+  "name": "recipe-fixture",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    "COLOR": "blue"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "DEMO_KV",
+      "id": "11111111111111111111111111111111"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "DEMO_BUCKET",
+      "bucket_name": "local-demo-bucket"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "COUNTER",
+        "class_name": "Counter"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Counter"
+      ]
+    }
+  ],
+  "env": {
+    "staging": {
+      "vars": {
+        "COLOR": "green"
+      }
+    }
+  }
+}

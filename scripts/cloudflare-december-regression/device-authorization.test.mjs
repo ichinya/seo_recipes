@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { setTimeout as waitWithSignal } from 'node:timers/promises';
 import test from 'node:test';
 import { DEVICE_GRANT, enableDeviceFlowCopy, prepareDeviceRequest, describeAuthorizationContext, pollDeviceGrant } from './device-authorization.mjs';
@@ -203,7 +204,8 @@ test('missing transport never falls back to global fetch', async () => {
   await assert.rejects(run({ override: { transport: undefined } }), /Explicit transport/);
 });
 test('actual CLI produces secret-free offline evidence with all scenarios', () => {
-  const output = spawnSync(process.execPath, [new URL('./device-authorization-cli.mjs', import.meta.url).pathname], { encoding: 'utf8' });
+  const cli = fileURLToPath(new URL('./device-authorization-cli.mjs', import.meta.url));
+  const output = spawnSync(process.execPath, [cli], { encoding: 'utf8' });
   assert.equal(output.status, 0, output.stderr);
   const report = JSON.parse(output.stdout);
   assert.equal(report.reports.length, fixture.scenarios.length);

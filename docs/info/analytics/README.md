@@ -7,6 +7,10 @@ icon: fa-solid fa-chart-line
 
 # Аналитика
 
+- [Обращения AI-ботов по серверным журналам](../../hosting/testing/ai-bot-server-analytics.md)
+
+- [Как сверить дубли покупок из разных источников в GA4](./ga4-multi-source-purchase-deduplication.md)
+
 ![Пример](./analytics-1.png)
 
 Наиболее популярные системы аналитика:

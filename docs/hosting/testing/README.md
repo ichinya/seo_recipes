@@ -9,6 +9,27 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 
 # Тестирование
 
+## Практические проверки декабря 2026 года
+
+- [Сборка Worker и миграция с Wrangler на cf](./cloudflare-cli-migration.md)
+- [Экспорт SQLite из Durable Objects](./cloudflare-durable-objects-export.md)
+- [Восстановление кластера workerd](./workerd-cluster-recovery.md)
+- [Просмотр Git-артефактов на фиксированном коммите](./cloudflare-artifacts-browser.md)
+- [Доверие к настройкам рабочего каталога агента](./agent-workspace-trust.md)
+- [Приостановка обновлений при инциденте у поставщика](./supply-chain-update-pause.md)
+- [Анонимное зеркало пакетов Dependabot](./github-dependabot-anonymous-registries.md)
+- [Границы доступа PHP-клиента GitHub](./php-github-api-client.md)
+- [Инвентаризация и Cloudflare Radar CVE](./cloudflare-radar-cve-monitoring.md)
+- [Готовность цепочки сертификатов TLS](./tls-certificate-chain-readiness.md)
+- [Проверка двух узлов Nebula](./nebula-compatibility.md)
+- [Preview и балансировка в Coolify](./coolify-preview-load-balancing.md)
+- [Собственный домен Cloudflare AI Gateway](./cloudflare-ai-gateway-custom-domains.md)
+- [Пакетная классификация через Vercel AI Gateway](./vercel-ai-gateway-batch.md)
+- [Кеш Vercel и метаданные для ботов](./vercel-bot-aware-cache.md)
+- [Обращения AI-ботов по журналу сервера](./ai-bot-server-analytics.md)
+- [Сопоставление изображений и текста страницы](./cloudflare-multimodal-seo-audit.md)
+
+
 ## Перед переносом и публикацией
 
 - [Переезд сайта без смены URL](./hosting-move-isolation.md) — проверьте владельца данных, старые права доступа и SEO, подготовьте откат.

@@ -3,10 +3,13 @@ import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { resolveSqlAccount, migrateSqlFlags, reviewObservabilityAccess, prepareSqlRequest, createSqlCollector } from './sql-observability.mjs';
 
-const fixture = JSON.parse(readFileSync(new URL('./sql-observability-2026-12-22.json', import.meta.url), 'utf8'));
+const cli = fileURLToPath(new URL('./sql-observability-cli.mjs', import.meta.url));
+const fixturePath = fileURLToPath(new URL('./sql-observability-2026-12-22.json', import.meta.url));
+const fixture = JSON.parse(readFileSync(fixturePath, 'utf8'));
 const copy = value => structuredClone(value);
 const A = 'a'.repeat(32), B = 'b'.repeat(32), Z1 = '1'.repeat(32), Z2 = '2'.repeat(32), Z3 = '3'.repeat(32);
 globalThis.fetch = () => { throw new Error('External network forbidden'); };
@@ -232,7 +235,7 @@ test('introspection reports schema count without exposing raw metadata', async (
   assert.doesNotMatch(JSON.stringify(result), /fixture-private-description/);
 });
 test('CLI executes the local corpus without network or environment credentials', () => {
-  const run = spawnSync(process.execPath, [new URL('./sql-observability-cli.mjs', import.meta.url).pathname, new URL('./sql-observability-2026-12-22.json', import.meta.url).pathname], { encoding: 'utf8', env: { ...process.env, CLOUDFLARE_API_TOKEN: 'fixture-env-never-read' } });
+  const run = spawnSync(process.execPath, [cli, fixturePath], { encoding: 'utf8', env: { ...process.env, CLOUDFLARE_API_TOKEN: 'fixture-env-never-read' } });
   assert.equal(run.status, 0, run.stderr); const report = JSON.parse(run.stdout);
   assert.equal(report.sql.length, fixture.sqlCases.length); assert.equal(report.permissions.length, fixture.permissionCases.length);
   assert.deepEqual(report.sql.map(row => row.state), fixture.sqlCases.map(row => row.expectedState));
@@ -244,8 +247,11 @@ test('CLI rejects malformed and oversized input without echoing its contents', (
   try {
     for (const input of ['{"fixture-private-secret":', 'x'.repeat(4_194_305)]) {
       writeFileSync(path, input);
-      const run = spawnSync(process.execPath, [new URL('./sql-observability-cli.mjs', import.meta.url).pathname, path], { encoding: 'utf8' });
-      assert.equal(run.status, 1); assert.equal(run.stdout, ''); assert.doesNotMatch(run.stderr, /fixture-private-secret|xxxxxx/);
+      const run = spawnSync(process.execPath, [cli, path], { encoding: 'utf8' });
+      assert.equal(run.status, 1);
+      assert.equal(run.stdout, '');
+      assert.match(run.stderr, /^Expected one offline synthetic SQL\/Observability JSON file/);
+      assert.doesNotMatch(run.stderr, /MODULE_NOT_FOUND|fixture-private-secret|xxxxxx/);
     }
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
