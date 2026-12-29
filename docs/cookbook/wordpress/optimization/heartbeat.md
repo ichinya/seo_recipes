@@ -2,8 +2,8 @@
 title: "Heartbeat API: контроль без лишних плагинов"
 description: Что такое Heartbeat API, когда он создаёт нагрузку, и как настроить его частоту встроенными средствами Breeze и WP-Optimize — без отдельного плагина Heartbeat Control. С проверкой через Reflection и найденной ловушкой с ключами опций
 icon: fa-solid fa-heart-pulse
-category: Wordpress
-tag: [Wordpress, Оптимизация, Heartbeat, admin-ajax, Breeze, Плагины]
+category: WordPress
+tag: [WordPress, Оптимизация, Heartbeat, admin-ajax, Breeze, Плагины]
 ---
 
 # Heartbeat API: контроль без лишних плагинов

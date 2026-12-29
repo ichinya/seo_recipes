@@ -3,7 +3,7 @@ title: Устаревшие structured data features Google — что удал�
 description: Какие типы разметки больше не дают специальные результаты Google, как отличать Schema.org от Google Search features и как провести аудит JSON-LD на сайте
 icon: fa-brands fa-google
 category: Google
-tag: [Google, Schema.org, structured data, JSON-LD, rich results, SEO]
+tag: [Google, Schema.org, Structured Data, JSON-LD, rich results, SEO]
 ---
 
 # Устаревшие structured data features Google — что удалить, а что оставить

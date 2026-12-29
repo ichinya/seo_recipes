@@ -96,7 +96,8 @@ export default defineUserConfig({
                 updatedTime: true,
                 contributors: true,
             },
-            components: {components: ["VidStack", "SiteInfo"]},
+            components: {components: ["SiteInfo"]},
+            media: {embeds: ["youtube"]},
             comment: {
                 provider: 'Giscus',
                 repoId: 'R_kgDOGHxn6A',
@@ -158,5 +159,8 @@ export default defineUserConfig({
             extendsNetworks,
         }),
     ],
-    bundler: viteBundler(),
+    bundler: viteBundler({
+        // Resolve VuePress virtual routes inside the theme helper during SSR.
+        viteOptions: {ssr: {noExternal: ["@vuepress/theme-helper"]}},
+    }),
 })

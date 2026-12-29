@@ -2,8 +2,8 @@
 title: Плагины согласия на cookie для WordPress
 description: Зачем сайту баннер согласия на cookie по 152-ФЗ, что должен уметь плагин, сравнение Complianz, CookieYes, Real Cookie Banner, Cookie Notice и GDPR-плагинов — и что выбрать для личного блога
 icon: fa-solid fa-cookie-bite
-category: Wordpress
-tag: [Wordpress, Cookie, Согласие, 152-ФЗ, Плагины, Приватность, Оптимизация]
+category: WordPress
+tag: [WordPress, Cookie, Согласие, 152-ФЗ, Плагины, Приватность, Оптимизация]
 ---
 
 # Плагины согласия на cookie для WordPress

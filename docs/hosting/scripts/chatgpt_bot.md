@@ -3,7 +3,7 @@ title: Поисковые боты OpenAI
 description: "GPTBot, OAI-SearchBot, ChatGPT-User и OAI-AdsBot: назначение, robots.txt, проверка IP и диагностика рекламных страниц"
 icon: fa-solid fa-robot
 category: Поисковые боты
-tag: [боты, GPTBot, openai, chatgpt, OAI-SearchBot, ChatGPT-User, OAI-AdsBot]
+tag: [Боты, GPTBot, openai, ChatGPT, OAI-SearchBot, ChatGPT-User, OAI-AdsBot]
 ---
 
 # Поисковые боты OpenAI

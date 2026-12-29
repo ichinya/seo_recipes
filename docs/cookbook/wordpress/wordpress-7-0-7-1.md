@@ -2,8 +2,8 @@
 title: WordPress 7.0 и 7.1
 description: WordPress 7.0 и 7.1, проверка исправлений CVE-2026-87902 по веткам, границы защиты WAF и безопасное обновление сайта
 icon: fa-brands fa-wordpress
-category: Wordpress
-tag: [Wordpress, WordPress 7.0, WordPress 7.1, Security, Обновление, AI, Gutenberg]
+category: WordPress
+tag: [WordPress, WordPress 7.0, WordPress 7.1, Security, Обновление, AI, Gutenberg]
 ---
 
 # WordPress 7.0 и 7.1: изменения и безопасное обновление

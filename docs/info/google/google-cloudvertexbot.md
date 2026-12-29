@@ -3,7 +3,7 @@ title: Google-CloudVertexBot и Agent Search
 description: Как работает новый crawler Google для Vertex AI Agent Search, как управлять им через robots.txt и почему для sitemap нужен отдельный доступ Googlebot
 icon: fa-brands fa-google
 category: Google
-tag: [Google, Google-CloudVertexBot, Vertex AI, Agent Search, robots.txt, боты, AI]
+tag: [Google, Google-CloudVertexBot, Vertex AI, Agent Search, robots.txt, Боты, AI]
 ---
 
 # Google-CloudVertexBot и Agent Search

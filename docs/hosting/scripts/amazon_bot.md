@@ -2,7 +2,7 @@
 title: Блокирование бота Amazon
 icon: fa-brands fa-amazon
 category: Поисковые боты
-tag: [боты, AmazonBot, Amazon]
+tag: [Боты, AmazonBot, Amazon]
 ---
 
 # Блокировка бота Amazon
