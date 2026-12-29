@@ -95,6 +95,19 @@ def send_alert(state, percent, thresholds, bucket, window, policy, *, matching=T
         return high
 
 
+def check_spend(state, limits, spend_cents, bucket, window, revision, *, matching=True):
+    """One budget bucket, one UTC window, matching capped policies only."""
+    policy, cap, thresholds = max(limits, key=lambda rule: rule[1])
+    if sum(amount == cap for _, amount, _ in limits) != 1:
+        raise ValueError('equal caps require a separately verified tie rule')
+    if cap <= 0 or spend_cents < 0:
+        raise ValueError('budget')
+    threshold = send_alert(state, 100 * spend_cents // cap, thresholds, bucket,
+                           window, policy, matching=matching)
+    return dict(revision=revision, policy=policy, bucket=bucket, window=window,
+                spend_cents=spend_cents, cap_cents=cap, threshold=threshold, delivery='NOTRUN')
+
+
 def gateway(route, dns, audience, redirected=False):
     if redirected or dns!='active':
         return 'stop'
@@ -215,6 +228,25 @@ class Network(unittest.TestCase):
         for thresholds in [[0],[50,50],[1,2,3,4,5,6],[1.2],[101]]:
             with self.assertRaises(ValueError):
                 send_alert({},80,thresholds,'a',1,'p')
+
+    def test_shared_budget(self):
+        state = {}
+        # The lower cap would already have triggered at 40 USD.
+        limits = [('team-a', 5000, [50]), ('team-b', 10000, [50, 80])]
+        def check(value, *, day='2026-12-29', matching=True):
+            return check_spend(state, limits, value, 'team', day, 'v1', matching=matching)
+        self.assertIsNone(check(4000)['threshold'])
+        self.assertIsNone(check(8500, matching=False)['threshold'])
+        self.assertEqual(state, {})
+        self.assertEqual(check(8500), dict(revision='v1', policy='team-b', bucket='team',
+            window='2026-12-29', spend_cents=8500, cap_cents=10000, threshold=80,
+            delivery='NOTRUN'))
+        limits.reverse()
+        self.assertIsNone(check(8500)['threshold'])
+        self.assertEqual(check(5000, day='2026-12-30')['threshold'], 50)
+        self.assertEqual(check_spend(state, limits, 5000, 'other', '2026-12-29', 'v1')['threshold'], 50)
+        with self.assertRaises(ValueError):
+            check_spend({}, limits + [('tie', 10000, [90])], 8500, 'team', '2026-12-29', 'v1')
 
     def test_credentials(self):
         g={'gateway'}

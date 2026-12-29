@@ -3,7 +3,7 @@ title: IONOS DBaaS — миграции API и дедлайны версий в 
 description: Завершение отключения PostgreSQL API v1 28 сентября, ограничения новых MariaDB 10.6 и PostgreSQL 14 в октябре, миграции и цены IONOS Cloud
 icon: fa-solid fa-database
 category: Хостинг
-tag: [IONOS, IONOS Cloud, DBaaS, PostgreSQL, MariaDB, Valkey, Redis, Terraform, API, Миграция, 2026]
+tag: [IONOS, IONOS Cloud, DBaaS, PostgreSQL, MariaDB, Valkey, Redis, Terraform, API, Миграция, '2026']
 ---
 
 # IONOS DBaaS: миграции API и дедлайны версий в августе–октябре 2026

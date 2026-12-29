@@ -55,6 +55,23 @@ class RadarWatch(unittest.TestCase):
         self.assertIsNone(report['rows'][KEY]['score'])
         self.assertEqual([row['updated'] for row in report['history']], [PRIOR['updated']])
 
+        old = report['history'][0]
+        self.assertEqual((old['observed_at'], old['score_source']), (NOW, radar.API))
+        self.assertIsNone(report['rows'][KEY]['score_source'])
+
+    def test_revision_retains_score_provenance(self):
+        changed = dict(PRIOR, updated=NOW, score=0, cvssVersion='3.1')
+        report = self.run_watch(reply(cve=changed), [PRIOR])
+        old, = report['history']
+        self.assertEqual((old['score'], old['source']), (7, radar.API + '/' + KEY))
+        current = report['rows'][KEY]
+        self.assertEqual((current['score'], current['cvssVersion']), (0, '3.1'))
+        self.assertEqual(current['score_source'], radar.API + '/' + KEY)
+        self.assertEqual(current['observed_at'], old['observed_at'])
+
+    def test_duplicate_detail_is_not_a_revision(self):
+        self.assertEqual(self.run_watch(reply(cve=PRIOR), [PRIOR])['history'], [])
+
     def test_list_failure_is_not_a_detail_withdrawal(self):
         with patch.dict(os.environ, {'CLOUDFLARE_API_TOKEN': 'fake'}), patch.object(radar, 'build_opener') as opener:
             opener.return_value.open.side_effect = missing('REJECTED')

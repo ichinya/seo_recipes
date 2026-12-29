@@ -18,6 +18,19 @@ tag: [Google, SEO, UGC]
 
 Площадка должна в основном размещать пользовательские материалы, иметь значительные объём и аудиторию, рабочие жалобы и модерацию. Запишите собственные показатели. Google не даёт здесь универсальной численной границы. Неизвестный масштаб оставляйте неизвестным.
 
+## Журнал проверки
+
+Для каждой проверки сохраните ID страницы, ссылку на требование, дату сверки источника, время наблюдения `observed_at` в UTC, результат и причину. Ниже пример для вымышленного форума. Условия программы сверены 29.12.2026. Статус `eligible` означает, что выполнен отдельный критерий нашей проверки. Решение о допуске остаётся за Google.
+
+| Условие и источник | observed_at | Статус | Основание |
+| --- | --- | --- | --- |
+| [Публичный адрес](https://developers.google.com/search/docs/appearance/ugc-fresh-data-program) | 2026-12-29T07:00:00Z | eligible | Открывается отдельное обсуждение без входа |
+| [Авторство](https://developers.google.com/search/docs/appearance/ugc-fresh-data-program) | 2026-12-29T07:00:00Z | eligible | Участник форума имеет устойчивый ID |
+| [Видимые данные и разметка](https://developers.google.com/search/docs/appearance/structured-data/discussion-forum) | 2026-12-29T07:00:00Z | ineligible | Видно шесть отметок, в JSON-LD осталось пять |
+| [Масштаб площадки](https://developers.google.com/search/docs/appearance/ugc-fresh-data-program) | 2026-12-29T07:00:00Z | unknown | Нет подтверждённых данных об аудитории |
+
+Заявку для этого примера отложите. Даже после синхронизации счётчиков останется неизвестной аудитория. Точно так же фиксируйте модерацию, канал жалоб и готовность OAuth. Если обе версии счётчика отсутствуют, совпадение не доказано. Два наблюдаемых нуля можно сравнить.
+
 ## Примеры для проверки видимых данных
 
 Сокращённые фрагменты для [обсуждений](https://developers.google.com/search/docs/appearance/structured-data/discussion-forum) и [QAPage](https://developers.google.com/search/docs/appearance/structured-data/qapage) иллюстрируют соответствие полей. Дополните их реальным содержимым и проверьте требования к выбранному типу перед публикацией. Для социальной записи используйте подходящий SocialMediaPosting с публичным URL автора.
@@ -28,6 +41,14 @@ tag: [Google, SEO, UGC]
  "datePublished":"2026-12-29T07:00:00Z",
  "author":{"@type":"Person","name":"Автор 7","identifier":"author-7"},
  "interactionStatistic":{"@type":"InteractionCounter","interactionType":"https://schema.org/LikeAction","userInteractionCount":5}}
+```
+
+```json
+{"@context":"https://schema.org","@type":"SocialMediaPosting",
+ "url":"https://social.example/posts/8","text":"Сохранил черновик",
+ "datePublished":"2026-12-29T07:00:00Z",
+ "author":{"@type":"Person","name":"Автор 8","url":"https://social.example/users/8"},
+ "interactionStatistic":{"@type":"InteractionCounter","interactionType":"https://schema.org/LikeAction","userInteractionCount":2}}
 ```
 
 ```json

@@ -334,7 +334,7 @@ bash speedtest.sh -f
 - [Gateway WebSocket Upgrade diagnostics](./cloudflare-websocket-upgrade-diagnostics.md) — попытка Upgrade, policy и HTTP-результат в #253.
 - [gRPC в Workers, HTTP/2 и региональные 522](./cloudflare-grpc-workers.md) — streaming, trailers и контрольные запросы из двух colo.
 - [Federated Credentials beta](./cloudflare-federated-credentials-beta.md) — fetch binding, issuer/subject и квалификация provider trust.
-- [Basin SQL automatic statistics](./cloudflare-basin-sql-benchmark.md) — невнесённая дельта #226 от 16 декабря.
+- [Автоматическая статистика Basin SQL](./cloudflare-basin-sql-benchmark.md) — настройка всего warehouse, обязательная compaction, предел 100 GB на снимок таблицы. RESET не подтверждает очистку статистики.
 - [TLS metadata Workers/Rules/Logpush](./cloudflare-post-quantum-tls.md) — невнесённая дельта #253 с offline-классификацией.
 
 ## Дополнение 18–19 декабря
@@ -360,7 +360,7 @@ bash speedtest.sh -f
 
 - [SQL Analytics: account scoping](./cloudflare-sql-account-scoping.md) — effective account, account-path endpoints, CLI flags и изоляция collector credentials.
 - [Observability permissions](./cloudflare-observability-permissions.md) — минимальные роли, scope всех/отдельных зон и исполняемые отрицательные проверки.
-- [WARP и Conditional Access](./cloudflare-network-path-diagnostics.md#warp-transport-и-conditional-access-22-декабря) — независимые transport, IdP decision и проверка содержимого приложения.
+- [WARP и Conditional Access](./cloudflare-network-path-diagnostics.md#warp-transport-и-conditional-access-—-22-декабря) — независимые transport, IdP decision и проверка содержимого приложения.
 
 [Cloudflare Observability: freshness и полнота](./cloudflare-observability-freshness.md) — ingestion lag, watermark и late arrivals.
 

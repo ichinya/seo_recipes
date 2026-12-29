@@ -21,6 +21,18 @@ def traffic(rows):
             for (i,r,s,f,c),n in sorted(groups.items())]
 
 
+def search_console_pair(gsc, ga4, *, linked=True, published=True, in_scope=True, end='2026-12-07'):
+    """Both inputs are Search Console totals for the same dimensions and calendar."""
+    if not linked or not published or not in_scope or end < '2026-05-18':
+        return 'unavailable', None
+    if gsc is None or ga4 is None or any(value is None for value in (*gsc, *ga4)):
+        return 'unknown', None
+    if gsc != ga4:
+        return 'review', None
+    clicks, impressions = gsc
+    return 'matched', (clicks / impressions if impressions else None)
+
+
 def image_corpus():
     cases = [('blue','blue', 'match'),('blue','red','conflict'),('default','red','placeholder'),
              (None,'blue','unknown'),('broken','red','unknown'),('decorative','','unknown'),
@@ -41,6 +53,20 @@ def classify(x):
     if x['image'] in (None,'broken','decorative','lazy') or not x['alt'].isascii():
         return 'unknown'
     return 'match' if x['dom']==x['json_ld']==x['image']==x['alt'] else 'conflict'
+
+
+def review_queue(rows):
+    # Exclude calibration pages and gold labels from the list sent to an editor.
+    queue = []
+    for row in rows:
+        if row['split'] != 'evaluation':
+            continue
+        label = classify(row)
+        if label == 'match':
+            continue
+        queue.append({key: row[key] for key in ('page', 'image_id', 'image', 'alt', 'dom', 'json_ld')}
+                     | dict(reason=label, decision='review'))
+    return queue
 
 
 def summary(rows):
@@ -74,6 +100,17 @@ def reconcile(manifest, received, state):
 
 
 class Reports(unittest.TestCase):
+    def test_search_console(self):
+        totals = (12, 300)
+        for option in [dict(linked=False), dict(published=False), dict(in_scope=False),
+                       dict(end='2026-05-17')]:
+            self.assertEqual(search_console_pair(totals, totals, **option), ('unavailable', None))
+        self.assertEqual(search_console_pair(totals, None), ('unknown', None))
+        self.assertEqual(search_console_pair((None, 0), (None, 0)), ('unknown', None))
+        self.assertEqual(search_console_pair(totals, (11, 280)), ('review', None))
+        self.assertEqual(search_console_pair(totals, totals), ('matched', .04))
+        self.assertEqual(search_console_pair((0, 0), (0, 0)), ('matched', None))
+
     def test_import(self):
         base=dict(site='demo',source='edge',proof='fresh',claimed=True,route='product',
                   status=200,format='html',cache='hit',uri='/private?token=sentinel',ip='192.0.2.1')
@@ -95,6 +132,13 @@ class Reports(unittest.TestCase):
         counts=summary(rows)
         self.assertEqual(sum(x['count'] for x in counts.values()),80)
         self.assertEqual(counts['unknown']['count'],40)
+        queue = review_queue(rows)
+        self.assertEqual(Counter(item['reason'] for item in queue),
+                         dict(unknown=40, conflict=16, placeholder=8))
+        self.assertEqual(len({item['page'] for item in queue}), len(queue))
+        self.assertTrue(all('gold' not in item and item['decision'] == 'review' for item in queue))
+        self.assertFalse({row['page'] for row in rows if row['split'] == 'control'}
+                         & {item['page'] for item in queue})
         self.assertEqual(counts['conflict']['recall'],1)
         self.assertEqual(classify(rows[0]|{'image':None}),'unknown')
 
@@ -111,4 +155,6 @@ class Reports(unittest.TestCase):
 
 if __name__=='__main__':
     rows=list(image_corpus())
-    print(json.dumps(dict(metrics=summary(rows), corpus=rows, models='NOTRUN'),ensure_ascii=False))
+    print(json.dumps(dict(metrics=summary(rows), corpus=rows, review=review_queue(rows),
+                          models='NOTRUN', usage={name: dict(status='NOTRUN', tokens=None, cost_usd=None)
+                                  for name in ('clef', 'clef-2')}),ensure_ascii=False))

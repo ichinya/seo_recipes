@@ -28,6 +28,7 @@
     "@vuepress/plugin-seo": "2.0.0-rc.144",
     "@vuepress/plugin-sitemap": "2.0.0-rc.144",
     "cheerio": "^1.2.0",
+    "domutils": "file:./scripts/domutils-compat",
     "sass-embedded": "^1.109.0",
     "vue": "^3.5.48",
     "vuepress": "2.0.0-rc.33",
@@ -41,9 +42,10 @@
   },
   "overrides": {
     "css-what@^6": "8.1.0",
-    "parse5@^7": "8.1.1",
+    "parse5": "8.1.1",
     "workbox-build": {
       "glob": "15.0.17"
-    }
+    },
+    "domutils": "$domutils"
   }
 }

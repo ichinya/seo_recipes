@@ -8,10 +8,9 @@ import {socialSharePlugin} from 'vuepress-plugin-social-share'
 const __dirname = getDirname(import.meta.url)
 
 const searchPluginOption = {
-    getExtraFields: (page) => [
-        ...(page.frontmatter.category ? [page.frontmatter.category] : []),
-        ...(page.frontmatter.tag ? [page.frontmatter.tag] : []),
-    ],
+    getExtraFields: ({ frontmatter }) => [frontmatter.category, frontmatter.tag]
+        .flat()
+        .filter((label): label is string => typeof label === 'string'),
 }
 
 const extendsNetworks: any = {
