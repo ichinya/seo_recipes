@@ -4,6 +4,7 @@ import offers from './offers.json'
 
 const defaults = { kind: '', region: '', cpu: '', ram: '', disk: '', budget: '', traffic: '', unknown: true }
 const filter = reactive({ ...defaults })
+const regions = [...new Set(offers.flatMap(row => row.region?.trim() ? [row.region] : []))]
 const numeric = [['cpu','vCPU от'],['ram','RAM от, ГБ'],['disk','Диск от, ГБ'],['budget','До ₽/месяц']] as const
 const source = 'https://github.com/ichinya/seo_recipes/blob/a083593179badd2eea8c03fe30c61f3e0d4b2113/docs/hosting/providers/'
 const visible = computed(() => offers.filter(row => {
@@ -28,7 +29,12 @@ const visible = computed(() => offers.filter(row => {
   <div class="history-compare">
     <div class="filters">
       <label>Услуга<select v-model="filter.kind"><option value="">Все</option><option>VDS</option><option>VPS</option></select></label>
-      <label>Локация<select v-model="filter.region"><option value="">Все</option><option>Москва</option></select></label>
+      <label>Локация
+        <select v-model="filter.region">
+          <option value="">Все</option>
+          <option v-for="region in regions" :key="region" :value="region">{{ region }}</option>
+        </select>
+      </label>
       <label v-for="[field, title] in numeric" :key="field">{{title}}
         <input v-model="filter[field]" type="number" min="0" step="any">
       </label>

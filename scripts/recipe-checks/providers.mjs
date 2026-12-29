@@ -41,7 +41,12 @@ try {
   }
   const all = ['Selectel','Beget','FirstVDS','Fornex','HSVDS']
   await check('initial',all)
-  await selects.nth(1).selectOption({label:'Москва'})
+  const locations = selects.nth(1)
+  assert.deepEqual(await locations.locator('option').allTextContents(), ['Все','Москва','Швеция'])
+  await locations.selectOption({label:'Швеция'})
+  await check('sweden',['Fornex'])
+  assert.equal(await rows.locator('td').first().textContent(), 'VPS · Швеция')
+  await locations.selectOption({label:'Москва'})
   await check('location',['Selectel','HSVDS'])
   await numbers.nth(0).fill('2')
   await check('cpu+location',['HSVDS'])
@@ -57,7 +62,7 @@ try {
   await check('budget',['Selectel','Fornex'])
   await reset()
   await table.getByRole('checkbox').uncheck()
-  await check('complete',['Selectel'])
+  await check('complete',['Selectel','Fornex'])
   await reset()
   await selects.first().selectOption({label:'VPS'})
   await check('type',['Beget','Fornex'])

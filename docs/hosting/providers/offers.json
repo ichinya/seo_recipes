@@ -51,7 +51,7 @@
     "slug": "fornex",
     "name": "Fornex",
     "kind": "VPS",
-    "region": null,
+    "region": "Швеция",
     "cpu": 1,
     "ram": 1,
     "disk": 10,
