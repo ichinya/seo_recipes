@@ -94,3 +94,23 @@ class DomainAvailability(unittest.TestCase):
                 self.assertEqual(verdict['delivery'], 'RECOVERED')
                 self.assertFalse(verdict['seo'])
                 self.assertFalse(verdict['passed'])
+
+    def test_equivalent_mime(self):
+        report = sample()
+        report['probes'][-1]['mime'] = 'Text/CSS'
+        self.assertTrue(evaluate(report)['passed'])
+
+    def test_fresh_page_after_error(self):
+        for timestamp in (None, '2026-12-30T03:00:30Z', '2026-12-30T03:01:00Z',
+                          '2026-12-30T03:04:01Z', '2026-12-30T03:03:30'):
+            report = sample()
+            report['page']['utc'] = timestamp
+            verdict = evaluate(report)
+            self.assertEqual(verdict['delivery'], 'RECOVERED')
+            self.assertFalse(verdict['passed'])
+        report = sample()
+        report['probes'] = report['probes'][2:]
+        report['page']['utc'] = '2026-12-30T02:58:59Z'
+        self.assertFalse(evaluate(report)['seo'])
+        del report['page']['utc']
+        self.assertFalse(evaluate(report)['seo'])

@@ -34,7 +34,10 @@ def delivery(target, probe):
         return f'HTTP_{code}'
     if code != 200 or probe.get('head') != 200 or probe.get('redirected') is not False:
         return 'HTTP_CHECK'
-    if any(probe.get(key) != target[key] for key in ('sha256', 'bytes', 'mime')):
+    mime = probe.get('mime')
+    if (not isinstance(mime, str) or mime.lower() != target['mime'].lower()
+            or type(probe.get('bytes')) is not int
+            or any(probe.get(key) != target[key] for key in ('sha256', 'bytes'))):
         return 'WRONG_OBJECT'
     return 'VERIFIED'
 
@@ -56,6 +59,7 @@ def evaluate(report):
     results = []
     successful_networks = set()
     last_time = None
+    last_failure = None
     failed = False
     observed = datetime.fromisoformat(report['observed_at'].replace('Z', '+00:00'))
     if observed.tzinfo is None or not isinstance(report['probes'], list):
@@ -72,12 +76,20 @@ def evaluate(report):
         if result == 'VERIFIED' and (observed - timestamp).total_seconds() <= 300:
             successful_networks.add(network.strip().lower())
         else:
-            failed |= result in ('HTTP_502', 'HTTP_522')
+            if result != 'VERIFIED':
+                last_failure = timestamp
+                failed |= result in ('HTTP_502', 'HTTP_522')
             successful_networks.clear()
     verified = len(successful_networks) >= 2
     state = ('RECOVERED' if failed else 'AVAILABLE') if verified else 'UNCONFIRMED'
     page = report.get('page', {})
-    seo = (page.get('status') == 200 and page.get('canonical') == target['page']
+    try:
+        page_time = datetime.fromisoformat(page['utc'].replace('Z', '+00:00'))
+        fresh = (page_time.tzinfo is not None and 0 <= (observed - page_time).total_seconds() <= 300
+                 and (last_failure is None or page_time > last_failure))
+    except (KeyError, AttributeError, ValueError):
+        fresh = False
+    seo = (fresh and page.get('status') == 200 and page.get('canonical') == target['page']
            and page.get('asset') == 'https://' + target['domain'] + target['path']
            and page.get('indexable') is True and page.get('rendered') is True)
     return dict(api=config, zone=mode, probes=results, delivery=state, seo=seo,

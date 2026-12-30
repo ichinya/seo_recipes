@@ -80,6 +80,7 @@
     }
   ],
   "page": {
+    "utc": "2026-12-30T03:03:30Z",
     "status": 200,
     "canonical": "https://www.example.com/shop/",
     "indexable": true,
