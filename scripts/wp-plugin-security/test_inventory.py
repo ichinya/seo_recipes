@@ -162,13 +162,23 @@ class Regression(unittest.TestCase):
         for slug in ('privatecontent-free', 'privatecontent-pro'):
             for key, value in [('wrong_subject', [403, 'member-b']),
                                ('valid_member', [200, 'member-b']),
+                               ('owner_page', [403, 'redacted']),
                                ('revoked_session', [200, 'member-a']),
                                ('guest_after_member', [403, 'private-content'])]:
                 report = load('evidence')
                 report[slug][key] = value
                 self.assertEqual(list(failures(report)), [slug + '/' + key])
-        for key, value in dict(status=200, robots='index', sitemap=True, private_data=True,
-                               cache_control='public', set_auth_cookie=True).items():
+
+    def test_guest_observations_per_edition(self):
+        for edition in ('privatecontent-free', 'privatecontent-pro'):
+            route = edition + '/members/account'
             report = load('evidence')
-            report['members/account']['after'][key] = value
-            self.assertEqual(list(failures(report)), ['members/account/' + key])
+            del report[route]
+            self.assertEqual(list(failures(report)), [route])
+            for key, value in dict(status=200, robots='index', sitemap=True, private_data=True,
+                                   cache_control='public', set_auth_cookie=True).items():
+                report = load('evidence')
+                report[route]['before'][key] = value
+                self.assertEqual(list(failures(report)), [])
+                report[route]['after'][key] = value
+                self.assertEqual(list(failures(report)), [route + '/' + key])

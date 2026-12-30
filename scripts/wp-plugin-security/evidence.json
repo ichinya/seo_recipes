@@ -339,6 +339,10 @@
     "other_member": [
       403,
       "redacted"
+    ],
+    "owner_page": [
+      200,
+      "member-a-content"
     ]
   },
   "privatecontent-pro": {
@@ -373,9 +377,31 @@
     "other_member": [
       403,
       "redacted"
+    ],
+    "owner_page": [
+      200,
+      "member-a-content"
     ]
   },
-  "members/account": {
+  "privatecontent-free/members/account": {
+    "before": {
+      "status": 403,
+      "robots": "noindex",
+      "sitemap": false,
+      "private_data": false,
+      "cache_control": "private, no-store",
+      "set_auth_cookie": false
+    },
+    "after": {
+      "status": 403,
+      "robots": "noindex",
+      "sitemap": false,
+      "private_data": false,
+      "cache_control": "private, no-store",
+      "set_auth_cookie": false
+    }
+  },
+  "privatecontent-pro/members/account": {
     "before": {
       "status": 403,
       "robots": "noindex",
