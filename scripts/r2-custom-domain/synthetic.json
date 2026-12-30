@@ -1,0 +1,90 @@
+{
+  "target": {
+    "account": "account-a",
+    "zone": "zone-a",
+    "bucket": "public-static",
+    "domain": "assets.example.com",
+    "path": "/site-v2.css",
+    "page": "https://www.example.com/shop/",
+    "sha256": "15734bd495cefba012235eb520cc4451ad43e2216d147948d1bec1cbff97d1a7",
+    "bytes": 16,
+    "mime": "text/css"
+  },
+  "zone": {
+    "success": true,
+    "id": "zone-a",
+    "account": {
+      "id": "account-a"
+    },
+    "status": "active",
+    "paused": true
+  },
+  "binding": {
+    "success": true,
+    "bucket": "public-static",
+    "zoneId": "zone-a",
+    "domain": "assets.example.com",
+    "enabled": true,
+    "status": {
+      "ownership": "active",
+      "ssl": "active"
+    },
+    "account": "account-a"
+  },
+  "probes": [
+    {
+      "utc": "2026-12-30T03:00:00Z",
+      "network": "net-a",
+      "url": "https://assets.example.com/site-v2.css",
+      "dns": true,
+      "tls": true,
+      "head": 522,
+      "get": 522,
+      "redirected": false
+    },
+    {
+      "utc": "2026-12-30T03:01:00Z",
+      "network": "net-b",
+      "url": "https://assets.example.com/site-v2.css",
+      "dns": true,
+      "tls": true,
+      "head": 502,
+      "get": 502,
+      "redirected": false
+    },
+    {
+      "utc": "2026-12-30T03:02:00Z",
+      "network": "net-a",
+      "url": "https://assets.example.com/site-v2.css",
+      "dns": true,
+      "tls": true,
+      "head": 200,
+      "get": 200,
+      "redirected": false,
+      "sha256": "15734bd495cefba012235eb520cc4451ad43e2216d147948d1bec1cbff97d1a7",
+      "bytes": 16,
+      "mime": "text/css"
+    },
+    {
+      "utc": "2026-12-30T03:03:00Z",
+      "network": "net-b",
+      "url": "https://assets.example.com/site-v2.css",
+      "dns": true,
+      "tls": true,
+      "head": 200,
+      "get": 200,
+      "redirected": false,
+      "sha256": "15734bd495cefba012235eb520cc4451ad43e2216d147948d1bec1cbff97d1a7",
+      "bytes": 16,
+      "mime": "text/css"
+    }
+  ],
+  "page": {
+    "status": 200,
+    "canonical": "https://www.example.com/shop/",
+    "indexable": true,
+    "asset": "https://assets.example.com/site-v2.css",
+    "rendered": true
+  },
+  "observed_at": "2026-12-30T03:04:00Z"
+}

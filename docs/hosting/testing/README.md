@@ -24,6 +24,7 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 - [Проверка двух узлов Nebula](./nebula-compatibility.md)
 - [Preview и балансировка в Coolify](./coolify-preview-load-balancing.md)
 - [Собственный домен Cloudflare AI Gateway](./cloudflare-ai-gateway-custom-domains.md)
+- [Cloudflare R2 — доступность объекта на своём домене](./cloudflare-r2-custom-domain-availability.md) — пауза зоны, HTTP 502/522 и подтверждение восстановления
 - [Пакетная классификация через Vercel AI Gateway](./vercel-ai-gateway-batch.md)
 - [Кеш Vercel и метаданные для ботов](./vercel-bot-aware-cache.md)
 - [Обращения AI-ботов по журналу сервера](./ai-bot-server-analytics.md)
