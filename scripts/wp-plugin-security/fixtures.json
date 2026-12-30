@@ -6,13 +6,16 @@
       {"name": "wp-travel", "status": "active", "version": "12.2.3-rc1"},
       {"name": "asgaros-forum", "status": "inactive", "version": "3.6.2"},
       {"name": "site-guard", "original_slug": "defender-security", "status": "active-network", "version": "6.5.0"},
-      {"name": "translatepress-multilingual", "status": "active", "version": "3.4.4"}
+      {"name": "translatepress-multilingual", "status": "active", "version": "3.4.4"},
+      {"name": "privatecontent-free", "status": "inactive", "version": "1.5.9"},
+      {"name": "members", "original_slug": "privatecontent-pro", "status": "active", "version": "9.11.0"}
     ]},
     {"site": "travel.test", "complete": false, "plugins": [
       {"name": "wp-travel", "status": "active", "version": "12.2.10"},
       {"name": "asgaros-forum", "status": "active", "version": "3.6.5"},
       {"name": "defender-security", "status": "active-network", "version": "6.5.0.1"},
-      {"name": "translatepress-multilingual", "status": "active", "version": "3.4.5"}
+      {"name": "translatepress-multilingual", "status": "active", "version": "3.4.5"},
+      {"name": "privatecontent-free", "status": "active", "version": "1.6.0"}
     ]}
   ]
 }

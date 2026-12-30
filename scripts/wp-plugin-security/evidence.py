@@ -29,7 +29,19 @@ def failures(report):
         'missing_capability': [403, 'unchanged'],
         'authorized': [200, 'changed'],
     }
+    membership = {
+        'missing_proof': [403, 'no-session'],
+        'invalid_proof': [403, 'no-session'],
+        'expired_proof': [403, 'no-session'],
+        'wrong_subject': [403, 'no-session'],
+        'valid_member': [200, 'member-a'],
+        'revoked_session': [403, 'no-session'],
+        'guest_after_member': [403, 'redacted'],
+        'other_member': [403, 'redacted'],
+    }
     expected = {
+        'privatecontent-free': membership,
+        'privatecontent-pro': membership,
         'smart-admin-assistant': protected_change,
         'wc-vendors': {
             'html_text': html.escape('Market & <sample>'),
@@ -68,6 +80,9 @@ def failures(report):
         if route in ('trip', 'en/trip'):
             required.update(lang='ru' if route == 'trip' else 'en', hreflang=LANGUAGES)
         yield from verify_page(report, route, required, ('title', 'h1', 'links', 'schema'))
+    yield from verify_page(report, 'members/account', dict(
+        status=403, robots='noindex', sitemap=False, private_data=False,
+        cache_control='private, no-store', set_auth_cookie=False))
     for route, status in (('forum/private', 403), ('login', 200)):
         yield from verify_page(report, route, dict(status=status, robots='noindex',
                                                    sitemap=False, private_data=False))
