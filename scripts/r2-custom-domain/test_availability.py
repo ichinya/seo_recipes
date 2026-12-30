@@ -95,6 +95,20 @@ class DomainAvailability(unittest.TestCase):
                 self.assertFalse(verdict['seo'])
                 self.assertFalse(verdict['passed'])
 
+    def test_correct_canonical_cannot_replace_observed_page_url(self):
+        for url in (None, 'https://www.example.com/other/', 'https://www.example.com/shop/?sort=price'):
+            with self.subTest(url=url):
+                report = sample()
+                if url is None:
+                    report['page'].pop('url', None)
+                else:
+                    report['page']['url'] = url
+                self.assertEqual(report['page']['canonical'], report['target']['page'])
+                verdict = evaluate(report)
+                self.assertEqual(verdict['delivery'], 'RECOVERED')
+                self.assertFalse(verdict['seo'])
+                self.assertFalse(verdict['passed'])
+
     def test_equivalent_mime(self):
         report = sample()
         report['probes'][-1]['mime'] = 'Text/CSS'

@@ -89,7 +89,8 @@ def evaluate(report):
                  and (last_failure is None or page_time > last_failure))
     except (KeyError, AttributeError, ValueError):
         fresh = False
-    seo = (fresh and page.get('status') == 200 and page.get('canonical') == target['page']
+    seo = (fresh and page.get('status') == 200
+           and page.get('url') == target['page'] and page.get('canonical') == target['page']
            and page.get('asset') == 'https://' + target['domain'] + target['path']
            and page.get('indexable') is True and page.get('rendered') is True)
     return dict(api=config, zone=mode, probes=results, delivery=state, seo=seo,
