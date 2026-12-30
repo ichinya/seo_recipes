@@ -8,14 +8,17 @@ PUBLIC_ROUTES = ('home', 'vendor', 'trip', 'forum', 'en/trip')
 LANGUAGES = {'ru': 'https://shop.test/trip/', 'en': 'https://shop.test/en/trip/'}
 
 
-def verify_page(report, route, required, stable=()):
+def verify_page(report, route, required, stable=(), *, after_only=False):
     page = report.get(route)
     if not isinstance(page, dict) or not all(isinstance(page.get(k), dict) for k in ('before', 'after')):
         yield route
         return
     before, after = page['before'], page['after']
+    observations = (after,) if after_only else (before, after)
     for key, value in required.items():
-        if any(type(p.get(key)) is not type(value) or p[key] != value for p in (before, after)):
+        if after_only and type(before.get(key)) is not type(value):
+            yield f'{route}/before/{key}'
+        if any(type(p.get(key)) is not type(value) or p[key] != value for p in observations):
             yield f'{route}/{key}'
     for key in stable:
         if not before.get(key) or before[key] != after.get(key):
@@ -29,7 +32,20 @@ def failures(report):
         'missing_capability': [403, 'unchanged'],
         'authorized': [200, 'changed'],
     }
+    membership = {
+        'missing_proof': [403, 'no-session'],
+        'invalid_proof': [403, 'no-session'],
+        'expired_proof': [403, 'no-session'],
+        'wrong_subject': [403, 'no-session'],
+        'valid_member': [200, 'member-a'],
+        'owner_page': [200, 'member-a-content'],
+        'revoked_session': [403, 'no-session'],
+        'guest_after_member': [403, 'redacted'],
+        'other_member': [403, 'redacted'],
+    }
     expected = {
+        'privatecontent-free': membership,
+        'privatecontent-pro': membership,
         'smart-admin-assistant': protected_change,
         'wc-vendors': {
             'html_text': html.escape('Market & <sample>'),
@@ -68,6 +84,10 @@ def failures(report):
         if route in ('trip', 'en/trip'):
             required.update(lang='ru' if route == 'trip' else 'en', hreflang=LANGUAGES)
         yield from verify_page(report, route, required, ('title', 'h1', 'links', 'schema'))
+    for edition in ('privatecontent-free', 'privatecontent-pro'):
+        yield from verify_page(report, edition + '/members/account', dict(
+            status=403, robots='noindex', sitemap=False, private_data=False,
+            cache_control='private, no-store', set_auth_cookie=False), after_only=True)
     for route, status in (('forum/private', 403), ('login', 200)):
         yield from verify_page(report, route, dict(status=status, robots='noindex',
                                                    sitemap=False, private_data=False))

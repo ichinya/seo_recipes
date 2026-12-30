@@ -13,17 +13,19 @@ def load(name):
 class Regression(unittest.TestCase):
     def test_scopes(self):
         rows = list(audit(load('fixtures')))
-        self.assertEqual(len(rows), 14)
-        self.assertEqual(len({(r['site'], r['cve']) for r in rows}), 14)
+        self.assertEqual(len(rows), 18)
+        self.assertEqual(len({(r['site'], r['plugin'], r['cve']) for r in rows}), 18)
         for site, results in (
             ('shop.test', ['UPDATE', 'AT_OR_ABOVE', 'UNKNOWN', 'UPDATE', 'UPDATE',
-                           'AT_OR_ABOVE', 'UPDATE']),
-            ('travel.test', ['UNKNOWN', 'UNKNOWN'] + ['AT_OR_ABOVE'] * 5),
+                           'AT_OR_ABOVE', 'UPDATE', 'UPDATE', 'AT_OR_ABOVE']),
+            ('travel.test', ['UNKNOWN', 'UNKNOWN'] + ['AT_OR_ABOVE'] * 6 + ['UNKNOWN']),
         ):
             self.assertEqual([r['result'] for r in rows if r['site'] == site], results)
 
     def test_versions(self):
         for slug, number, old, fixed, later in (
+            ('privatecontent-free', '84255', '1.5.9', '1.6.0', '1.6.1'),
+            ('privatecontent-pro', '84255', '9.10.9', '9.11.0', '9.12.0'),
             ('smart-admin-assistant', '159325', '2.4.5', '2.4.6', '2.4.10'),
             ('wc-vendors', '159307', '2.7.4.1', '2.7.4.2', '2.7.4.10'),
             ('wp-travel', '159303', '12.2.2', '12.2.3', '12.2.10'),
@@ -39,7 +41,7 @@ class Regression(unittest.TestCase):
                                     (fixed + '-rc1', 'UNKNOWN'), ('2.x', 'UNKNOWN')]:
                 with self.subTest(cve=cve, value=value):
                     site = dict(site='test', plugins=[dict(name=slug, version=value)])
-                    row = next(r for r in audit(dict(sites=[site])) if r['cve'] == cve)
+                    row = next(r for r in audit(dict(sites=[site])) if r['cve'] == cve and r['plugin'] == slug)
                     self.assertEqual(row['result'], expected)
 
     def test_translatepress_same_version_two_decisions(self):
@@ -52,7 +54,7 @@ class Regression(unittest.TestCase):
         site = load('fixtures')['sites'][0]
         site['plugins'] = [site['plugins'][1]] * 2
         self.assertEqual([r['result'] for r in audit(dict(sites=[site]))],
-                         ['ABSENT', 'UNKNOWN'] + ['ABSENT'] * 5)
+                         ['ABSENT', 'UNKNOWN'] + ['ABSENT'] * (len(RULES) - 2))
         with self.assertRaises(ValueError):
             list(audit(dict(sites=[site, site])))
 
@@ -126,7 +128,7 @@ class Regression(unittest.TestCase):
         doc = Path(__file__).resolve().parents[2] / 'docs/cookbook/wordpress/plugin-security-2026-12.md'
         lines = doc.read_text(encoding='utf8').splitlines()
         for slug, cve, floor in RULES:
-            matching = [line for line in lines if f'/plugins/{slug}/' in line and cve in line]
+            matching = [line for line in lines if (f'/plugins/{slug}/' in line or f'`{slug}`' in line) and cve in line]
             self.assertEqual(len(matching), 1)
             self.assertIn(cve, matching[0])
             self.assertIn(f'| {floor} ', matching[0])
@@ -140,10 +142,59 @@ class Regression(unittest.TestCase):
 
         self.assertEqual(results(), ['UNKNOWN'] * len(RULES))
         item['original_slug'] = 'wc-vendors'
-        self.assertEqual(results(), ['ABSENT', 'UPDATE'] + ['ABSENT'] * 5)
+        self.assertEqual(results(), ['ABSENT', 'UPDATE'] + ['ABSENT'] * (len(RULES) - 2))
         site['plugins'].append(dict(name='wc-vendors', version='2.7.4.2'))
         self.assertEqual(results()[1], 'UNKNOWN')
         item['original_slug'] = 'another-plugin'
         self.assertEqual(results()[1], 'AT_OR_ABOVE')
         item['original_slug'] = None
         self.assertEqual(results()[1], 'UNKNOWN')
+
+    def test_commercial_range_and_unknown_edition(self):
+        for name, value, expected in [('privatecontent-pro', '6.9.9', 'UNKNOWN'),
+                                      ('privatecontent-pro', '7.0', 'UPDATE'),
+                                      ('privatecontent', '9.11.0', 'UNKNOWN')]:
+            site = dict(site='sample', complete=True, plugins=[dict(name=name, version=value)])
+            row = next(r for r in audit(dict(sites=[site])) if r['plugin'] == 'privatecontent-pro')
+            self.assertEqual(row['result'], expected)
+
+    def test_session_binding_and_guest_cache(self):
+        for slug in ('privatecontent-free', 'privatecontent-pro'):
+            for key, value in [('wrong_subject', [403, 'member-b']),
+                               ('valid_member', [200, 'member-b']),
+                               ('owner_page', [403, 'redacted']),
+                               ('revoked_session', [200, 'member-a']),
+                               ('guest_after_member', [403, 'private-content'])]:
+                report = load('evidence')
+                report[slug][key] = value
+                self.assertEqual(list(failures(report)), [slug + '/' + key])
+
+    def test_guest_baseline_requires_complete_typed_observations(self):
+        for edition in ('privatecontent-free', 'privatecontent-pro'):
+            route = edition + '/members/account'
+            report = load('evidence')
+            before = report[route]['before']
+            report[route]['before'] = {}
+            self.assertEqual(set(failures(report)), {f'{route}/before/{key}' for key in before})
+            for key in before:
+                with self.subTest(edition=edition, key=key):
+                    partial = before.copy()
+                    del partial[key]
+                    report[route]['before'] = partial
+                    self.assertEqual(list(failures(report)), [f'{route}/before/{key}'])
+                    partial[key] = None
+                    self.assertEqual(list(failures(report)), [f'{route}/before/{key}'])
+
+    def test_guest_observations_per_edition(self):
+        for edition in ('privatecontent-free', 'privatecontent-pro'):
+            route = edition + '/members/account'
+            report = load('evidence')
+            del report[route]
+            self.assertEqual(list(failures(report)), [route])
+            for key, value in dict(status=200, robots='index', sitemap=True, private_data=True,
+                                   cache_control='public', set_auth_cookie=True).items():
+                report = load('evidence')
+                report[route]['before'][key] = value
+                self.assertEqual(list(failures(report)), [])
+                report[route]['after'][key] = value
+                self.assertEqual(list(failures(report)), [route + '/' + key])

@@ -306,5 +306,117 @@
       "private_data": false,
       "sitemap": false
     }
+  },
+  "privatecontent-free": {
+    "missing_proof": [
+      403,
+      "no-session"
+    ],
+    "invalid_proof": [
+      403,
+      "no-session"
+    ],
+    "expired_proof": [
+      403,
+      "no-session"
+    ],
+    "wrong_subject": [
+      403,
+      "no-session"
+    ],
+    "valid_member": [
+      200,
+      "member-a"
+    ],
+    "revoked_session": [
+      403,
+      "no-session"
+    ],
+    "guest_after_member": [
+      403,
+      "redacted"
+    ],
+    "other_member": [
+      403,
+      "redacted"
+    ],
+    "owner_page": [
+      200,
+      "member-a-content"
+    ]
+  },
+  "privatecontent-pro": {
+    "missing_proof": [
+      403,
+      "no-session"
+    ],
+    "invalid_proof": [
+      403,
+      "no-session"
+    ],
+    "expired_proof": [
+      403,
+      "no-session"
+    ],
+    "wrong_subject": [
+      403,
+      "no-session"
+    ],
+    "valid_member": [
+      200,
+      "member-a"
+    ],
+    "revoked_session": [
+      403,
+      "no-session"
+    ],
+    "guest_after_member": [
+      403,
+      "redacted"
+    ],
+    "other_member": [
+      403,
+      "redacted"
+    ],
+    "owner_page": [
+      200,
+      "member-a-content"
+    ]
+  },
+  "privatecontent-free/members/account": {
+    "before": {
+      "status": 403,
+      "robots": "noindex",
+      "sitemap": false,
+      "private_data": false,
+      "cache_control": "private, no-store",
+      "set_auth_cookie": false
+    },
+    "after": {
+      "status": 403,
+      "robots": "noindex",
+      "sitemap": false,
+      "private_data": false,
+      "cache_control": "private, no-store",
+      "set_auth_cookie": false
+    }
+  },
+  "privatecontent-pro/members/account": {
+    "before": {
+      "status": 403,
+      "robots": "noindex",
+      "sitemap": false,
+      "private_data": false,
+      "cache_control": "private, no-store",
+      "set_auth_cookie": false
+    },
+    "after": {
+      "status": 403,
+      "robots": "noindex",
+      "sitemap": false,
+      "private_data": false,
+      "cache_control": "private, no-store",
+      "set_auth_cookie": false
+    }
   }
 }

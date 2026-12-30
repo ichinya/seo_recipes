@@ -4,7 +4,7 @@ import re
 import sys
 from pathlib import Path
 
-# One result per site and CVE. A plugin may have several distinct fixed versions.
+# One result per site, edition and CVE. A plugin may have several distinct fixed versions.
 RULES = (
     ('smart-admin-assistant', 'CVE-2026-159325', '2.4.6'),
     ('wc-vendors', 'CVE-2026-159307', '2.7.4.2'),
@@ -13,6 +13,8 @@ RULES = (
     ('defender-security', 'CVE-2026-159672', '6.5.0.1'),
     ('translatepress-multilingual', 'CVE-2026-158525', '3.4.4'),
     ('translatepress-multilingual', 'CVE-2026-158768', '3.4.5'),
+    ('privatecontent-free', 'CVE-2026-84255', '1.6.0'),
+    ('privatecontent-pro', 'CVE-2026-84255', '9.11.0'),
 )
 SLUGS = {slug for slug, _, _ in RULES}
 
@@ -55,6 +57,9 @@ def audit(data):
                 result = 'ABSENT'
             if len(matches) == 1:
                 installed = version(matches[0].get('version'))
+                # The CNA starts the commercial range at 7.0. Older copies need review.
+                if slug == 'privatecontent-pro' and installed is not None and installed < version('7.0'):
+                    installed = None
                 if installed is not None and (not unresolved or installed < version(floor)):
                     result = 'UPDATE' if installed < version(floor) else 'AT_OR_ABOVE'
             yield dict(site=site_id, plugin=slug, cve=cve, minimum=floor,
