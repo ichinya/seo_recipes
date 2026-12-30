@@ -127,6 +127,9 @@ export default defineUserConfig({
             },
         },
         markdown: {
+            linksCheck: {
+                build: process.env.CI_CHECK_LINKS === 'true' ? 'error' : true,
+            },
             highlighter: {
                 type: 'prismjs',
                 themes: {

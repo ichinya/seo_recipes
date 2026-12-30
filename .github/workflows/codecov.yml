@@ -1,4 +1,5 @@
-name: Codecov
+name: CI
+
 on:
   workflow_dispatch:
   pull_request:
@@ -6,14 +7,112 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
-  codecov:
-    runs-on: ubuntu-latest
+  docs:
+    name: VuePress build and links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
-      - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@v3
+          fetch-depth: 0 # VuePress uses the commit history for article dates.
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and check internal links and anchors
         env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+          CI_CHECK_LINKS: 'true'
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: npm run docs:build
+      - run: npm run test:blog-links
+
+  python:
+    name: Python tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Run each suite separately to isolate modules with the same name
+        shell: bash
+        run: |
+          for suite in scripts/*/; do
+            if compgen -G "${suite}test_*.py" > /dev/null; then
+              echo "$suite"
+              python3 -B -m unittest discover -s "$suite" -p 'test_*.py'
+            fi
+          done
+      - name: Run standalone offline checks
+        run: |
+          python3 -B scripts/cf-path-consent/fixtures.py
+          python3 -B scripts/gsc-ai/fixtures.py
+          python3 -B scripts/wp72-regression/check_redirect.py
+          python3 -B scripts/recipe-checks/batch.py
+          python3 -B scripts/ci-trust/check.py
+
+  node:
+    name: Node.js tests and coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --prefix scripts/browser-run-seo-audit --ignore-scripts --no-audit --no-fund
+      - run: npm ci --prefix scripts/workers-fetch-redirect-security --ignore-scripts --no-audit --no-fund
+      - name: Run Node.js tests and verify LCOV data
+        run: |
+          mkdir -p coverage
+          node --test --experimental-test-coverage \
+            --test-coverage-include='scripts/**/*.mjs' \
+            --test-coverage-exclude='scripts/**/*.test.mjs' \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=coverage/node.lcov \
+            scripts/*/*.test.mjs
+          grep -q '^SF:scripts/' coverage/node.lcov
+          grep -Eq '^DA:[0-9]+,[1-9]' coverage/node.lcov
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: node-coverage
+          path: coverage/node.lcov
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  codecov:
+    needs: node
+    if: >-
+      github.repository == 'ichinya/seo_recipes' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: node-coverage
+          path: coverage
+      - uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage/node.lcov
+          disable_search: true
+          fail_ci_if_error: true

@@ -3,21 +3,49 @@ name: Mirror to Gitverse
 on:
   push:
 
+permissions:
+  contents: read
+
 jobs:
   mirror:
-    # Dependabot push workflows cannot access Actions secrets.
-    if: github.actor != 'dependabot[bot]'
-    runs-on: ubuntu-latest
+    if: >-
+      github.repository == 'ichinya/seo_recipes' &&
+      github.actor != 'dependabot[bot]' &&
+      !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Push to Gitverse mirror
+          persist-credentials: false
+      - name: Push only the updated branch or tag to Gitverse
+        shell: bash
         env:
           GITVERSE_TOKEN: ${{ secrets.GITVERSE_TOKEN }}
+          FORCED: ${{ github.event.forced }}
+          BEFORE: ${{ github.event.before }}
+          GIT_TERMINAL_PROMPT: '0'
         run: |
-          git remote add mirror https://ichi:${GITVERSE_TOKEN}@gitverse.ru/ichi/seo_recipes.git
-          if [ "$GITHUB_REF_TYPE" = "branch" ]; then
-            git push --force mirror HEAD:$GITHUB_REF_NAME
+          : "${GITVERSE_TOKEN:?Missing GITVERSE_TOKEN}"
+          git check-ref-format "$GITHUB_REF"
+          case "$GITHUB_REF" in
+            refs/heads/*) source=HEAD ;;
+            refs/tags/*) source="$GITHUB_REF" ;; # Preserve annotated tags.
+            *) exit 1 ;;
+          esac
+
+          # Rewrite history only if Gitverse still points to the previous GitHub SHA.
+          options=()
+          if [[ "$FORCED" == true ]]; then
+            options+=("--force-with-lease=$GITHUB_REF:$BEFORE")
           fi
-          git push --force --tags mirror
+
+          export GIT_ASKPASS="$RUNNER_TEMP/gitverse-askpass"
+          cat > "$GIT_ASKPASS" <<'EOF'
+          #!/bin/sh
+          printf '%s\n' "$GITVERSE_TOKEN"
+          EOF
+          chmod 700 "$GIT_ASKPASS"
+          git -c credential.helper= push "${options[@]}" \
+            https://ichi@gitverse.ru/ichi/seo_recipes.git "$source:$GITHUB_REF"
