@@ -19,6 +19,7 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 - [Приостановка обновлений при инциденте у поставщика](./supply-chain-update-pause.md)
 - [Анонимное зеркало пакетов Dependabot](./github-dependabot-anonymous-registries.md)
 - [Границы доступа PHP-клиента GitHub](./php-github-api-client.md)
+- [PHP XML-RPC и метаданные клиента](./php-xmlrpc-metadata.md)
 - [Инвентаризация и Cloudflare Radar CVE](./cloudflare-radar-cve-monitoring.md)
 - [Готовность цепочки сертификатов TLS](./tls-certificate-chain-readiness.md)
 - [Проверка двух узлов Nebula](./nebula-compatibility.md)
