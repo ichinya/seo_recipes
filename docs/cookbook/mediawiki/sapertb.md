@@ -8,7 +8,7 @@ tag: [Mediawiki, Sape, Sape RTB]
 
 # Sape.RTB в Mediawiki
 
-Делаем на подобии [РСЯ в Mediawiki](/mediawiki/yandex_partner).
+Делаем по аналогии с [РСЯ в Mediawiki](./ya-rtb.md).
 
 Мы будем работать с двумя файлами: *VectorTemplate.php* и *SkinVector.php*. Оба файла находятся в папке `сайт.рф/skins/Vector/includes`
 

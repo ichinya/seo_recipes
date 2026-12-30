@@ -2,22 +2,45 @@ name: Mirror to Gitverse
 
 on:
   push:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: 'Full ref to reconcile (refs/tags/... or refs/heads/...)'
+        required: true
+        type: string
+      github_sha:
+        description: 'Current GitHub object SHA from git ls-remote --refs'
+        required: true
+        type: string
+      gitverse_sha:
+        description: 'Current Gitverse object SHA that you approve replacing'
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
   mirror:
-    # Dependabot push workflows cannot access Actions secrets.
-    if: github.actor != 'dependabot[bot]'
-    runs-on: ubuntu-latest
+    if: >-
+      github.repository == 'ichinya/seo_recipes' &&
+      github.actor != 'dependabot[bot]' &&
+      ((github.event_name == 'push' && !github.event.deleted) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Push to Gitverse mirror
+          persist-credentials: false
+      - name: Sync one branch or tag to Gitverse
         env:
           GITVERSE_TOKEN: ${{ secrets.GITVERSE_TOKEN }}
-        run: |
-          git remote add mirror https://ichi:${GITVERSE_TOKEN}@gitverse.ru/ichi/seo_recipes.git
-          if [ "$GITHUB_REF_TYPE" = "branch" ]; then
-            git push --force mirror HEAD:$GITHUB_REF_NAME
-          fi
-          git push --force --tags mirror
+          FORCED: ${{ github.event.forced }}
+          BEFORE: ${{ github.event.before }}
+          TARGET_REF: ${{ inputs.target_ref }}
+          EXPECTED_GITHUB_SHA: ${{ inputs.github_sha }}
+          EXPECTED_GITVERSE_SHA: ${{ inputs.gitverse_sha }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: bash scripts/ci/mirror.sh

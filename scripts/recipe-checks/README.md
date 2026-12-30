@@ -4,6 +4,8 @@
 
 ## Python 3.12.10
 
+Для `test_offers.py` нужен Git и локальная история с коммитом из ссылки в `ProviderComparison.vue`. Номера строк в архиве относятся к этой версии карточек. Тест читает её локально через `git cat-file`.
+
 ```sh
 python -B -m unittest discover -s scripts/recipe-checks -p "test_*.py" -v
 python -B scripts/cloudflare-radar-cve-monitoring.py
