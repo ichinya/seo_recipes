@@ -2,7 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 import json
-from output_manifest import manifest
+from output_manifest import INPUTS, digest, manifest
 
 
 def deployment_status(expected, receipt, active):
@@ -118,18 +118,49 @@ class Output(unittest.TestCase):
             out = project / 'output'
             worker = out/'workers/default'
             (worker/'bundle').mkdir(parents=True)
-            for item in ['cloudflare.config.ts','package-lock.json','vite.config.js','worker.js']:
+            for item in INPUTS:
                 (project/item).write_text('input')
-            (out/'config.json').write_text('{}')
+            build = dict(producer=dict(name='@cloudflare/vite-plugin', version='2.2.3'),
+                         settings=dict(accountId='a' * 32),
+                         buildContext=dict(isPreview=False, mode='staging'))
+            (out/'config.json').write_text(json.dumps(build))
             config = worker/'worker.config.json'
             data = dict(name='recipe-fixture-staging', env={'COLOR':{'type':'text','value':'green'}},
-                        exports={'Counter':{'storage':'sqlite'}})
+                        exports={'Counter':{'type':'durable-object','storage':'sqlite'}},
+                        compatibilityDate='2026-12-01', compatibilityFlags=['nodejs_compat'],
+                        triggers=[dict(type='fetch', pattern='staging.example.org/recipe/*',
+                                       zone='example.org'),
+                                  dict(type='scheduled', schedule='45 3 * * *')],
+                        manifest=dict(type='partial', mainModule='index.js', modules={}))
             config.write_text(json.dumps(data))
             bundle = worker/'bundle/index.js'
             bundle.write_text('reviewed')
             original = manifest(out,project,'staging')
             with self.assertRaises(ValueError):
                 manifest(out,project,'default')
+            with self.assertRaises(ValueError):
+                manifest(out,project,'typo')
+            for change in [dict(settings=dict(accountId='b' * 32)),
+                           dict(buildContext=dict(isPreview=True, mode='staging')),
+                           dict(buildContext=dict(isPreview=False, mode='production'))]:
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    (out/'config.json').write_text(json.dumps(build | change))
+                    manifest(out, project, 'staging')
+            (out/'config.json').write_text(json.dumps(build))
+            route, cron = data['triggers']
+            for change in [dict(triggers=[route]), dict(triggers=[route | dict(zone='other.test'), cron]),
+                           dict(triggers=[route, cron | dict(schedule='* * * * *')]),
+                           dict(compatibilityFlags=[]), dict(compatibilityDate='2026-12-02'),
+                           dict(env=data['env'] | dict(TOKEN=dict(type='text', value='canary'))),
+                           dict(manifest=dict(type='partial', mainModule='../other.js', modules={}))]:
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    config.write_text(json.dumps(data | change))
+                    manifest(out, project, 'staging')
+            config.write_text(json.dumps(data))
+            for item in INPUTS:
+                (project/item).write_text('modified')
+                self.assertNotEqual(original['sha256'], manifest(out, project, 'staging')['sha256'])
+                (project/item).write_text('input')
             bundle.write_text('changed')
             self.assertNotEqual(original['sha256'],manifest(out,project,'staging')['sha256'])
             config.write_text(json.dumps(data | {'env':{}}))
@@ -139,3 +170,29 @@ class Output(unittest.TestCase):
             (out/'unplanned.txt').write_text('private canary')
             with self.assertRaises(ValueError):
                 manifest(out,project,'staging')
+
+    def test_hardlinked_output(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            out = root / 'build'
+            out.mkdir()
+            source = root / 'outside'
+            source.write_text('outside')
+            (out / 'bundle').hardlink_to(source)
+            with self.assertRaises(ValueError):
+                digest(out)
+
+    def test_symlink_output(self):
+        with TemporaryDirectory() as folder:
+            out = Path(folder) / 'build'
+            out.mkdir()
+            source = Path(folder) / 'outside'
+            source.write_text('outside')
+            try:
+                (out / 'link').symlink_to(source)
+            except OSError as exc:
+                if getattr(exc, 'winerror', None) == 1314:
+                    self.skipTest('Creating symlinks requires Windows Developer Mode or permission')
+                raise
+            with self.assertRaises(ValueError):
+                digest(out)

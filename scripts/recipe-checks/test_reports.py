@@ -148,8 +148,10 @@ class Reports(unittest.TestCase):
         self.assertEqual(reconcile(ids,replies+replies,'complete'),('ready',[]))
         self.assertEqual(reconcile(ids,replies[:-1],'complete'),('partial',['demo-0']))
         self.assertEqual(reconcile(ids,replies+[dict(replies[0],label='other')],'complete')[0],'review')
+        self.assertEqual(reconcile(ids,replies+[dict(replies[0],id='outside')],'complete')[0],'review')
         for state in ('expired','lost-ack','cancelled'):
             self.assertEqual(reconcile(ids,[],state)[0],state)
+            self.assertEqual(reconcile(ids,replies,state)[0],state)
         self.assertEqual(reconcile(ids,[dict(r,status='error') for r in replies],'complete')[0],'partial')
 
 
