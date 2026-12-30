@@ -1,0 +1,14 @@
+{
+  "package": "phpxmlrpc/phpxmlrpc",
+  "locked": "v4.11.8",
+  "installed": "4.11.8",
+  "official_release": true,
+  "endpoint": "https://catalog.test/rpc",
+  "redirected": false,
+  "return_source": false,
+  "loads_generated_code": false,
+  "signatures": {
+    "catalog.title": [["string", "int"]],
+    "catalog.count": [["int"]]
+  }
+}
