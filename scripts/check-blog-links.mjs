@@ -1,20 +1,43 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, sep } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { load } from 'cheerio';
 
 // Run after docs:build. A custom build directory can be passed as the first argument.
 const dist = process.argv[2] ?? 'docs/.vuepress/dist';
-const files = readdirSync(dist, { recursive: true }).filter(file => file.endsWith('.html'));
-const routes = new Set(files.map(file => ('/' + file.split(sep).join('/')).replace(/\/index\.html$/, '/')));
+const site = new URL('https://seo-recipes.ru/');
+const output = new Set(readdirSync(dist, { recursive: true, withFileTypes: true })
+  .filter(entry => entry.isFile())
+  .map(entry => relative(dist, join(entry.parentPath, entry.name)).split(sep).join('/')));
+const files = [...output].filter(file => file.endsWith('.html'));
+const routes = new Set(files.map(file => ('/' + file).replace(/\/index\.html$/, '/')));
 const failures = [];
 const counts = { tag: 0, category: 0 };
+let internal = 0;
 
-// A label with a missing blog-map entry is rendered as a span instead of a link.
+function checkDestination(file, base, href) {
+  // VuePress handles Markdown anchors. Here we check the actual page or download.
+  if (!href || href.startsWith('#')) return;
+  let path;
+  try {
+    const url = new URL(href, base);
+    if (!['http:', 'https:'].includes(url.protocol) || url.host !== site.host) return;
+    path = decodeURIComponent(url.pathname.slice(1));
+  } catch {
+    failures.push(`${file}: invalid link "${href}"`);
+    return;
+  }
+  internal++;
+  if (!path || path.endsWith('/')) path += 'index.html';
+  if (!output.has(path)) failures.push(`${file}: "${href}" -> missing ${path}`);
+}
+
 for (const file of files) {
-  const html = readFileSync(join(dist, file), 'utf8');
-  if (!html.includes('page-tag-item') && !html.includes('page-category-item')) continue;
-  const $ = load(html);
+  const $ = load(readFileSync(join(dist, file), 'utf8'));
+  const base = new URL(file.split('/').map(encodeURIComponent).join('/'), site);
+  $('a[href]').each((_, element) => checkDestination(file, base, $(element).attr('href')));
+
+  // A label with a missing blog-map entry is rendered as a span instead of a link.
   for (const kind of Object.keys(counts)) {
     $(`.page-${kind}-item`).each((_, element) => {
       const label = $(element);
@@ -41,3 +64,4 @@ for (const article of ['chatgpt_bot', 'block_chatgpt_claude_gemini']) {
 }
 
 console.log(`Checked ${counts.tag} tag and ${counts.category} category links across ${files.length} HTML files.`);
+console.log(`Checked ${internal} internal links against the build output.`);

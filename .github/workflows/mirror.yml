@@ -2,6 +2,20 @@ name: Mirror to Gitverse
 
 on:
   push:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: 'Full ref to reconcile (refs/tags/... or refs/heads/...)'
+        required: true
+        type: string
+      github_sha:
+        description: 'Current GitHub object SHA from git ls-remote --refs'
+        required: true
+        type: string
+      gitverse_sha:
+        description: 'Current Gitverse object SHA that you approve replacing'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -11,7 +25,8 @@ jobs:
     if: >-
       github.repository == 'ichinya/seo_recipes' &&
       github.actor != 'dependabot[bot]' &&
-      !github.event.deleted
+      ((github.event_name == 'push' && !github.event.deleted) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -19,33 +34,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Push only the updated branch or tag to Gitverse
-        shell: bash
+      - name: Sync one branch or tag to Gitverse
         env:
           GITVERSE_TOKEN: ${{ secrets.GITVERSE_TOKEN }}
           FORCED: ${{ github.event.forced }}
           BEFORE: ${{ github.event.before }}
+          TARGET_REF: ${{ inputs.target_ref }}
+          EXPECTED_GITHUB_SHA: ${{ inputs.github_sha }}
+          EXPECTED_GITVERSE_SHA: ${{ inputs.gitverse_sha }}
           GIT_TERMINAL_PROMPT: '0'
-        run: |
-          : "${GITVERSE_TOKEN:?Missing GITVERSE_TOKEN}"
-          git check-ref-format "$GITHUB_REF"
-          case "$GITHUB_REF" in
-            refs/heads/*) source=HEAD ;;
-            refs/tags/*) source="$GITHUB_REF" ;; # Preserve annotated tags.
-            *) exit 1 ;;
-          esac
-
-          # Rewrite history only if Gitverse still points to the previous GitHub SHA.
-          options=()
-          if [[ "$FORCED" == true ]]; then
-            options+=("--force-with-lease=$GITHUB_REF:$BEFORE")
-          fi
-
-          export GIT_ASKPASS="$RUNNER_TEMP/gitverse-askpass"
-          cat > "$GIT_ASKPASS" <<'EOF'
-          #!/bin/sh
-          printf '%s\n' "$GITVERSE_TOKEN"
-          EOF
-          chmod 700 "$GIT_ASKPASS"
-          git -c credential.helper= push "${options[@]}" \
-            https://ichi@gitverse.ru/ichi/seo_recipes.git "$source:$GITHUB_REF"
+        run: bash scripts/ci/mirror.sh

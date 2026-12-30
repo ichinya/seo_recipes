@@ -25,15 +25,17 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test scripts/check-blog-links.test.mjs
       - name: Build and check internal links and anchors
         env:
           CI_CHECK_LINKS: 'true'
           NODE_OPTIONS: --max-old-space-size=6144
         run: npm run docs:build
-      - run: npm run test:blog-links
+      - name: Check internal links, tags and categories in the generated HTML
+        run: npm run test:blog-links
 
   python:
-    name: Python tests
+    name: Python and mirror tests
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -59,6 +61,8 @@ jobs:
           python3 -B scripts/wp72-regression/check_redirect.py
           python3 -B scripts/recipe-checks/batch.py
           python3 -B scripts/ci-trust/check.py
+      - name: Test mirror updates using only local Git repositories
+        run: bash scripts/ci/test-mirror.sh
 
   node:
     name: Node.js tests and coverage
