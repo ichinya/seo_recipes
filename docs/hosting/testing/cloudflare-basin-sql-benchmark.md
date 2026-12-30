@@ -1,5 +1,6 @@
 ---
 title: Basin SQL — metadata и snapshot benchmark
+description: Как измерить задержку загрузки метаданных в Basin SQL и сравнить чтение снимков таблиц при повторных запросах.
 category: Хостинг
 tag: [Cloudflare, Basin, Iceberg, Analytics]
 ---

@@ -1,5 +1,6 @@
 ---
 title: Фильтр Fred
+description: Какие сайты потеряли видимость после обновления Google Fred и как оценить соотношение рекламы и полезного содержания страницы.
 icon: fa-brands fa-google
 author:
 

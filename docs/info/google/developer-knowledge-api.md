@@ -1,5 +1,6 @@
 ---
 title: Google Developer Knowledge API — URI filter
+description: Как ограничить выдачу Google Developer Knowledge API по URI и проверить, какие документы попали в результаты запроса.
 category: Google
 tag: [Google, API, Documentation]
 ---

@@ -6,6 +6,7 @@ import {googleAnalyticsPlugin} from '@vuepress/plugin-google-analytics';
 import {socialSharePlugin} from 'vuepress-plugin-social-share'
 
 const __dirname = getDirname(import.meta.url)
+const hostname = 'https://seo-recipes.ru'
 
 const searchPluginOption = {
     getExtraFields: ({ frontmatter }) => [frontmatter.category, frontmatter.tag]
@@ -59,6 +60,7 @@ export default defineUserConfig({
         `],
     ],
     theme: hopeTheme({
+        hostname,
         logo: 'https://vuejs.press/images/hero.png',
         docsRepo: 'https://github.com/Ichinya/seo_recipes',
         docsBranch: 'main',
@@ -118,9 +120,10 @@ export default defineUserConfig({
                 favicon: '/favicon.ico',
             },
             search: searchPluginOption,
-            sitemap: {
-                hostname: 'https://seo-recipes.ru/',
-            } as any,
+            seo: {
+                canonical: ({ path }) => path === '/404.html' ? null : hostname + path,
+            },
+            sitemap: true,
             icon: {
                 assets: ["fontawesome", "fontawesome-with-brands"],
                 prefix: "",
@@ -150,7 +153,6 @@ export default defineUserConfig({
     },
     public: `./public`,
     plugins: [
-        // sitemapPlugin({hostname: 'https://seo-recipes.ru/'}),
         googleAnalyticsPlugin({
             id: 'G-YFXPYL3Y6H',
         }),

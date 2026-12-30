@@ -1,6 +1,6 @@
 ---
 title: Яндекс
-description: Яндекс
+description: Материалы о поиске Яндекса и Яндекс Метрике. Как проверить изменение активности YandexBot и отличить обход страниц от индексирования.
 icon: fa-brands fa-yandex-international
 index: false
 ---

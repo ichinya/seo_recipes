@@ -1,5 +1,6 @@
 ---
 title: Миграция Nuxt 4 → 5 alpha.1
+description: Что проверить при пробном переходе с Nuxt 4 на 5.0.0-alpha.1. Изменения сервера, CSP, аналитика, Server Islands и условия отката.
 category: Vue
 tag: [Nuxt, SSR, CSP, Nitro, SEO]
 ---

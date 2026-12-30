@@ -1,6 +1,6 @@
 ---
 title: Объектный кэш Redis для WordPress
-description: Объектный кэш Redis кэширует SQL-запросы и опции в ОЗУ и — в отличие от кэша страниц — работает даже при DONOTCACHEPAGE. Замеры A/B на живом сайте с nginx, настройка на CloudPanel и изоляция нескольких сайтов
+description: Как настроить объектный кэш Redis для WordPress в CloudPanel, разделить данные нескольких сайтов и проверить результат замерами.
 icon: fa-solid fa-memory
 category: WordPress
 tag: [WordPress, Кеширование, Redis, Объектный кэш, Оптимизация, nginx]

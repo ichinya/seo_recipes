@@ -1,6 +1,6 @@
 ---
 title: Sape в Mediawiki
-description: Вставляем код Sape в шаблон Vector Mediawiki
+description: Как найти старый блок ссылок Sape в боковой панели Vector и проверить его расположение после обновления MediaWiki.
 icon: fa-solid fa-s
 category: Mediawiki
 tag: [Mediawiki, Sape]
@@ -8,80 +8,26 @@ tag: [Mediawiki, Sape]
 
 # Sape в Mediawiki
 
-Я давно хотел обновить тему для сайта на движке MediWiki. Мне нравится тема Vector, но как добавить туда рекламный код не понимал. Поиске в интернете с периодичностью пару в пару месяцев не давал результатов.
+Когда я переносил тестовую вики на Vector, мне хотелось оставить ссылки Sape в боковой панели. Для этого я менял метод `buildSidebar()` прямо в `VectorTemplate.php`. При следующем обновлении такую правку легко потерять.
 
-Так что я решил потратить время и разобраться с этим вопросом. Но перво-наперво я скачал новый скин из движка. Пришлось обновить движок до последней версии. Выяснилось, что теперь нужно обновить PHP. Ладно это не сложно, благо, что подобное делается в несколько кликов (сайт крутиться на хостинге от Reg.ru, но это также легко сделать в любой панели ISPManagaer). В любом случае, проверяйте версии, которые требуется для установки или обновления сайта. Меня оправдывает, что есть свежий BackUp, а посещаемость сайта около 10 человек в день. Это тестовый сайт. На нем протестирую и буду обновлять второй, где посещаемость гораздо выше.
+## Как найти старую интеграцию
 
-Итак, приступаем. Устанавливать я буду рекламный блок от Sape. Но от других бирж не сильно отличается установка.
+В [старой инструкции](https://github.com/ichinya/seo_recipes/blob/f54a3555e3132313f781bd938f8d0c133ac7e3ae/docs/cookbook/mediawiki/sape.md) клиент подключался из `LocalSettings.php`, а шаблон получал готовый HTML вызовом `$sape->return_block_links()`. Проверьте оба места на резервной копии. Если вместо вызова клиента вы нашли контейнер с идентификатором `SRTB_`, см. [разбор Sape.RTB](./sapertb.md).
 
-Первым делом прописываем инициализацию кода Sape, для это нужно в файл настроек LocalSettings.php, в конец файла дописать код с сайта (не забудьте исправить пользователя Sape на свой):
+## Как проверить боковую панель в новой теме
 
-```php
-# SAPE
-global $sape;
-if (!defined('_SAPE_USER')){
-    define('_SAPE_USER', 'КОД ПОЛЬЗОВАТЕЛЯ SAPE');
-}
-$o[ 'force_show_code' ] = true;
-require_once ("$IP".'/'._SAPE_USER.'/sape.php');
-$o['charset'] = 'UTF-8';
-$sape = new SAPE_client($o);
-unset($o);
-```
+В [SkinBuildSidebar](https://www.mediawiki.org/wiki/Manual:Hooks/SkinBuildSidebar) расширение меняет структуру меню. Для готовой разметки после раздела панели предусмотрен [SkinAfterPortlet](https://www.mediawiki.org/wiki/Manual:Hooks/SkinAfterPortlet).
 
-В корень сайта закидываем папку от SAPE (папка имеет кучу случайных символов), в ней два файла sape.php и `.htaccess`
-
-А теперь самое сложно. Заходим в папку `mediawiki\skins\Vector\includes\VectorTemplate.php`
+На тестовой копии в `LocalSettings.php` добавьте обработчик, который выводит подпись только после раздела инструментов с именем `tb`.
 
 ```php
-private function buildSidebar() : array {
-// находим данную функцию
-
-// и перед циклом надо добавить свой код
-foreach ( $portals as $name => $content ) {
+$wgHooks['SkinAfterPortlet'][] = static function ( $skin, $portletName, &$html ) {
+    if ( $portletName === 'tb' ) {
+        $html .= '<span id="sape-position-test">Место для ссылок</span>';
+    }
+};
 ```
 
-То есть должно получиться что-то подобное
+Откройте боковую панель и найдите в HTML `sape-position-test`. Проверьте, где размещён раздел инструментов в выбранной версии Vector. Если оформление не выводит этот раздел, выберите другое место и повторите тест. Затем удалите пробный обработчик.
 
-```php{8,9,10,11,12}
-private function buildSidebar() : array {
-    $skin = $this->getSkin();
-    $portals = $skin->buildSidebar();
-    $props = [];
-    $languages = null;
-    // Render portals
-
-    // ДОБАВЛЯЕМ СЮДА
-    global $sape;
-    $portals['SAPE'] = [
-        $sape->return_block_links()
-        ];
-    foreach ( $portals as $name => $content ) {
-```
-
-Чуть ниже находим *swith*, в который добавляем прямо перед `case 'SEARCH'`:
-
-```php
-case 'SAPE':
-$html = $content[0];
-$content = [];
-wfDeprecated(
-    "`content` field in portal $name must be array."
-    . "Previously it could be a string but this is no longer supported.",
-    '1.35.0'
-);
-$portal = $this->getMenuData(
-    $name, $content, self::MENU_TYPE_PORTAL
-);
-
-if ( $html ) {
-    $portal['class'] = 'vector-menu vector-menu-portal portal';
-    $portal['html-items'] .= $html;
-}
-$props[] = $portal;
-break;
-```
-
-Вот и всё. Код должен выводиться.
-
-В принципе тут можно любой html код выводить, нужно просто добавить перед циклом *foreach* `$portals['индификатор'] = HTML_CODE` и в *SWITH* нужно добавить его обработку (просто скопировать CASE 'SAPE', где просто меняем SAPE на наш идентификатор).
+Перед подключением клиента в расширении проверьте его совместимость с вашей версией PHP и [порядок переноса изменений Vector](./README.md#как-перенести-изменения-vector). В обработчик попадает готовый HTML. Проверяйте адреса ссылок и экранируйте текст перед выводом. При недоступности сервиса страница и меню должны продолжать работать.

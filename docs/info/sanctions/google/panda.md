@@ -1,5 +1,6 @@
 ---
 title: Фильтр Panda
+description: Как Google Panda оценивал качество страниц и что делать с дубликатами, заимствованными материалами и переоптимизированными текстами.
 icon: fa-brands fa-google
 author:
 

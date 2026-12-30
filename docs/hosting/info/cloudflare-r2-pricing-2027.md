@@ -1,5 +1,6 @@
 ---
 title: Cloudflare R2 — цены 2027
+description: Когда изменится стоимость хранения в Cloudflare R2 Standard в 2027 году и как пересчитать расходы для новой или действующей подписки.
 category: Хостинг
 tag: [Cloudflare, R2, Pricing]
 ---

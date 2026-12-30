@@ -1,5 +1,6 @@
 ---
 title: Поисковый бот Babbar
+description: Зачем Barkrowler от Babbar обходит страницы сайта, как узнать его по журналам запросов и управлять доступом через robots.txt.
 icon: fa-solid fa-robot
 category: Поисковые боты
 tag: [Боты, Babbar, SEO]

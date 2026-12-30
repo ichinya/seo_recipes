@@ -1,5 +1,6 @@
 ---
 title: Установка Яндекс Метрики на Nuxt Content
+description: Как вручную подключали Яндекс Метрику в Nuxt Content и что стоит проверить перед переносом старой настройки в новый проект.
 icon: fa-brands fa-yandex
 category: Nuxt Content
 tag: [Nuxt Content, VueJS, Метрика, Legacy]

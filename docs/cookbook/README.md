@@ -1,5 +1,6 @@
 ---
 title: Рецепты
+description: Пошаговые инструкции для WordPress, MediaWiki, Laravel и Vue. Примеры настройки, обновления и проверки сайтов после изменений.
 icon: fa-solid fa-code
 ---
 

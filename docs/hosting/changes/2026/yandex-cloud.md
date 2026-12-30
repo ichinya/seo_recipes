@@ -222,7 +222,7 @@ cron и systemd units
 - [Закрытие Serverless Integrations](https://yandex.cloud/ru/docs/serverless-integrations/sunset)
 - [Миграция EventRouter на триггеры](https://yandex.cloud/ru/docs/serverless-integrations/tutorials/eventrouter-migration)
 - [Изменение цен на некоторые сервисы с 1 мая 2026 года](https://yandex.cloud/ru/blog/pricing-update-2026)
-- [Ввод в эксплуатацию зоны `ru-central1-e`](https://yandex.cloud/ru/blog/ru-central1-e-exploitation)
+- [Мартовский дайджест Yandex Cloud о запуске зоны ru-central1-e](https://yandex.cloud/ru/blog/digest-march-2026)
 - [Изменения в поддержке OAuth-токенов Яндекс ID](https://yandex.cloud/ru/blog/oauth-deprecation)
 - [Правила тарификации Yandex Cloud](https://yandex.cloud/ru/docs/billing/pricing)
 - [История изменений IAM](https://yandex.cloud/ru/docs/iam/release-notes)

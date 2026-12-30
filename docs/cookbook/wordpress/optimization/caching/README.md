@@ -1,5 +1,6 @@
 ---
 title: Кеширование WordPress
+description: Сравнение шести режимов кэширования WordPress с Breeze, Varnish и WP Fastest Cache по результатам измерений на действующих сайтах.
 index: false
 icon: fa-solid fa-gauge-high
 ---

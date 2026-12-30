@@ -1,5 +1,6 @@
 ---
 title: R2 — миграция custom domain API
+description: Какие пути API и поля запроса изменились для доменов Cloudflare R2 и как сохранить прежнее поведение при подключении домена.
 category: Хостинг
 tag: [Cloudflare, R2, API]
 ---

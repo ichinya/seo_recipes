@@ -1,3 +1,7 @@
+---
+description: Как читать накопительные времена в Vercel httpstat, выделять этапы HTTP-запроса и сопоставлять измерения задержки.
+---
+
 # Vercel httpstat: накопительные времена и сравнимые измерения
 
 Проверено **22 декабря 2026 года**. [Анонс 21 декабря](https://vercel.com/changelog/debug-request-latency-with-vercel-httpstat) описывает curl fallback в `vercel httpstat` при CLI **69.5.0+**. В [release notes](https://vercel.com/docs/cli/release-notes) 69.5.0 опубликована **18 декабря**, изменение `7594d59`. Сама команда существовала раньше: [reference](https://vercel.com/docs/cli/httpstat) указывает CLI 48.9.0+. Это декабрьское изменение fallback, а не первая реализация HTTP timing.

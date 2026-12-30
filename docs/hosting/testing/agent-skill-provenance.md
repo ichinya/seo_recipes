@@ -1,5 +1,6 @@
 ---
 title: Agent skills — статическая проверка происхождения
+description: Как проверить происхождение навыка ИИ-агента, состав архива и соответствие файлов исходной версии до запуска стороннего кода.
 category: Хостинг
 tag: [Security, Agent Skills, Supply Chain, Regression]
 ---

@@ -1,5 +1,6 @@
 ---
 title: Управление доступом ботов ChatGPT, Claude и Google AI
+description: Как настроить правила для роботов OpenAI, Anthropic и Google в robots.txt, Apache и Nginx и когда стоит отвечать HTTP 403.
 icon: fa-solid fa-robot
 category: Поисковые боты
 tag: [Боты, ChatGPT, Claude, Gemini, Google-CloudVertexBot, Google-Extended, robots.txt, htaccess]

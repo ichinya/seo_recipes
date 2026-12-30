@@ -1,6 +1,6 @@
 ---
 title:  Tag Manager
-description: Google Tag Manager
+description: Для чего нужен Google Tag Manager, как он упрощает работу с тегами на сайте и чем может быть полезен SEO-специалисту.
 icon: fa-brands fa-google
 category: Google
 tag: [Google, Tag Manager]

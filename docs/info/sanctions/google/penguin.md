@@ -1,5 +1,6 @@
 ---
 title: Фильтр Penguin
+description: Какие признаки ссылочного спама связаны с Google Penguin и на что обратить внимание при проверке входящих ссылок сайта.
 icon: fa-brands fa-google
 author:
 

@@ -1,5 +1,6 @@
 ---
 title: Cloudflare API Shield — Schema Analytics
+description: Как читать отчёты Cloudflare API Shield об отклонениях от автоматически изученной схемы и учитывать ограничения выборочных данных.
 category: Хостинг
 tag: [Cloudflare, API Shield, WAF, OpenAPI]
 ---

@@ -1,5 +1,6 @@
 ---
 title: Фильтр Pigeon
+description: Как обновление Google Pigeon связало локальную выдачу с обычным поиском и что учитывать при продвижении местной компании.
 icon: fa-brands fa-google
 author:
 

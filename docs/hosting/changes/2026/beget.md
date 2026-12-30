@@ -204,6 +204,7 @@ Beget остается в категории **«Кандидаты на тес�
 ## Источники
 
 - [Beget: обновление тарификации CDN с 15 сентября](https://beget.com/ru/news/2026/obnovlenie-tarifikaczii-cdn-s-15-sentyabrya)
+- [Лимиты и стоимость запросов в справке Beget CDN](https://beget.com/ru/kb/manual/cdn)
 - [Изменение конфигураций и стоимости услуг с 9 апреля 2026 года](https://beget.com/ru/news/2026/izmenenie-konfiguracij-i-stoimosti-uslug)
 - [Облако Beget соответствует 152-ФЗ](https://beget.com/ru/news/2026/oblako-beget-sootvetstvuet-152-fz)
 - [Аттестованная инфраструктура по 152-ФЗ](https://beget.com/ru/cloud/152fz)

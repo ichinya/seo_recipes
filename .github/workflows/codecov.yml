@@ -33,6 +33,8 @@ jobs:
         run: npm run docs:build
       - name: Check internal links, tags and categories in the generated HTML
         run: npm run test:blog-links
+      - name: Check canonical URLs, Open Graph and unique page metadata
+        run: node scripts/check-seo.mjs
 
   python:
     name: Python and mirror tests

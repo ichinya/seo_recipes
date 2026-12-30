@@ -1,5 +1,6 @@
 ---
 title: Поисковая оптимизация
+description: Техническое SEO для владельцев сайтов. Настройка заголовков и описаний, управление доступом поисковых роботов и проверка страниц.
 icon: fa-brands fa-searchengin
 index: false
 collapsable: false

@@ -1,6 +1,6 @@
 ---
 title: Title, Description, h1 для SEO
-description: Плагин кэширования Breeze
+description: Как составить Title, Description и H1 для страницы, чем отличаются их задачи и какую роль играет метатег Keywords.
 icon: fa-brands fa-searchengin
 category: SEO
 tag: [SEO, title, keywords, description]

@@ -1,5 +1,6 @@
 ---
 title: Блокирование бота Amazon
+description: Как ограничить обход сайта роботом Amazonbot через robots.txt и что делать, если запросы по-прежнему перегружают сервер.
 icon: fa-brands fa-amazon
 category: Поисковые боты
 tag: [Боты, AmazonBot, Amazon]

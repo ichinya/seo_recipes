@@ -1,5 +1,6 @@
 ---
 title: Добавление swap в Debian/Ubuntu
+description: Как добавить swap на сервере Debian или Ubuntu, выбрать между файлом и разделом подкачки и проверить настройки.
 icon: fa-solid fa-memory
 category: Linux
 tag: [Linux, swap, Debian, Ubuntu]

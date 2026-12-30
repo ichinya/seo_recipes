@@ -1,5 +1,6 @@
 ---
 title: October 2023 Core Update
+description: Что изменилось во время обновления основных алгоритмов Google в октябре 2023 года и как оценить колебания позиций сайта.
 icon: fa-brands fa-google
 category: Google
 tag: [Google, Поисковые системы, Санкции поисковых систем]

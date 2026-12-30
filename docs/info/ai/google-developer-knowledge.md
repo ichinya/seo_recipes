@@ -340,7 +340,7 @@ get_documents только для нужных страниц
 - [Developer Knowledge release notes](https://developers.google.com/knowledge/release-notes)
 - [Connect to the Developer Knowledge MCP server](https://developers.google.com/knowledge/mcp)
 - [Search and retrieve documents](https://developers.google.com/knowledge/howto)
-- [Developer Knowledge corpus reference](https://developers.google.com/knowledge/corpus)
+- [Developer Knowledge corpus reference](https://developers.google.com/knowledge/reference/corpus-reference)
 - [MCP tools reference](https://developers.google.com/knowledge/reference/mcp)
 - [Developer Knowledge REST API](https://developers.google.com/knowledge/reference/rest)
 - [GA CLI: настройка](https://developers.google.com/knowledge/quickstart-gcloud)

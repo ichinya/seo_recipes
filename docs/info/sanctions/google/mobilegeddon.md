@@ -1,5 +1,6 @@
 ---
 title: Фильтр Mobilegeddon
+description: Как обновление Google Mobilegeddon повлияло на мобильную выдачу и что проверить в отображении сайта на смартфонах.
 icon: fa-brands fa-google
 author:
 
