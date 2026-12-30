@@ -1,5 +1,7 @@
 import {defineUserConfig} from 'vuepress'
+import type {Page} from 'vuepress/core'
 import {getDirname, path} from 'vuepress/utils'
+import {load} from 'cheerio'
 import {hopeTheme} from "vuepress-theme-hope";
 import viteBundler from "@vuepress/bundler-vite";
 import {googleAnalyticsPlugin} from '@vuepress/plugin-google-analytics';
@@ -7,6 +9,19 @@ import {socialSharePlugin} from 'vuepress-plugin-social-share'
 
 const __dirname = getDirname(import.meta.url)
 const hostname = 'https://seo-recipes.ru'
+const fallbackImage = `${hostname}/seo-recipes.png`
+
+// The SEO plugin scans raw Markdown. With CRLF it can join "![" in a code
+// block to a later link. Keep only declared covers and rendered images.
+function articleImages(page: Pick<Page, 'contentRendered' | 'frontmatter'>, candidates: string[]) {
+    if (candidates.length === 1 && candidates[0] === fallbackImage) return candidates
+    const $ = load(page.contentRendered)
+    const sources = [page.frontmatter.banner, page.frontmatter.cover,
+        ...$('img[src]').map((_, img) => $(img).attr('src')).get()]
+    const images = candidates.filter(url => sources.some(src =>
+        typeof src === 'string' && (src === url || (src.startsWith('/') && hostname + src === url))))
+    return images.length ? images : [fallbackImage]
+}
 
 const searchPluginOption = {
     getExtraFields: ({ frontmatter }) => [frontmatter.category, frontmatter.tag]
@@ -122,6 +137,14 @@ export default defineUserConfig({
             search: searchPluginOption,
             seo: {
                 canonical: ({ path }) => path === '/404.html' ? null : hostname + path,
+                fallBackImage: fallbackImage,
+                ogp: (tags, page) => ({
+                    ...tags,
+                    'og:image': articleImages(page, [tags['og:image']])[0],
+                }),
+                jsonLd: (schema, page) => Array.isArray(schema.image)
+                    ? {...schema, image: articleImages(page, schema.image)}
+                    : schema,
             },
             sitemap: true,
             icon: {

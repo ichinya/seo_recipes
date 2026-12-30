@@ -25,7 +25,7 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test scripts/check-blog-links.test.mjs
+      - run: node --test scripts/check-blog-links.test.mjs scripts/check-seo.test.mjs
       - name: Build and check internal links and anchors
         env:
           CI_CHECK_LINKS: 'true'
