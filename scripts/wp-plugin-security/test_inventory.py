@@ -169,6 +169,22 @@ class Regression(unittest.TestCase):
                 report[slug][key] = value
                 self.assertEqual(list(failures(report)), [slug + '/' + key])
 
+    def test_guest_baseline_requires_complete_typed_observations(self):
+        for edition in ('privatecontent-free', 'privatecontent-pro'):
+            route = edition + '/members/account'
+            report = load('evidence')
+            before = report[route]['before']
+            report[route]['before'] = {}
+            self.assertEqual(set(failures(report)), {f'{route}/before/{key}' for key in before})
+            for key in before:
+                with self.subTest(edition=edition, key=key):
+                    partial = before.copy()
+                    del partial[key]
+                    report[route]['before'] = partial
+                    self.assertEqual(list(failures(report)), [f'{route}/before/{key}'])
+                    partial[key] = None
+                    self.assertEqual(list(failures(report)), [f'{route}/before/{key}'])
+
     def test_guest_observations_per_edition(self):
         for edition in ('privatecontent-free', 'privatecontent-pro'):
             route = edition + '/members/account'

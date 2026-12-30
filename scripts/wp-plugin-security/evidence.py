@@ -16,6 +16,8 @@ def verify_page(report, route, required, stable=(), *, after_only=False):
     before, after = page['before'], page['after']
     observations = (after,) if after_only else (before, after)
     for key, value in required.items():
+        if after_only and type(before.get(key)) is not type(value):
+            yield f'{route}/before/{key}'
         if any(type(p.get(key)) is not type(value) or p[key] != value for p in observations):
             yield f'{route}/{key}'
     for key in stable:
