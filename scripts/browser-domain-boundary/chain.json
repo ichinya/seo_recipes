@@ -1,0 +1,19 @@
+[
+  {
+    "url": "https://shop.test/old",
+    "resolved_host": "shop.test",
+    "answers": ["93.184.216.34"],
+    "peer": "93.184.216.34",
+    "tls_verified": true,
+    "status": 301,
+    "location": "https://en.shop.test/product"
+  },
+  {
+    "url": "https://en.shop.test/product",
+    "resolved_host": "en.shop.test",
+    "answers": ["93.184.216.35"],
+    "peer": "93.184.216.35",
+    "tls_verified": true,
+    "status": 200
+  }
+]
