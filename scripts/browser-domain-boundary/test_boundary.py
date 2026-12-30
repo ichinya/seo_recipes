@@ -47,6 +47,22 @@ class DomainBoundary(unittest.TestCase):
             chain[1][field] = value
             self.assertEqual(evaluate(chain), reason)
 
+    def test_loop_uses_request_identity(self):
+        for start, destination, expected in [
+            ('/old', 'SHOP.TEST/old', 'LOOP'),
+            ('/old', 'shop.test:443/old', 'LOOP'),
+            ('/old', 'SHOP.TEST:443/old#details', 'LOOP'),
+            ('', 'shop.test/', 'LOOP'),
+            ('/old', 'shop.test/Old', 'ACCEPT'),
+            ('/old?p=A', 'shop.test/old?p=a', 'ACCEPT'),
+        ]:
+            with self.subTest(start=start, destination=destination):
+                chain = sample()
+                chain[0]['url'] = 'https://shop.test' + start
+                chain[0]['location'] = chain[1]['url'] = 'https://' + destination
+                chain[1]['resolved_host'] = 'shop.test'
+                self.assertEqual(evaluate(chain), expected)
+
     def test_incomplete_or_looping(self):
         self.assertEqual(evaluate([]), 'LENGTH')
         self.assertEqual(evaluate(sample() * 3), 'LENGTH')

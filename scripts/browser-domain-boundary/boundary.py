@@ -64,9 +64,12 @@ def evaluate(chain):
         host = hostname(url)
         if host is None:
             return 'DOMAIN'
-        if url in seen:
+        # hostname() allows only HTTPS on port 443. Fragments never reach the server.
+        parts = urlsplit(url)
+        request = (host, parts.path or '/', parts.query)
+        if request in seen:
             return 'LOOP'
-        seen.add(url)
+        seen.add(request)
         allowed = addresses(hop.get('answers'))
         if not allowed or hop.get('resolved_host') != host:
             return 'DNS'
