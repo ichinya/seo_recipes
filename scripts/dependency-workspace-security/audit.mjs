@@ -57,6 +57,19 @@ export function reviewWorkspace(evidence) {
   return reasons
 }
 
+export function manifestDeclarations(pkg) {
+  const declarations = []
+  for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+    for (const [name, spec] of Object.entries(pkg[section] ?? {})) {
+      const alias = typeof spec === 'string' && /^npm:(?:vite-plus|tar)(?:@|$)/.test(spec.trim())
+      if (['vite-plus', 'tar'].includes(name) || alias) {
+        declarations.push({ section, name })
+      }
+    }
+  }
+  return declarations
+}
+
 // Fixed paths in a trusted checkout. No package resolution, hooks or network.
 const roots = ['', 'scripts/browser-run-seo-audit/', 'scripts/workers-fetch-redirect-security/']
 const extra = ['scripts/domutils-compat/', 'scripts/recipe-checks/worker/']
@@ -66,15 +79,7 @@ export function snapshot() {
   const manifests = [...roots, ...extra].map(root => {
     const path = root + 'package.json'
     const pkg = read(path)
-    const declarations = []
-    for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
-      for (const [name, spec] of Object.entries(pkg[section] ?? {})) {
-        if (['vite-plus', 'tar'].includes(name) || /^npm:(vite-plus|tar)@/.test(spec)) {
-          declarations.push({ section, name })
-        }
-      }
-    }
-    return { path, managerDeclared: Object.hasOwn(pkg, 'packageManager'), declarations }
+    return { path, managerDeclared: Object.hasOwn(pkg, 'packageManager'), declarations: manifestDeclarations(pkg) }
   })
   const locks = roots.map(root => {
     const path = root + 'package-lock.json'

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { Worker } from 'node:worker_threads'
-import { classify, inventory, reviewWorkspace, snapshot } from './audit.mjs'
+import { classify, inventory, manifestDeclarations, reviewWorkspace, snapshot } from './audit.mjs'
 
 test('Vite+ advisories have different lower bounds', () => {
   for (const [version, affected] of [
@@ -40,6 +40,22 @@ test('nested and aliased installs retain separate locations', () => {
   for (const lock of [{}, { lockfileVersion: 1 }, { lockfileVersion: 3, packages: {} }]) {
     assert.throws(() => inventory(lock), /incomplete npm lock/)
   }
+})
+
+test('manifest aliases match exact package names with or without a version', () => {
+  const result = manifestDeclarations({
+    dependencies: { archive: 'npm:tar', unrelated: 'npm:tar-stream@3', vite: '^8' },
+    devDependencies: { cli: 'npm:vite-plus', similar: 'npm:vite-plus-extra' },
+    peerDependencies: { pinned: 'npm:tar@8.1.5', scoped: 'npm:@other/tar' },
+    optionalDependencies: { ranged: 'npm:vite-plus@^1.11.1', tar: '8.1.5' },
+  })
+  assert.deepEqual(result, [
+    { section: 'dependencies', name: 'archive' },
+    { section: 'devDependencies', name: 'cli' },
+    { section: 'peerDependencies', name: 'pinned' },
+    { section: 'optionalDependencies', name: 'ranged' },
+    { section: 'optionalDependencies', name: 'tar' },
+  ])
 })
 
 test('a patched global CLI does not grant trust to a workspace', () => {
