@@ -1,6 +1,6 @@
 ---
 title: PageSpeed Insights
-description: PageSpeed Insights
+description: Как проверить скорость загрузки страницы в Google PageSpeed Insights и разобраться в результатах анализа сайта.
 icon: fa-brands fa-google
 category: Google
 tag: [Google, PageSpeed]

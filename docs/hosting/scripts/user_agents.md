@@ -1,5 +1,6 @@
 ---
 title: Подозрительные и служебные User Agents
+description: Как разбирать подозрительные User-Agent в журналах сервера, проверять происхождение запросов и отличать поисковых роботов от нежелательного трафика.
 icon: fa-solid fa-user-secret
 category: Поисковые боты
 tag: [Боты, User-Agent, malware, Google-CloudVertexBot, crawler]

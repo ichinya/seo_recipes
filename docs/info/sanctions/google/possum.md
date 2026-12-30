@@ -1,5 +1,6 @@
 ---
 title: Фильтр Possum
+description: Почему после Google Possum видимость компании в локальном поиске может зависеть от её адреса и местоположения пользователя.
 icon: fa-brands fa-google
 author:
 

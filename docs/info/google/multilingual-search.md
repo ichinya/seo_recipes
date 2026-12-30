@@ -1,5 +1,6 @@
 ---
 title: Google — диакритика в мультиязычном поиске
+description: Как Google учитывает написание слов с диакритикой и без неё и что проверить при подготовке языковых версий страниц.
 category: Google
 tag: [Google, SEO, International]
 ---

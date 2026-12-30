@@ -1,3 +1,7 @@
+---
+description: Как связать решение Vercel BotID с категорией classificationCategory и журналом запроса, учитывая ограничения SDK и тарифа.
+---
+
 # Vercel BotID: classificationCategory и проверяемая диагностика
 
 Проверено **22 декабря 2026 года**. [Анонс 21 декабря](https://vercel.com/changelog/botid-checks-now-include-reason-categories) добавляет reason categories в результат BotID: в SDK поле доступно начиная с `botid@1.5.17`, а выдача категорий относится к **Priority projects**. Возможность использовать BotID, тариф команды, Observability Plus и Priority конкретного проекта — разные условия.

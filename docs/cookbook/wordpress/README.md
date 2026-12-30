@@ -1,5 +1,6 @@
 ---
 title: Wordpress
+description: Рецепты для владельцев и разработчиков сайтов на WordPress. Обновления ядра и WooCommerce, работа с расширениями и оптимизация сайта.
 index: false
 icon: fa-brands fa-wordpress
 ---

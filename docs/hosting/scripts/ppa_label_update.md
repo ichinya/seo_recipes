@@ -1,5 +1,6 @@
 ---
 title: Ошибка "Repository changed its 'Label'" в Ubuntu
+description: Почему APT в Ubuntu сообщает о смене Label у репозитория PPA и как подтвердить ожидаемое изменение при обновлении пакетов.
 icon: fa-brands fa-ubuntu
 category: Linux
 tag: [Ubuntu, apt, PPA]

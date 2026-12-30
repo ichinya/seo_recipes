@@ -26,7 +26,7 @@ tag: [WordPress, Gutenberg, Playground, WebMCP, AI, Plugins, Themes, "7.2"]
 | Interactivity API | data-wp-html только для доверенного санитизированного HTML; безопасный текст не превращается в разметку; navigation без stale DOM |
 | PHP 8.6 | Activation, editor, REST, cron, checkout при наличии; warnings и fatal errors отдельно |
 
-Сценарии выполняются на синтетических данных. Для Abilities зарегистрировать минимальную read-only ability с capability и тестировать фактические permission checks, а не только наличие metadata. Для Entity Fields проверить сохранение и повторное открытие, для Entity Actions — отказ роли без разрешения. Для HTML использовать безвредные строки с угловыми скобками, не реальные вредоносные payload. Пример автоматизированного локального контракта: [fixture script](https://github.com/ichinya/seo_recipes/tree/docs/wp72-stable-2026-12-09/scripts/wp72-regression/check_redirect.py). Полный WordPress runtime, PHP 8.6 и редактор при подготовке не запускались.
+Сценарии выполняются на синтетических данных. Для Abilities зарегистрировать минимальную read-only ability с capability и тестировать фактические permission checks, а не только наличие metadata. Для Entity Fields проверить сохранение и повторное открытие, для Entity Actions — отказ роли без разрешения. Для HTML использовать безвредные строки с угловыми скобками, не реальные вредоносные payload. Пример автоматизированного локального контракта: [fixture script](https://github.com/ichinya/seo_recipes/blob/f54a3555e3132313f781bd938f8d0c133ac7e3ae/scripts/wp72-regression/check_redirect.py). Полный WordPress runtime, PHP 8.6 и редактор при подготовке не запускались.
 
 ## Исторический developer preview (сентябрь 2026)
 

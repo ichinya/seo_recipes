@@ -112,7 +112,7 @@ Deploy-F выглядит как интересный кандидат для MV
 - [Deploy-F](https://deploy-f.com/)
 - [Регистрация Deploy-F](https://my.deploy-f.com/id/Account/Register)
 - [Хостинг Telegram-ботов - Deploy-F](https://deploy-f.com/hosting-telegram-bots)
-- [Хостинг Docker - Deploy-F](https://deploy-f.com/hosting-docker)
+- [Хостинг Docker - Deploy-F](https://deploy-f.com/all-hostings/hosting-docker)
 - [Проекты на Deploy-F](https://deploy-f.com/deployed-projects)
 - [Публичная оферта Deploy-F](https://deploy-f.com/offert)
 - [Политика конфиденциальности Deploy-F](https://deploy-f.com/policy)

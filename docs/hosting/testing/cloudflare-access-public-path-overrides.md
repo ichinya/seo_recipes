@@ -1,5 +1,6 @@
 ---
 title: Cloudflare Access — Public Path Overrides
+description: Как проверить публичный путь в Cloudflare Access и убедиться, что соседние адреса приложения по-прежнему требуют авторизации.
 category: Хостинг
 tag: [Cloudflare, Access, Security]
 ---

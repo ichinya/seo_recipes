@@ -1,5 +1,6 @@
 ---
 title: Установка Docker на Debian за 3 шага
+description: Как подключить официальный репозиторий Docker в Debian, установить Docker Engine и настроить права для работы с контейнерами.
 icon: fa-brands fa-docker
 category: Linux
 tag: [Docker, Debian, Linux]

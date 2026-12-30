@@ -1,6 +1,6 @@
 ---
 title: Sitemap для Mediawiki
-description: Sitemap для Mediawiki
+description: Как сформировать карту сайта MediaWiki через API, проверить адреса для Google и указать дату изменения страниц в lastmod.
 icon: fa-solid fa-sitemap
 category: Mediawiki
 tag: [Mediawiki, Sitemap]

@@ -115,7 +115,7 @@ tag: [Хостинг, VPS, MakeCloud, Личный тест]
 
 В тестовом ВЦОД виртуальный роутер был создан по умолчанию и отдельно не тарифицировался. При этом внутри Debian у сервера был только приватный адрес `10.0.1.4/24`, а маршрут по умолчанию шел через шлюз `10.0.1.1`. Публичный IPv4 на сетевом интерфейсе VM не отображался. Судя по этой конфигурации, внешний адрес подключается к серверу через виртуальный роутер как NAT/floating IP, а не назначается напрямую интерфейсу гостевой ОС.
 
-Роутер и брандмауэр выполняют разные задачи. Маршрутизацию и трансляцию адресов обеспечивает роутер, а доступ фильтруют «Профили безопасности» в панели. В тесте SSH по TCP/22 и ответы на ping по ICMP по умолчанию были закрыты: для доступа пришлось добавить соответствующие входящие правила. [База знаний](https://kb.iteco.cloud/index/panel-upravleniya/pol-zovatelyam/shablony-brandmauera) также указывает, что шаблоны брандмауэра контролируют входящий и исходящий трафик и назначаются сетевому подключению сервера.
+Роутер и брандмауэр выполняют разные задачи. Маршрутизацию и трансляцию адресов обеспечивает роутер, а доступ фильтруют «Профили безопасности» в панели. В тесте SSH по TCP/22 и ответы на ping по ICMP по умолчанию были закрыты: для доступа пришлось добавить соответствующие входящие правила. [База знаний](https://kb.iteco.cloud/index/panel-upravleniya/pol-zovatelyam/profili-bezopasnosti) поясняет, как назначить профиль сетевому подключению сервера и ограничить входящий и исходящий трафик. Раньше в панели такие профили назывались шаблонами брандмауэра.
 
 Это стоит учитывать при диагностике: порт должен быть разрешен и в профиле безопасности ВЦОД, и в брандмауэре самой ОС. Открывать SSH для всего интернета необязательно — безопаснее ограничить правило своим IP или VPN-подсетью.
 
@@ -442,8 +442,8 @@ HighLoad-серверы:
 
 - [MakeCloud - регистрация по реферальной ссылке](https://lk.makecloud.ru/register?ref_code=730843a1be5f4d099c0b)
 - [Перенос хостинга на платформу MakeCloud — база знаний](https://kb.iteco.cloud/index/panel-upravleniya/pol-zovatelyam/perenos-hostinga-na-platformu-makecloud-ru)
-- [Шаблоны брандмауэра MakeCloud — база знаний](https://kb.iteco.cloud/index/panel-upravleniya/pol-zovatelyam/shablony-brandmauera)
-- [Создание пользовательского шаблона брандмауэра — база знаний](https://kb.iteco.cloud/index/panel-upravleniya/pol-zovatelyam/kak-sozdat-pol-zovatel-skij-shablon-brandmauera)
+- [Профили безопасности MakeCloud — база знаний](https://kb.iteco.cloud/index/panel-upravleniya/pol-zovatelyam/profili-bezopasnosti)
+- [Создание пользовательского профиля безопасности — база знаний](https://kb.iteco.cloud/index/panel-upravleniya/pol-zovatelyam/kak-sozdat-pol-zovatel-skij-shablon-profili-bezopasnosti)
 - [MakeCloud на hosting101.ru - 12 отзывов, рейтинг 3,3](https://hosting101.ru/makecloud.ru)
 - [MakeCloud на hostings.info - 2 отзыва, рейтинг 2,6](https://ru.hostings.info/makecloud-ru.html)
 - [MakeCloud на sohost.ru - аптайм 99,98%](https://sohost.ru/makecloud.ru/)

@@ -1,5 +1,6 @@
 ---
 title: Cloudflare Zaraz — RUM и consent
+description: Как проверить сбор показателей реальных пользователей через Cloudflare Zaraz и сопоставить отправку событий с согласием посетителя.
 category: Аналитика
 tag: [Cloudflare, RUM, Consent]
 ---

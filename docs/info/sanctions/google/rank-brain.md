@@ -1,5 +1,6 @@
 ---
 title: Фильтр RankBrain
+description: Как Google RankBrain помогает сопоставлять запросы с содержанием страниц и что это означает для работы над текстами сайта.
 icon: fa-brands fa-google
 author:
 

@@ -1,5 +1,6 @@
 ---
 title: Cloudflare Observability — freshness и полнота
+description: Как измерить задержку появления событий в Cloudflare Observability и выяснить, все ли контрольные запросы попали в журналы.
 category: Хостинг
 tag: [Cloudflare, Observability, Analytics, Regression]
 ---

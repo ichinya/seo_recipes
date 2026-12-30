@@ -1,5 +1,6 @@
 ---
 title: Оптимизация WordPress
+description: Как измерить нагрузку на WordPress и выбрать способ оптимизации. Результаты экспериментов с кэшем, базой данных и фоновыми задачами.
 index: false
 icon: fa-solid fa-rocket
 ---

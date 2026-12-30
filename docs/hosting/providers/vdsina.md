@@ -1,6 +1,6 @@
 ---
 title: VDSina
-description: Короткая заметка по VDSina
+description: Что учитывать при выборе VDSina для VPS. Оплата в рублях, расположение серверов, доступ из-за рубежа и история инцидентов.
 icon: fa-solid fa-triangle-exclamation
 category: Хостинг
 tag: [Хостинг, VPS, VDSina]

@@ -1,5 +1,6 @@
 ---
 title: Очистка мусора на Linux / Debian / Ubuntu
+description: Как найти причину нехватки места на сервере Debian или Ubuntu, проверить кандидатов на удаление и запустить скрипт очистки.
 icon: fa-solid fa-trash-can
 category: Linux
 ---

@@ -251,7 +251,7 @@ SpaceWeb выглядит как понятный рабочий вариант 
 - [Зарубежные VPS SpaceWeb](https://sweb.ru/vds/abroad/)
 - [Где физически находятся серверы SpaceWeb](https://help.sweb.ru/gde-fizicheski-nahodyatsya-servery_52.html)
 - [Тестовый период VPS и S3 SpaceWeb](https://sweb.ru/web/testvps/)
-- [WireGuard на VPS SpaceWeb](https://sweb.ru/vds/wireguard/)
+- [VPS для VPN в SpaceWeb, включая WireGuard](https://sweb.ru/vds/vpn/)
 - [Оферта SpaceWeb от 01.07.2026](https://sweb.ru/docs/oferta.pdf)
 - [Промокод SpaceWeb](https://help.sweb.ru/entry/169/)
 - [Реферальная программа SpaceWeb](https://help.sweb.ru/entry/1231/)

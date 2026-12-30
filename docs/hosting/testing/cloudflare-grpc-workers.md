@@ -1,5 +1,6 @@
 ---
 title: Cloudflare Workers — gRPC, HTTP/2 и региональные 522
+description: Как проверить gRPC и HTTP/2 в Cloudflare Workers и сопоставить ошибки 522 с регионом запроса и доступностью исходного сервера.
 category: Хостинг
 tag: [Cloudflare, Workers, HTTP2, gRPC, Streaming]
 ---

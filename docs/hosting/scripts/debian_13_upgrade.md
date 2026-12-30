@@ -1,5 +1,6 @@
 ---
 title: Обновление Debian 12 до 13
+description: Пошаговое обновление Debian 12 до Debian 13. Подготовка системы, работа с пакетами и решение проблемы с командой lsb_release.
 icon: fa-brands fa-debian
 category: Linux
 tag: [Debian, Linux, Обновление]

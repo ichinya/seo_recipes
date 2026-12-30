@@ -190,7 +190,7 @@ service worker / PWA cache
 
 Заявление «нет analytics» не означает отсутствие сети: [privacy policy от 14 декабря](https://wordpress.github.io/browser-extension/privacy-policy/) описывает обращения к самому WordPress-сайту, изображениям аватаров и иконок. Браузер может добавлять cookies назначения. Перед установкой сверяйте именно пакет из официального магазина и список разрешений, а не только название.
 
-Офлайн-файлы [`scripts/wp72-regression/browser_extension.py`](https://github.com/ichinya/seo_recipes/blob/docs/wp72-stable-2026-12-09/scripts/wp72-regression/browser_extension.py), `browser-extension-fixtures.json` и `test_browser_extension.py` проверяют интерпретацию synthetic evidence: потеря login, изменение чужого storage и отсутствие anonymous control не получают PASS. Тесты не управляют Firefox и не подтверждают работоспособность расширения.
+Офлайн-файлы [`scripts/wp72-regression/browser_extension.py`](https://github.com/ichinya/seo_recipes/blob/f54a3555e3132313f781bd938f8d0c133ac7e3ae/scripts/wp72-regression/browser_extension.py), `browser-extension-fixtures.json` и `test_browser_extension.py` проверяют интерпретацию synthetic evidence: потеря login, изменение чужого storage и отсутствие anonymous control не получают PASS. Тесты не управляют Firefox и не подтверждают работоспособность расширения.
 
 ```bash
 python3 -B -m unittest discover -s scripts/wp72-regression -p 'test_*.py' -v

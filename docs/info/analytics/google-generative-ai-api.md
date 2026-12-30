@@ -1,5 +1,6 @@
 ---
 title: Google Search Console — Generative AI API
+description: Как получить клики, показы и CTR генеративного поиска в Search Console API и какие разрезы данных недоступны для generativeAi.
 category: Google
 tag: [Google, Analytics, Search Console]
 ---

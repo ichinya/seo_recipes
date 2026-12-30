@@ -526,7 +526,7 @@ WebMCP не заменяет semantic HTML, ARIA, labels, keyboard navigation и
 ## Источники
 
 - [Chrome — WebMCP Imperative API](https://developer.chrome.com/docs/ai/webmcp/imperative-api)
-- [Chrome — WebMCP security considerations](https://developer.chrome.com/docs/ai/webmcp/security)
+- [Chrome — WebMCP security considerations](https://developer.chrome.com/docs/ai/webmcp/secure-tools)
 - [WebMCP Draft Community Group Report](https://webmachinelearning.github.io/webmcp/)
 - [Cloudflare — Give any website a WebMCP interface](https://blog.cloudflare.com/webmcp/)
 - [Cloudflare — From ranking to recommended: AEO and Agent Readiness](https://blog.cloudflare.com/aeo/)

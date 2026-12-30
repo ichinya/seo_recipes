@@ -48,7 +48,7 @@ tag: [Хостинг, HOSTKEY, VPS, VDS, GPU, Выделенные сервер�
 
 ## Управление и оплата
 
-Есть панель Invapi и [публичная документация API](https://hostkey.ru/documentation/apidocs/api_index/). В [документации панели](https://hostkey.ru/documentation/) описаны переустановка, управление питанием, API-ключи и снапшоты виртуальных серверов. Набор операций и доступность копий для выбранного продукта требуют проверки в кабинете.
+Есть панель Invapi и [публичная документация API](https://hostkey.ru/documentation/apidocs/). В [документации панели](https://hostkey.ru/documentation/) описаны переустановка, управление питанием, API-ключи и снапшоты виртуальных серверов. Набор операций и доступность копий для выбранного продукта требуют проверки в кабинете.
 
 На странице VPS заявлены рублёвые платежи российскими банковскими картами и переводами. Это полезно для предварительного выбора, но успешную оплату из конкретного банка мы не проверяли.
 
@@ -80,6 +80,6 @@ HOSTKEY стоит рассмотреть для теста, если нужны
 - [GPU-серверы](https://hostkey.ru/gpu-dedicated-servers/).
 - [Объектное хранилище S3](https://hostkey.ru/services/s3-object-storage/).
 - [Документация Invapi](https://hostkey.ru/documentation/).
-- [Документация API](https://hostkey.ru/documentation/apidocs/api_index/).
+- [Документация API](https://hostkey.ru/documentation/apidocs/).
 - [Правила возврата денежных средств](https://hostkey.ru/documentation/general/refund/).
 - [Международный каталог VPS](https://hostkey.com/vps/).

@@ -1,6 +1,6 @@
 ---
 title: Плагин кэширования Breeze
-description: Плагин кэширования Breeze
+description: Как настроить кэш страниц Breeze в WordPress и оценить результат по замерам на виртуальном сервере с nginx.
 icon: fa-solid fa-b
 category: WordPress
 tag: [WordPress, Breeze, Кэширование, Плагины]

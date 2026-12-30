@@ -1,6 +1,6 @@
 ---
 title: Jino
-description: Заметка по Jino / Джино
+description: Какие локации и панель управления предлагает Jino для VPS. Первые наблюдения и ограничения предварительной проверки хостинга.
 icon: fa-solid fa-circle-check
 category: Хостинг
 tag: [Хостинг, VPS, Jino, Джино]

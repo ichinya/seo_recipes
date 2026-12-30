@@ -1,5 +1,6 @@
 ---
 title: Фильтр Hummingbird (Колибри)
+description: Как алгоритм Google Hummingbird учитывает смысл запроса и почему повторение ключевых фраз мешает качеству текста.
 icon: fa-brands fa-google
 author:
 

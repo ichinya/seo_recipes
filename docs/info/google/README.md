@@ -1,5 +1,6 @@
 ---
 title: Гугл
+description: Практические материалы о сервисах Google. Проверка уведомлений Business Profile, поиск по документации и оптимизация мультиязычных сайтов.
 icon: fa-brands fa-google
 index: false
 ---
