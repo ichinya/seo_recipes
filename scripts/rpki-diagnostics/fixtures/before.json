@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic-observation",
+  "qualification": "NOTRUN",
+  "evaluated_at": "2026-12-20T04:30:00Z",
+  "max_age_seconds": 900,
+  "route": {
+    "prefix": "192.0.2.0/24",
+    "origin_asn": 64496
+  },
+  "expected_validator_ids": [
+    "a",
+    "b"
+  ],
+  "validators": [
+    {
+      "id": "a",
+      "implementation": "fixture-implementation-a",
+      "version": "fixture-1",
+      "health": "OK",
+      "complete": true,
+      "measured_at": "2026-12-20T04:29:00Z",
+      "fetched_at": "2026-12-20T04:29:30Z",
+      "vrp_count": 100,
+      "reported_state": "Invalid",
+      "rtr_state": "ESTABLISHED",
+      "route": {
+        "prefix": "192.0.2.0/24",
+        "origin_asn": 64496
+      }
+    },
+    {
+      "id": "b",
+      "implementation": "fixture-implementation-b",
+      "version": "fixture-1",
+      "health": "OK",
+      "complete": true,
+      "measured_at": "2026-12-20T04:29:00Z",
+      "fetched_at": "2026-12-20T04:29:30Z",
+      "vrp_count": 100,
+      "reported_state": "Invalid",
+      "rtr_state": "ESTABLISHED",
+      "route": {
+        "prefix": "192.0.2.0/24",
+        "origin_asn": 64496
+      }
+    }
+  ],
+  "collectors": [
+    {
+      "collector": "fixture-rrc-a",
+      "peer_asn": 64497,
+      "session": "STABLE",
+      "complete": true,
+      "measured_at": "2026-12-20T04:29:00Z",
+      "visible": true,
+      "route": {
+        "prefix": "192.0.2.0/24",
+        "origin_asn": 64496
+      }
+    },
+    {
+      "collector": "fixture-rrc-b",
+      "peer_asn": 64498,
+      "session": "STABLE",
+      "complete": true,
+      "measured_at": "2026-12-20T04:29:00Z",
+      "visible": false,
+      "route": {
+        "prefix": "192.0.2.0/24",
+        "origin_asn": 64496
+      }
+    }
+  ],
+  "probes": [
+    {
+      "id": "synthetic-probe-a",
+      "source_asn": 64499,
+      "ip_version": 4,
+      "target": "https://rpki-fixture.example.test/",
+      "measured_at": "2026-12-20T04:29:00Z",
+      "dns": "PASS",
+      "tcp": "PASS",
+      "tls": "PASS",
+      "http_status": 200,
+      "content_matches": true
+    }
+  ]
+}

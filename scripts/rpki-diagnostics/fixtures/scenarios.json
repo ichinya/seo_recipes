@@ -1,0 +1,30 @@
+{
+  "kind": "synthetic-regression-scenarios",
+  "qualification": "NOTRUN",
+  "source_context": {
+    "publication_date": "2026-12-17",
+    "incident_date": "2026-11-18",
+    "checked_on": "2026-12-20",
+    "url": "https://labs.ripe.net/author/next-hopself/observing-bgp-during-the-november-rpki-incident/"
+  },
+  "state_transitions": [
+    {
+      "id": "invalid-to-notfound",
+      "before": "Invalid",
+      "after": "NotFound",
+      "expected": "Invalid_TO_NotFound"
+    },
+    {
+      "id": "valid-to-notfound",
+      "before": "Valid",
+      "after": "NotFound",
+      "expected": "Valid_TO_NotFound"
+    },
+    {
+      "id": "valid-to-valid",
+      "before": "Valid",
+      "after": "Valid",
+      "expected": "UNCHANGED"
+    }
+  ]
+}

@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "fixture_kind": "editor_reviewed_source_facts",
+  "checked_on": "2026-12-23",
+  "records": [
+    {
+      "provider": "firstvds",
+      "id": "local:2026-12-23:dnsmanager:01:12",
+      "identity_kind": "local",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Инцидент закрыт, сервис работает штатно",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "DNSmanager",
+      "source_urls": [
+        "https://www.firstvds.live/"
+      ],
+      "source_timezone": null,
+      "times": {},
+      "document": "docs/hosting/incidents/2026/firstvds-december.md",
+      "checked_at": "2026-12-23T05:58:17Z",
+      "source_updated_at": null,
+      "note": "Partial functionality unavailable according to provider; literal clock, timezone unknown; interval is not measured downtime.",
+      "source_clock": {
+        "opened": "2026-12-23T01:12",
+        "closed": "2026-12-23T01:23"
+      }
+    },
+    {
+      "provider": "firstvds",
+      "id": "local:2026-12-23:personal-account:01:10",
+      "identity_kind": "local",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Инцидент закрыт, сервис работает штатно",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "Личный кабинет",
+      "source_urls": [
+        "https://www.firstvds.live/"
+      ],
+      "source_timezone": null,
+      "times": {},
+      "document": "docs/hosting/incidents/2026/firstvds-december.md",
+      "checked_at": "2026-12-23T05:58:17Z",
+      "source_updated_at": null,
+      "note": "Partial functionality unavailable according to provider; literal clock, timezone unknown; interval is not measured downtime.",
+      "source_clock": {
+        "opened": "2026-12-23T01:10",
+        "closed": "2026-12-23T01:26"
+      }
+    },
+    {
+      "provider": "cloudflare",
+      "id": "5w6cvi8qzcbz",
+      "identity_kind": "upstream",
+      "kind": "maintenance",
+      "status": "COMPLETED",
+      "provider_status": "Completed",
+      "evidence": "provider_notice",
+      "impact": "possible",
+      "scope": "DME Moscow scheduled maintenance; possible rerouting/latency and temporary PNI/CNI interface unavailability requiring failover.",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/5w6cvi8qzcbz"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-22T00:09Z",
+        "last_update_at": "2026-12-22T06:00Z",
+        "scheduled_start": "2026-12-22T00:15Z",
+        "scheduled_end": "2026-12-22T06:00Z",
+        "closed_at": "2026-12-22T06:00Z",
+        "impact_started_at": null,
+        "impact_ended_at": null
+      },
+      "checked_at": "2026-12-23T05:58:17Z",
+      "source_updated_at": "2026-12-22T06:00Z",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Official Completed message at 06:00 UTC, not inferred from planned end. No independent customer downtime measured."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "hbkppuwxmyjw",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "MONITORING",
+      "provider_status": "Monitoring",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "LHR CDN/Cache and CDN Cache Purge: some customers saw elevated latency and delayed purges",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/hbkppuwxmyjw"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-23T03:12Z",
+        "last_update_at": "2026-12-23T03:12Z",
+        "closed_at": null,
+        "impact_started_at": "2026-12-23T02:22Z",
+        "impact_ended_at": "2026-12-23T03:04Z"
+      },
+      "document": "docs/info/internet-providers-network-2026.md",
+      "checked_at": "2026-12-23T05:58:17Z",
+      "source_updated_at": "2026-12-23T03:12Z",
+      "note": "Provider reports impact 02:22–03:04 UTC; fix in place, monitoring, no Resolved.",
+      "impact_start_precision": "exact"
+    },
+    {
+      "provider": "cloudflare",
+      "id": "h3h17rt2ph5g",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "Western North America: Durable Objects, AI Search, Artifacts, Containers, D1, Workers Assets, Workflows",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/h3h17rt2ph5g"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-23T02:02Z",
+        "last_update_at": "2026-12-23T02:43Z",
+        "closed_at": "2026-12-23T02:43Z"
+      },
+      "document": "docs/info/internet-providers-network-2026.md",
+      "checked_at": "2026-12-23T05:58:17Z",
+      "source_updated_at": "2026-12-23T02:43Z",
+      "note": "Identified and Monitoring 02:30 UTC; no per-service downtime measured."
+    },
+    {
+      "provider": "cloudflare",
+      "id": "ajr2y78eq34b",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "Email Sending setup for newly onboarding affected accounts; completed setups unaffected",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/ajr2y78eq34b"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2026-12-22T21:01Z",
+        "last_update_at": "2026-12-22T22:06Z",
+        "closed_at": "2026-12-22T22:06Z"
+      },
+      "document": "docs/info/internet-providers-network-2026.md",
+      "checked_at": "2026-12-23T05:58:17Z",
+      "source_updated_at": "2026-12-22T22:06Z",
+      "note": "Affected setup/send attempts; no general mail delivery outage established."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-22:citylan:06:30",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Network not answering",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Citylan AS6704: 0/8 monitored addresses answered at worst, 06:30–07:15 UTC",
+      "source_urls": [
+        "https://geocables.com/outages/ru",
+        "https://geocables.com/events"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "checked_at": "2026-12-23T05:58:17Z",
+      "source_updated_at": null,
+      "note": "45-minute measurement episode, not operator-confirmed downtime; no causal attribution."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-17:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurement aggregates / country Operational",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia daily city measurements for 17 December UTC",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "checked_at": "2026-12-23T05:58:17Z",
+      "source_updated_at": null,
+      "note": "Editorial reread 23 December; country check 05:31 UTC is not aggregate update time. Missing counts remain null; metrics overlap. No operator-confirmed incident.",
+      "metrics": {
+        "latency_city_count": 5,
+        "traceroute_city_count": 6,
+        "unresponsive_city_count": 5
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-18:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "Measurements",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia city measurements for December 18, re-read December21",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "checked_at": "2026-12-23T05:58:17Z",
+      "source_updated_at": null,
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "note": "Latency count revised8-to-7; traceroute3 retained. Absent unresponsive-address city count is null, not zero. Source country check time does not date this aggregate revision.",
+      "metrics": {
+        "latency_city_count": 7,
+        "traceroute_city_count": 3,
+        "unresponsive_city_count": null
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-19:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurement aggregates / country Operational",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia daily city measurements for 19 December UTC",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "checked_at": "2026-12-23T05:58:17Z",
+      "source_updated_at": null,
+      "note": "Editorial reread 23 December; country check 05:31 UTC is not aggregate update time. Missing counts remain null; metrics overlap. No operator-confirmed incident.",
+      "metrics": {
+        "latency_city_count": 11,
+        "traceroute_city_count": 2,
+        "unresponsive_city_count": null
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-20:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurement aggregates / country Operational",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia daily city measurements for 20 December UTC",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "checked_at": "2026-12-23T05:58:17Z",
+      "source_updated_at": null,
+      "note": "Editorial reread 23 December; country check 05:31 UTC is not aggregate update time. Missing counts remain null; metrics overlap. No operator-confirmed incident.",
+      "metrics": {
+        "latency_city_count": 7,
+        "traceroute_city_count": 2,
+        "unresponsive_city_count": 2
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-21:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurement aggregates / country Operational",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia daily city measurements for 21 December UTC",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "checked_at": "2026-12-23T05:58:17Z",
+      "source_updated_at": null,
+      "note": "Editorial reread 23 December; country check 05:31 UTC is not aggregate update time. Missing counts remain null; metrics overlap. No operator-confirmed incident.",
+      "metrics": {
+        "latency_city_count": 2,
+        "traceroute_city_count": 1,
+        "unresponsive_city_count": null
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-22:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurement aggregates / country Operational",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia daily city measurements for 22 December UTC",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2026.md",
+      "checked_at": "2026-12-23T05:58:17Z",
+      "source_updated_at": null,
+      "note": "Editorial reread 23 December; country check 05:31 UTC is not aggregate update time. Missing counts remain null; metrics overlap. No operator-confirmed incident.",
+      "metrics": {
+        "latency_city_count": 2,
+        "traceroute_city_count": 5,
+        "unresponsive_city_count": 1
+      }
+    }
+  ]
+}

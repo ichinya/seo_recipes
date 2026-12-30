@@ -1,0 +1,3 @@
+{"type":"log","data":{"projectId":"prj_fixture","environment":"production","deploymentId":"dpl_fixture","timestamp":"2026-12-20T12:30:00Z","requestId":"request-a","level":"info","message":"Synthetic observation, repeated deliberately","truncated":false}}
+{"type":"log","data":{"projectId":"prj_fixture","environment":"production","deploymentId":"dpl_fixture","timestamp":"2026-12-20T12:30:00Z","requestId":"request-a","level":"info","message":"Synthetic observation, repeated deliberately","truncated":false}}
+{"type":"summary","recordsReturned":2,"timeRange":{"start":"2026-12-20T12:00:00Z","end":"2026-12-20T13:00:00Z"},"pagination":{"hasMore":false,"next":null},"excludedIntervals":[]}

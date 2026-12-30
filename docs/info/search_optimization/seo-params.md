@@ -2,8 +2,8 @@
 title: Title, Description, h1 для SEO
 description: Плагин кэширования Breeze
 icon: fa-brands fa-searchengin
-category: seo
-tag: [seo, title, keywords, description]
+category: SEO
+tag: [SEO, title, keywords, description]
 ---
 
 # Так ли важен Keywords сейчас?

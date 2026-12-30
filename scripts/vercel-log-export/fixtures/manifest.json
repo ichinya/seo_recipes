@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic-local-contract-fixtures",
+  "checked_on": "2026-12-21",
+  "live_qualification": "NOTRUN",
+  "sources": {
+    "release_notes": "https://vercel.com/docs/cli/release-notes",
+    "logs": "https://vercel.com/docs/cli/logs",
+    "versioned_help": "https://registry.npmjs.org/vercel/-/vercel-69.6.0.tgz",
+    "json_output_profile": "https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/internals/cli-core/src/commands/logs/json-output.ts",
+    "source_fields": "https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/internals/cli-core/src/commands/logs/sources.ts"
+  },
+  "capture_contract_note": "Manifest keys are local SEO Recipes evidence, not Vercel API fields. All IDs, counts, cursors and retention evidence are synthetic. Timestamp encoding must be confirmed from the actual capture. No account queried.",
+  "captures": [
+    {
+      "capture_id": "runtime",
+      "query_id": "runtime",
+      "source": "runtime",
+      "cli_version": "69.6.0",
+      "page_index": 0,
+      "cursor_in": null,
+      "records_only": false,
+      "fields": null,
+      "timestamp_encoding": "iso8601",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC selected team/project/environment/deployment, not account evidence",
+      "window": {
+        "start": "2026-12-20T12:00:00Z",
+        "end": "2026-12-20T13:00:00Z"
+      },
+      "captured_at": "2026-12-21T09:00:00Z",
+      "filter": "",
+      "retention": {
+        "available_since": "2026-12-20T00:00:00Z",
+        "evidence": "SYNTHETIC available interval, not a plan retention promise"
+      },
+      "exit_code": 0,
+      "stdout": {
+        "path": "runtime.stdout.jsonl",
+        "sha256": "4956289e7021f09ca78971d364f6a3589c12b12f04ccc1ee6653db4ec309d47d"
+      },
+      "stderr": {
+        "path": "empty.stderr.jsonl",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "capture_id": "requests-0",
+      "query_id": "requests-window",
+      "source": "requests",
+      "cli_version": "69.6.0",
+      "page_index": 0,
+      "cursor_in": null,
+      "records_only": false,
+      "fields": null,
+      "timestamp_encoding": "iso8601",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC selected team/project/environment/deployment, not account evidence",
+      "window": {
+        "start": "2026-12-20T12:00:00Z",
+        "end": "2026-12-20T13:00:00Z"
+      },
+      "captured_at": "2026-12-21T09:00:00Z",
+      "filter": "",
+      "retention": {
+        "available_since": "2026-12-20T00:00:00Z",
+        "evidence": "SYNTHETIC available interval, not a plan retention promise"
+      },
+      "exit_code": 0,
+      "stdout": {
+        "path": "requests-0.stdout.jsonl",
+        "sha256": "f0662d1cb867f96abecd028ed2f0e75cda887e241098cfeeaa45517e6a8aa8b3"
+      },
+      "stderr": {
+        "path": "empty.stderr.jsonl",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "capture_id": "requests-1",
+      "query_id": "requests-window",
+      "source": "requests",
+      "cli_version": "69.6.0",
+      "page_index": 1,
+      "cursor_in": "synthetic-opaque-next",
+      "records_only": false,
+      "fields": null,
+      "timestamp_encoding": "iso8601",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC selected team/project/environment/deployment, not account evidence",
+      "window": {
+        "start": "2026-12-20T12:00:00Z",
+        "end": "2026-12-20T13:00:00Z"
+      },
+      "captured_at": "2026-12-21T09:00:00Z",
+      "filter": "",
+      "retention": {
+        "available_since": "2026-12-20T00:00:00Z",
+        "evidence": "SYNTHETIC available interval, not a plan retention promise"
+      },
+      "exit_code": 0,
+      "stdout": {
+        "path": "requests-1.stdout.jsonl",
+        "sha256": "388783247176a14cd85dc5f1943a717133dfa72118251c274c9b5a4c75e3c58d"
+      },
+      "stderr": {
+        "path": "empty.stderr.jsonl",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "capture_id": "invocations",
+      "query_id": "invocations",
+      "source": "function-invocations",
+      "cli_version": "69.6.0",
+      "page_index": 0,
+      "cursor_in": null,
+      "records_only": true,
+      "fields": [
+        "timestamp",
+        "projectId",
+        "environment",
+        "deploymentId",
+        "requestId",
+        "invocationId",
+        "pathType",
+        "httpStatus",
+        "errorCode",
+        "functionDurationMs",
+        "functionCpuTimeMs",
+        "peakMemoryMb"
+      ],
+      "timestamp_encoding": "iso8601",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC selected team/project/environment/deployment, not account evidence",
+      "window": {
+        "start": "2026-12-20T12:00:00Z",
+        "end": "2026-12-20T13:00:00Z"
+      },
+      "captured_at": "2026-12-21T09:00:00Z",
+      "filter": "",
+      "retention": {
+        "available_since": "2026-12-20T00:00:00Z",
+        "evidence": "SYNTHETIC available interval, not a plan retention promise"
+      },
+      "exit_code": 0,
+      "stdout": {
+        "path": "invocations.stdout.jsonl",
+        "sha256": "f4f058781ec4119e8c9d9b02fdbd6725ac1163d1f02a168bab1a8d7f183689f3"
+      },
+      "stderr": {
+        "path": "invocations.stderr.jsonl",
+        "sha256": "0bfbd0b87dfe45e0c068e988bf339e48962aba0598c53ea8524e848115800bf9"
+      }
+    },
+    {
+      "capture_id": "projected-runtime",
+      "query_id": "projected-runtime",
+      "source": "runtime",
+      "cli_version": "69.6.0",
+      "page_index": 0,
+      "cursor_in": null,
+      "records_only": true,
+      "fields": [
+        "timestamp",
+        "level"
+      ],
+      "timestamp_encoding": "iso8601",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC selected team/project/environment/deployment, not account evidence",
+      "window": {
+        "start": "2026-12-20T12:00:00Z",
+        "end": "2026-12-20T13:00:00Z"
+      },
+      "captured_at": "2026-12-21T09:00:00Z",
+      "filter": "",
+      "retention": {
+        "available_since": "2026-12-20T00:00:00Z",
+        "evidence": "SYNTHETIC available interval, not a plan retention promise"
+      },
+      "exit_code": 0,
+      "stdout": {
+        "path": "projected-runtime.stdout.jsonl",
+        "sha256": "977b726fbce28acb90b5dd01bf67df7c9e5a92c9663bf060cf54174c59daebaa"
+      },
+      "stderr": {
+        "path": "projected-runtime.stderr.jsonl",
+        "sha256": "e7cb82a43c86c044a0484b5503af0a2aad2aefc2b85f1b35973ac05f24448326"
+      }
+    }
+  ]
+}

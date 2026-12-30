@@ -1,0 +1,52 @@
+{
+  "synthetic": true,
+  "checkedOn": "2026-12-21",
+  "liveQualification": "NOTRUN",
+  "sources": [
+    "https://developers.cloudflare.com/changelog/post/2026-12-18-access-oauth-device-flow/",
+    "https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/managed-oauth/#device-authorization-grant",
+    "https://www.rfc-editor.org/rfc/rfc8628"
+  ],
+  "request": {
+    "application": {
+      "kind": "self_hosted",
+      "resource": "https://app.example.test/",
+      "oauth_configuration": {"enabled": true, "device_authorization": {"enabled": true}}
+    },
+    "metadata": {
+      "issuer": "https://auth.example.test/",
+      "grant_types_supported": ["urn:ietf:params:oauth:grant-type:device_code"],
+      "device_authorization_endpoint": "https://auth.example.test/device",
+      "token_endpoint": "https://auth.example.test/token"
+    },
+    "clientId": "fixture-public-client",
+    "resource": "https://app.example.test/",
+    "trustedIssuer": "https://auth.example.test/",
+    "endpointOrigins": ["https://auth.example.test"]
+  },
+  "deviceResponse": {
+    "device_code": "synthetic-private-device-code",
+    "user_code": "TEST-ONLY",
+    "verification_uri": "https://auth.example.test/activate",
+    "verification_uri_complete": "https://auth.example.test/activate?user_code=TEST-ONLY",
+    "expires_in": 60,
+    "interval": 5
+  },
+  "context": {
+    "expected": {"applicationId": "fixture-app", "clientId": "fixture-public-client", "resource": "https://app.example.test/", "policyRevision": "fixture-policy-v1"},
+    "approvingBrowser": {"contextId": "browser-1", "sourceIp": "192.0.2.10", "deviceId": "browser-device-1", "posture": "pass"},
+    "remoteCli": {"contextId": "ssh-cli-1", "sourceIp": "198.51.100.20", "deviceId": "remote-server-1", "posture": "unknown"},
+    "evaluation": {"contextSource": "approving_browser", "contextId": "browser-1", "applicationId": "fixture-app", "clientId": "fixture-public-client", "resource": "https://app.example.test/", "policyRevision": "fixture-policy-v1", "decision": "allow"}
+  },
+  "scenarios": [
+    {"id": "first-poll", "replies": [{"status": 200, "body": {"access_token": "synthetic-opaque-token", "token_type": "Bearer", "expires_in": 900}}], "expected": {"state": "AUTHORIZED", "pollsAt": [5000]}},
+    {"id": "pending", "replies": [{"status": 400, "body": {"error": "authorization_pending"}}, {"status": 200, "body": {"access_token": "synthetic-opaque-token", "token_type": "bearer"}}], "expected": {"state": "AUTHORIZED", "pollsAt": [5000, 10000]}},
+    {"id": "persistent-slow-down", "replies": [{"status": 400, "body": {"error": "slow_down"}}, {"status": 400, "body": {"error": "slow_down"}}, {"status": 200, "body": {"access_token": "synthetic-opaque-token", "token_type": "Bearer"}}], "expected": {"state": "AUTHORIZED", "pollsAt": [5000, 15000, 30000]}},
+    {"id": "denied", "replies": [{"status": 400, "body": {"error": "access_denied"}}], "expected": {"state": "DENIED", "pollsAt": [5000]}},
+    {"id": "server-expiry", "replies": [{"status": 400, "body": {"error": "expired_token"}}], "expected": {"state": "EXPIRED", "pollsAt": [5000]}},
+    {"id": "per-app-disabled", "replies": [{"status": 400, "body": {"error": "unauthorized_client"}}], "expected": {"state": "UNAUTHORIZED_CLIENT", "pollsAt": [5000]}},
+    {"id": "local-expiry", "deviceOverride": {"expires_in": 10}, "replies": [{"status": 400, "body": {"error": "authorization_pending"}}], "expected": {"state": "EXPIRED", "pollsAt": [5000]}},
+    {"id": "expires-before-first-poll", "deviceOverride": {"expires_in": 5}, "replies": [], "expected": {"state": "EXPIRED", "pollsAt": []}},
+    {"id": "timeout-backoff", "replies": [{"timeout": true}, {"timeout": true}, {"status": 200, "body": {"access_token": "synthetic-opaque-token", "token_type": "Bearer"}}], "expected": {"state": "AUTHORIZED", "pollsAt": [5000, 15000, 35000]}}
+  ]
+}

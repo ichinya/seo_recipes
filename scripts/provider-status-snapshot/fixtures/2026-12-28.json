@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "fixture_kind": "editor_reviewed_source_facts",
+  "checked_on": "2026-12-28",
+  "records": [
+    {
+      "provider": "cloudflare",
+      "id": "v17wnpxzsg3p",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/v17wnpxzsg3p"
+      ],
+      "scope": "Dashboard unavailable for some users, data plane unaffected. Monitoring 21:22 UTC, Resolved.",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {
+        "published_at": "2026-12-27T21:22Z",
+        "last_update_at": "2026-12-27T22:35Z",
+        "closed_at": "2026-12-27T22:35Z"
+      },
+      "source_timezone": "UTC",
+      "source_updated_at": "2026-12-27T22:35Z",
+      "checked_at": "2026-12-28T04:53:45+00:00",
+      "note": "No independent uptime or customer impact interval measured."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-27:saint-petersburg:13:14",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "connectivity",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "scope": "Saint Petersburg 2026-12-27 13:14–14:14 UTC, cause and operator unconfirmed",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2026-12-28T04:53:45+00:00",
+      "note": "No independent uptime or customer impact interval measured."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-27:reroute:hurricane-electric:11:07",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "corridor lost",
+      "source_urls": [
+        "https://geocables.com/outages/ru",
+        "https://geocables.com/dataset"
+      ],
+      "scope": "Hurricane Electric LLC, 2026-12-27 11:07–15:07, measured route share 13% → 2%, Sweden estimated.",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {},
+      "source_timezone": null,
+      "source_updated_at": null,
+      "checked_at": "2026-12-28T04:53:45+00:00",
+      "note": "One measurement point in one access network. No explicit time zone in the reroute entry. No evidence of a provider outage or country-wide traffic change."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-24:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurements",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "scope": "Russia city measurements, 24 December UTC",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2026-12-28T04:53:45+00:00",
+      "note": "No independent uptime or customer impact interval measured.",
+      "metrics": {
+        "latency_city_count": 11,
+        "traceroute_city_count": 5,
+        "unresponsive_city_count": null
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-25:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurements",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "scope": "Russia city measurements, 25 December UTC",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2026-12-28T04:53:45+00:00",
+      "note": "No independent uptime or customer impact interval measured.",
+      "metrics": {
+        "latency_city_count": 3,
+        "traceroute_city_count": 3,
+        "unresponsive_city_count": 1
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-26:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurements",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "scope": "Russia city measurements, 26 December UTC",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2026-12-28T04:53:45+00:00",
+      "note": "No independent uptime or customer impact interval measured.",
+      "metrics": {
+        "latency_city_count": 3,
+        "traceroute_city_count": 4,
+        "unresponsive_city_count": null
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2026-12-27:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurements",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "scope": "Russia city measurements, 27 December UTC",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2026.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2026-12-28T04:53:45+00:00",
+      "note": "No independent uptime or customer impact interval measured.",
+      "metrics": {
+        "latency_city_count": 6,
+        "traceroute_city_count": 6,
+        "unresponsive_city_count": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "versions": {
+    "3.3.0": "OUTSIDE_MATRIX",
+    "3.4.0": "AFFECTED",
+    "3.7.4": "AFFECTED",
+    "4.0.0": "AFFECTED",
+    "4.33.0": "AFFECTED",
+    "v4.33.1": "PATCHED",
+    "4.33.10": "PATCHED",
+    "5.0.0": "AFFECTED",
+    "5.9.9": "AFFECTED",
+    "5.16.0": "AFFECTED",
+    "5.16.1": "PATCHED",
+    "5.16.1-rc.1": "UNKNOWN",
+    "6.0.0": "OUTSIDE_MATRIX",
+    "dev-main": "UNKNOWN"
+  },
+  "sample": {
+    "sheet_count": 1,
+    "input_bytes": 2048,
+    "archive_entries": 8,
+    "expanded_bytes": 16384,
+    "elapsed_ms": 70,
+    "peak_rss_bytes": 33554432,
+    "temp_bytes": 4096,
+    "worker_exit": 0,
+    "eof": true,
+    "rows": [["alpha", "One"], ["beta", "Two"]]
+  }
+}

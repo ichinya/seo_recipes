@@ -1,0 +1,3 @@
+# These fixtures are verified byte-for-byte against their capture manifests.
+scripts/vercel-log-export/fixtures/*.jsonl text eol=lf
+scripts/vercel-request-diagnostics/fixtures/*.jsonl text eol=lf

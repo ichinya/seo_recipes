@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic-local-contract-fixtures",
+  "checked_on": "2026-12-22",
+  "live_qualification": "NOT_RUN",
+  "sources": [
+    "https://vercel.com/changelog/botid-checks-now-include-reason-categories",
+    "https://vercel.com/docs/botid#reason-categories",
+    "https://registry.npmjs.org/botid/-/botid-1.5.17.tgz"
+  ],
+  "captures": [
+    {
+      "capture_id": "botid-check-a",
+      "sdk_version": "1.5.17",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC team/project/environment/deployment capture",
+      "result_origin": "server_checkBotId",
+      "result_evidence": "SYNTHETIC captured server return value, no SDK/network call",
+      "execution": "deployed",
+      "priority_project": true,
+      "priority_evidence": "SYNTHETIC project Priority setting for this window",
+      "sdk_result": {
+        "isBot": true,
+        "isVerifiedBot": false,
+        "bypassed": false,
+        "classificationCategory": "AutomationDetected"
+      },
+      "request_context": {
+        "request_id": "request-a",
+        "observed_at": "2026-12-21T12:30:01Z",
+        "window": {
+          "start": "2026-12-21T12:00:00Z",
+          "end": "2026-12-21T13:00:00Z"
+        },
+        "association_evidence": "SYNTHETIC association to a provider request ID; not an SDK response field"
+      }
+    },
+    {
+      "capture_id": "botid-check-b",
+      "sdk_version": "1.5.17",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC team/project/environment/deployment capture",
+      "result_origin": "server_checkBotId",
+      "result_evidence": "SYNTHETIC captured server return value, no SDK/network call",
+      "execution": "deployed",
+      "priority_project": true,
+      "priority_evidence": "SYNTHETIC project Priority setting for this window",
+      "sdk_result": {
+        "isBot": true,
+        "isVerifiedBot": false,
+        "bypassed": false,
+        "classificationCategory": "AutomationDetected"
+      },
+      "request_context": {
+        "request_id": "request-a",
+        "observed_at": "2026-12-21T12:30:01Z",
+        "window": {
+          "start": "2026-12-21T12:00:00Z",
+          "end": "2026-12-21T13:00:00Z"
+        },
+        "association_evidence": "SYNTHETIC association to a provider request ID; not an SDK response field"
+      }
+    },
+    {
+      "capture_id": "botid-future-category",
+      "sdk_version": "1.5.17",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC team/project/environment/deployment capture",
+      "result_origin": "server_checkBotId",
+      "result_evidence": "SYNTHETIC captured server return value, no SDK/network call",
+      "execution": "deployed",
+      "priority_project": true,
+      "priority_evidence": "SYNTHETIC project Priority setting for this window",
+      "sdk_result": {
+        "isBot": false,
+        "isVerifiedBot": false,
+        "bypassed": false,
+        "classificationCategory": "FutureProviderCategory"
+      },
+      "request_context": {
+        "request_id": "request-a",
+        "observed_at": "2026-12-21T12:30:01Z",
+        "window": {
+          "start": "2026-12-21T12:00:00Z",
+          "end": "2026-12-21T13:00:00Z"
+        },
+        "association_evidence": "SYNTHETIC association to a provider request ID; not an SDK response field"
+      }
+    },
+    {
+      "capture_id": "botid-non-priority",
+      "sdk_version": "1.5.17",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_standard",
+        "environment": "production",
+        "deployment_id": "dpl_standard"
+      },
+      "scope_evidence": "SYNTHETIC team/project/environment/deployment capture",
+      "result_origin": "server_checkBotId",
+      "result_evidence": "SYNTHETIC captured server return value, no SDK/network call",
+      "execution": "deployed",
+      "priority_project": false,
+      "priority_evidence": "SYNTHETIC project Priority setting for this window",
+      "sdk_result": {
+        "isBot": false,
+        "isVerifiedBot": false,
+        "bypassed": false
+      },
+      "request_context": {
+        "request_id": "request-a",
+        "observed_at": "2026-12-21T12:30:01Z",
+        "window": {
+          "start": "2026-12-21T12:00:00Z",
+          "end": "2026-12-21T13:00:00Z"
+        },
+        "association_evidence": "SYNTHETIC association to a provider request ID; not an SDK response field"
+      }
+    },
+    {
+      "capture_id": "botid-development",
+      "sdk_version": "1.5.17",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC team/project/environment/deployment capture",
+      "result_origin": "server_checkBotId",
+      "result_evidence": "SYNTHETIC captured server return value, no SDK/network call",
+      "execution": "development",
+      "priority_project": null,
+      "priority_evidence": null,
+      "sdk_result": {
+        "isBot": false,
+        "isVerifiedBot": false,
+        "bypassed": true
+      },
+      "request_context": {
+        "request_id": "request-a",
+        "observed_at": "2026-12-21T12:30:01Z",
+        "window": {
+          "start": "2026-12-21T12:00:00Z",
+          "end": "2026-12-21T13:00:00Z"
+        },
+        "association_evidence": "SYNTHETIC association to a provider request ID; not an SDK response field"
+      }
+    }
+  ]
+}

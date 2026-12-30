@@ -1,0 +1,481 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic-local-contract-fixtures",
+  "checked_on": "2026-12-22",
+  "live_qualification": "NOT_RUN",
+  "sources": [
+    "https://vercel.com/changelog/debug-request-latency-with-vercel-httpstat",
+    "https://vercel.com/docs/cli/httpstat",
+    "https://curl.se/docs/manpage.html",
+    "https://vercel.com/docs/headers/response-headers"
+  ],
+  "capture_contract_note": "metrics contains a curl write-out JSON profile; all surrounding fields are local evidence, not Vercel httpstat API/JSON. All values and deployment identities are synthetic.",
+  "captures": [
+    {
+      "capture_id": "miss-before",
+      "observed_at": "2026-12-22T12:00:00Z",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC project evidence",
+      "request": {
+        "url": "https://fixture-deployment.example.test/health",
+        "method": "GET",
+        "expected_http_status": 200,
+        "profile": "public-health-get-v1-no-auth"
+      },
+      "deployment_resolution": {
+        "mode": "pinned_deployment_url",
+        "deployment_id": "dpl_fixture",
+        "url": "https://fixture-deployment.example.test/health",
+        "observed_at": "2026-12-22T11:59:55Z",
+        "max_age_seconds": 60,
+        "evidence": "SYNTHETIC ID and immutable URL association, not x-vercel-id"
+      },
+      "client": {
+        "vantage_id": "fixture-region-a",
+        "network_profile": "fixture-network-a",
+        "address_family": "IPv4",
+        "proxy_profile": "none"
+      },
+      "command": {
+        "instrument": "curl-writeout-v1",
+        "version": "8.10.1",
+        "exit_code": 0,
+        "tls_verify_enabled": true
+      },
+      "time_unit": "seconds",
+      "response_headers": {
+        "x-vercel-cache": "MISS"
+      },
+      "metrics": {
+        "url_effective": "https://fixture-deployment.example.test/health",
+        "response_code": 200,
+        "exitcode": 0,
+        "ssl_verify_result": 0,
+        "http_version": "2",
+        "num_connects": 1,
+        "num_redirects": 0,
+        "time_namelookup": 0.01,
+        "time_connect": 0.03,
+        "time_appconnect": 0.06,
+        "time_pretransfer": 0.061,
+        "time_starttransfer": 0.42,
+        "time_total": 0.5,
+        "time_redirect": 0
+      }
+    },
+    {
+      "capture_id": "miss-after",
+      "observed_at": "2026-12-22T12:01:00Z",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC project evidence",
+      "request": {
+        "url": "https://fixture-deployment.example.test/health",
+        "method": "GET",
+        "expected_http_status": 200,
+        "profile": "public-health-get-v1-no-auth"
+      },
+      "deployment_resolution": {
+        "mode": "pinned_deployment_url",
+        "deployment_id": "dpl_fixture",
+        "url": "https://fixture-deployment.example.test/health",
+        "observed_at": "2026-12-22T12:00:55Z",
+        "max_age_seconds": 60,
+        "evidence": "SYNTHETIC ID and immutable URL association, not x-vercel-id"
+      },
+      "client": {
+        "vantage_id": "fixture-region-a",
+        "network_profile": "fixture-network-a",
+        "address_family": "IPv4",
+        "proxy_profile": "none"
+      },
+      "command": {
+        "instrument": "curl-writeout-v1",
+        "version": "8.10.1",
+        "exit_code": 0,
+        "tls_verify_enabled": true
+      },
+      "time_unit": "seconds",
+      "response_headers": {
+        "x-vercel-cache": "MISS"
+      },
+      "metrics": {
+        "url_effective": "https://fixture-deployment.example.test/health",
+        "response_code": 200,
+        "exitcode": 0,
+        "ssl_verify_result": 0,
+        "http_version": "2",
+        "num_connects": 1,
+        "num_redirects": 0,
+        "time_namelookup": 0.01,
+        "time_connect": 0.03,
+        "time_appconnect": 0.06,
+        "time_pretransfer": 0.061,
+        "time_starttransfer": 0.32,
+        "time_total": 0.4,
+        "time_redirect": 0
+      }
+    },
+    {
+      "capture_id": "warm-hit",
+      "observed_at": "2026-12-22T12:02:00Z",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC project evidence",
+      "request": {
+        "url": "https://fixture-deployment.example.test/health",
+        "method": "GET",
+        "expected_http_status": 200,
+        "profile": "public-health-get-v1-no-auth"
+      },
+      "deployment_resolution": {
+        "mode": "pinned_deployment_url",
+        "deployment_id": "dpl_fixture",
+        "url": "https://fixture-deployment.example.test/health",
+        "observed_at": "2026-12-22T12:01:55Z",
+        "max_age_seconds": 60,
+        "evidence": "SYNTHETIC ID and immutable URL association, not x-vercel-id"
+      },
+      "client": {
+        "vantage_id": "fixture-region-a",
+        "network_profile": "fixture-network-a",
+        "address_family": "IPv4",
+        "proxy_profile": "none"
+      },
+      "command": {
+        "instrument": "curl-writeout-v1",
+        "version": "8.10.1",
+        "exit_code": 0,
+        "tls_verify_enabled": true
+      },
+      "time_unit": "seconds",
+      "response_headers": {
+        "x-vercel-cache": "HIT"
+      },
+      "metrics": {
+        "url_effective": "https://fixture-deployment.example.test/health",
+        "response_code": 200,
+        "exitcode": 0,
+        "ssl_verify_result": 0,
+        "http_version": "2",
+        "num_connects": 1,
+        "num_redirects": 0,
+        "time_namelookup": 0.01,
+        "time_connect": 0.03,
+        "time_appconnect": 0.06,
+        "time_pretransfer": 0.061,
+        "time_starttransfer": 0.08,
+        "time_total": 0.12,
+        "time_redirect": 0
+      }
+    },
+    {
+      "capture_id": "timeout",
+      "observed_at": "2026-12-22T12:03:00Z",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC project evidence",
+      "request": {
+        "url": "https://fixture-deployment.example.test/health",
+        "method": "GET",
+        "expected_http_status": 200,
+        "profile": "public-health-get-v1-no-auth"
+      },
+      "deployment_resolution": {
+        "mode": "pinned_deployment_url",
+        "deployment_id": "dpl_fixture",
+        "url": "https://fixture-deployment.example.test/health",
+        "observed_at": "2026-12-22T12:02:55Z",
+        "max_age_seconds": 60,
+        "evidence": "SYNTHETIC ID and immutable URL association, not x-vercel-id"
+      },
+      "client": {
+        "vantage_id": "fixture-region-a",
+        "network_profile": "fixture-network-a",
+        "address_family": "IPv4",
+        "proxy_profile": "none"
+      },
+      "command": {
+        "instrument": "curl-writeout-v1",
+        "version": "8.10.1",
+        "exit_code": 28,
+        "tls_verify_enabled": true
+      },
+      "time_unit": "seconds",
+      "response_headers": {
+        "x-vercel-cache": "MISS"
+      },
+      "metrics": {
+        "url_effective": "https://fixture-deployment.example.test/health",
+        "response_code": 0,
+        "exitcode": 28,
+        "ssl_verify_result": 0,
+        "http_version": "2",
+        "num_connects": 1,
+        "num_redirects": 0,
+        "time_namelookup": 0.01,
+        "time_connect": 0.03,
+        "time_appconnect": 0.06,
+        "time_pretransfer": 0,
+        "time_starttransfer": 0,
+        "time_total": 2,
+        "time_redirect": 0
+      }
+    },
+    {
+      "capture_id": "tls-failure",
+      "observed_at": "2026-12-22T12:04:00Z",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC project evidence",
+      "request": {
+        "url": "https://fixture-deployment.example.test/health",
+        "method": "GET",
+        "expected_http_status": 200,
+        "profile": "public-health-get-v1-no-auth"
+      },
+      "deployment_resolution": {
+        "mode": "pinned_deployment_url",
+        "deployment_id": "dpl_fixture",
+        "url": "https://fixture-deployment.example.test/health",
+        "observed_at": "2026-12-22T12:03:55Z",
+        "max_age_seconds": 60,
+        "evidence": "SYNTHETIC ID and immutable URL association, not x-vercel-id"
+      },
+      "client": {
+        "vantage_id": "fixture-region-a",
+        "network_profile": "fixture-network-a",
+        "address_family": "IPv4",
+        "proxy_profile": "none"
+      },
+      "command": {
+        "instrument": "curl-writeout-v1",
+        "version": "8.10.1",
+        "exit_code": 60,
+        "tls_verify_enabled": true
+      },
+      "time_unit": "seconds",
+      "response_headers": {
+        "x-vercel-cache": "MISS"
+      },
+      "metrics": {
+        "url_effective": "https://fixture-deployment.example.test/health",
+        "response_code": 0,
+        "exitcode": 60,
+        "ssl_verify_result": 20,
+        "http_version": "2",
+        "num_connects": 1,
+        "num_redirects": 0,
+        "time_namelookup": 0.01,
+        "time_connect": 0.03,
+        "time_appconnect": 0,
+        "time_pretransfer": 0,
+        "time_starttransfer": 0,
+        "time_total": 0.04,
+        "time_redirect": 0
+      }
+    },
+    {
+      "capture_id": "redirect",
+      "observed_at": "2026-12-22T12:05:00Z",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC project evidence",
+      "request": {
+        "url": "https://fixture-deployment.example.test/old",
+        "method": "GET",
+        "expected_http_status": 200,
+        "profile": "public-health-get-v1-no-auth"
+      },
+      "deployment_resolution": {
+        "mode": "pinned_deployment_url",
+        "deployment_id": "dpl_fixture",
+        "url": "https://fixture-deployment.example.test/old",
+        "observed_at": "2026-12-22T12:04:55Z",
+        "max_age_seconds": 60,
+        "evidence": "SYNTHETIC ID and immutable URL association, not x-vercel-id"
+      },
+      "client": {
+        "vantage_id": "fixture-region-a",
+        "network_profile": "fixture-network-a",
+        "address_family": "IPv4",
+        "proxy_profile": "none"
+      },
+      "command": {
+        "instrument": "curl-writeout-v1",
+        "version": "8.10.1",
+        "exit_code": 0,
+        "tls_verify_enabled": true
+      },
+      "time_unit": "seconds",
+      "response_headers": {
+        "x-vercel-cache": "MISS"
+      },
+      "metrics": {
+        "url_effective": "https://fixture-deployment.example.test/health",
+        "response_code": 200,
+        "exitcode": 0,
+        "ssl_verify_result": 0,
+        "http_version": "2",
+        "num_connects": 1,
+        "num_redirects": 1,
+        "time_namelookup": 0.11,
+        "time_connect": 0.13,
+        "time_appconnect": 0.16,
+        "time_pretransfer": 0.161,
+        "time_starttransfer": 0.6,
+        "time_total": 0.8,
+        "time_redirect": 0.1
+      }
+    },
+    {
+      "capture_id": "reused",
+      "observed_at": "2026-12-22T12:06:00Z",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC project evidence",
+      "request": {
+        "url": "https://fixture-deployment.example.test/health",
+        "method": "GET",
+        "expected_http_status": 200,
+        "profile": "public-health-get-v1-no-auth"
+      },
+      "deployment_resolution": {
+        "mode": "pinned_deployment_url",
+        "deployment_id": "dpl_fixture",
+        "url": "https://fixture-deployment.example.test/health",
+        "observed_at": "2026-12-22T12:05:55Z",
+        "max_age_seconds": 60,
+        "evidence": "SYNTHETIC ID and immutable URL association, not x-vercel-id"
+      },
+      "client": {
+        "vantage_id": "fixture-region-a",
+        "network_profile": "fixture-network-a",
+        "address_family": "IPv4",
+        "proxy_profile": "none"
+      },
+      "command": {
+        "instrument": "curl-writeout-v1",
+        "version": "8.10.1",
+        "exit_code": 0,
+        "tls_verify_enabled": true
+      },
+      "time_unit": "seconds",
+      "response_headers": {
+        "x-vercel-cache": "MISS"
+      },
+      "metrics": {
+        "url_effective": "https://fixture-deployment.example.test/health",
+        "response_code": 200,
+        "exitcode": 0,
+        "ssl_verify_result": 0,
+        "http_version": "2",
+        "num_connects": 0,
+        "num_redirects": 0,
+        "time_namelookup": 0,
+        "time_connect": 0,
+        "time_appconnect": 0,
+        "time_pretransfer": 0.001,
+        "time_starttransfer": 0.06,
+        "time_total": 0.1,
+        "time_redirect": 0
+      }
+    },
+    {
+      "capture_id": "plain-http",
+      "observed_at": "2026-12-22T12:07:00Z",
+      "scope": {
+        "team_id": "team_fixture",
+        "project_id": "prj_fixture",
+        "environment": "production",
+        "deployment_id": "dpl_fixture"
+      },
+      "scope_evidence": "SYNTHETIC project evidence",
+      "request": {
+        "url": "http://fixture-deployment.example.test/health",
+        "method": "GET",
+        "expected_http_status": 200,
+        "profile": "public-health-get-v1-no-auth"
+      },
+      "deployment_resolution": {
+        "mode": "pinned_deployment_url",
+        "deployment_id": "dpl_fixture",
+        "url": "http://fixture-deployment.example.test/health",
+        "observed_at": "2026-12-22T12:06:55Z",
+        "max_age_seconds": 60,
+        "evidence": "SYNTHETIC ID and immutable URL association, not x-vercel-id"
+      },
+      "client": {
+        "vantage_id": "fixture-region-a",
+        "network_profile": "fixture-network-a",
+        "address_family": "IPv4",
+        "proxy_profile": "none"
+      },
+      "command": {
+        "instrument": "curl-writeout-v1",
+        "version": "8.10.1",
+        "exit_code": 0,
+        "tls_verify_enabled": true
+      },
+      "time_unit": "seconds",
+      "response_headers": {
+        "x-vercel-cache": "MISS"
+      },
+      "metrics": {
+        "url_effective": "http://fixture-deployment.example.test/health",
+        "response_code": 200,
+        "exitcode": 0,
+        "ssl_verify_result": 0,
+        "http_version": "2",
+        "num_connects": 1,
+        "num_redirects": 0,
+        "time_namelookup": 0.01,
+        "time_connect": 0.03,
+        "time_appconnect": 0,
+        "time_pretransfer": 0.031,
+        "time_starttransfer": 0.05,
+        "time_total": 0.1,
+        "time_redirect": 0
+      }
+    }
+  ],
+  "compare": [
+    [
+      "miss-before",
+      "miss-after"
+    ],
+    [
+      "miss-before",
+      "warm-hit"
+    ]
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "smart-admin-assistant": {
+    "missing_nonce": [
+      403,
+      "unchanged"
+    ],
+    "invalid_nonce": [
+      403,
+      "unchanged"
+    ],
+    "missing_capability": [
+      403,
+      "unchanged"
+    ],
+    "authorized": [
+      200,
+      "changed"
+    ]
+  },
+  "wc-vendors": {
+    "html_text": "Market &amp; &lt;sample&gt;",
+    "visible_text": "Market & <sample>",
+    "extra_nodes": 0
+  },
+  "wp-travel": {
+    "guest": [
+      403,
+      "redacted"
+    ],
+    "other_user": [
+      403,
+      "redacted"
+    ],
+    "owner": [
+      200,
+      "sample-booking"
+    ]
+  },
+  "home": {
+    "before": {
+      "status": 200,
+      "canonical": "https://shop.test/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Store",
+      "h1": "Store",
+      "links": [
+        "/vendor/",
+        "/trip/"
+      ],
+      "schema": [
+        "WebSite"
+      ]
+    },
+    "after": {
+      "status": 200,
+      "canonical": "https://shop.test/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Store",
+      "h1": "Store",
+      "links": [
+        "/vendor/",
+        "/trip/"
+      ],
+      "schema": [
+        "WebSite"
+      ]
+    }
+  },
+  "vendor": {
+    "before": {
+      "status": 200,
+      "canonical": "https://shop.test/vendor/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Vendor A",
+      "h1": "Vendor A",
+      "links": [
+        "/vendor/",
+        "/trip/"
+      ],
+      "schema": [
+        "Organization"
+      ]
+    },
+    "after": {
+      "status": 200,
+      "canonical": "https://shop.test/vendor/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Vendor A",
+      "h1": "Vendor A",
+      "links": [
+        "/vendor/",
+        "/trip/"
+      ],
+      "schema": [
+        "Organization"
+      ]
+    }
+  },
+  "trip": {
+    "before": {
+      "status": 200,
+      "canonical": "https://shop.test/trip/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Тур Б",
+      "h1": "Тур Б",
+      "links": [
+        "/vendor/",
+        "/trip/"
+      ],
+      "schema": [
+        "TouristTrip"
+      ],
+      "lang": "ru",
+      "hreflang": {
+        "ru": "https://shop.test/trip/",
+        "en": "https://shop.test/en/trip/"
+      }
+    },
+    "after": {
+      "status": 200,
+      "canonical": "https://shop.test/trip/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Тур Б",
+      "h1": "Тур Б",
+      "links": [
+        "/vendor/",
+        "/trip/"
+      ],
+      "schema": [
+        "TouristTrip"
+      ],
+      "lang": "ru",
+      "hreflang": {
+        "ru": "https://shop.test/trip/",
+        "en": "https://shop.test/en/trip/"
+      }
+    }
+  },
+  "asgaros-forum": {
+    "missing_nonce": [
+      403,
+      "unchanged"
+    ],
+    "invalid_nonce": [
+      403,
+      "unchanged"
+    ],
+    "missing_capability": [
+      403,
+      "unchanged"
+    ],
+    "authorized": [
+      200,
+      "changed"
+    ]
+  },
+  "defender-security": {
+    "guest_2fa": [
+      403,
+      "unchanged"
+    ],
+    "other_profile_2fa": [
+      403,
+      "unchanged"
+    ],
+    "own_profile_2fa": [
+      200,
+      "changed"
+    ],
+    "rejected_login": "denied",
+    "verified_login": "allowed"
+  },
+  "translatepress-multilingual": {
+    "missing_nonce": [
+      403,
+      "unchanged"
+    ],
+    "invalid_nonce": [
+      403,
+      "unchanged"
+    ],
+    "missing_capability": [
+      403,
+      "unchanged"
+    ],
+    "authorized": [
+      200,
+      "changed"
+    ],
+    "saved_html_text": "Trip &amp; &lt;sample&gt;",
+    "visible_text": "Trip & <sample>",
+    "extra_nodes": 0
+  },
+  "en/trip": {
+    "before": {
+      "status": 200,
+      "canonical": "https://shop.test/en/trip/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Trip B",
+      "h1": "Trip B",
+      "links": [
+        "/en/vendor/",
+        "/en/trip/"
+      ],
+      "schema": [
+        "TouristTrip"
+      ],
+      "lang": "en",
+      "hreflang": {
+        "ru": "https://shop.test/trip/",
+        "en": "https://shop.test/en/trip/"
+      }
+    },
+    "after": {
+      "status": 200,
+      "canonical": "https://shop.test/en/trip/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Trip B",
+      "h1": "Trip B",
+      "links": [
+        "/en/vendor/",
+        "/en/trip/"
+      ],
+      "schema": [
+        "TouristTrip"
+      ],
+      "lang": "en",
+      "hreflang": {
+        "ru": "https://shop.test/trip/",
+        "en": "https://shop.test/en/trip/"
+      }
+    }
+  },
+  "forum": {
+    "before": {
+      "status": 200,
+      "canonical": "https://shop.test/forum/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Forum",
+      "h1": "Forum",
+      "links": [
+        "/forum/topic/"
+      ],
+      "schema": [
+        "CollectionPage"
+      ]
+    },
+    "after": {
+      "status": 200,
+      "canonical": "https://shop.test/forum/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Forum",
+      "h1": "Forum",
+      "links": [
+        "/forum/topic/"
+      ],
+      "schema": [
+        "CollectionPage"
+      ]
+    }
+  },
+  "login": {
+    "before": {
+      "status": 200,
+      "robots": "noindex",
+      "private_data": false,
+      "sitemap": false
+    },
+    "after": {
+      "status": 200,
+      "robots": "noindex",
+      "private_data": false,
+      "sitemap": false
+    }
+  },
+  "forum/private": {
+    "before": {
+      "status": 403,
+      "robots": "noindex",
+      "private_data": false,
+      "sitemap": false
+    },
+    "after": {
+      "status": 403,
+      "robots": "noindex",
+      "private_data": false,
+      "sitemap": false
+    }
+  }
+}
