@@ -35,21 +35,8 @@ assert.ok(paths.includes(path))
 await assert.rejects(view.getFile(path, {maxBytes: 1}))
 const digest = createHash('sha256').update(bytes).digest('hex')
 
-// Application admission policy. Never expose a raw transport to the reader.
-function authorize(request, now) {
-  return request.repo === repo.name && request.rev === view.hash &&
-    request.path === path && request.expires > now && request.offset === 0 &&
-    request.origin === 'https://reader.example' && request.method === 'GET'
-}
-const approved = {repo:repo.name, rev:view.hash, path, expires:200, offset:0,
-                  origin:'https://reader.example', method:'GET'}
-assert.equal(authorize(approved, 100), true)
-for (const delta of [{repo:'other'}, {path:'../private'}, {path:'page.html'}, {rev:'main'},
-                     {expires:99}, {origin:'https://other.example'}, {method:'PUT'}, {offset:-1}]) {
-  assert.equal(authorize({...approved, ...delta},100), false)
-}
 function preview(data, truncated) {
-  if (truncated || data.length > 65536) return 'partial'
+  if (truncated || Buffer.byteLength(data) > 65536) return 'partial'
   if (data.includes('\0') || data.startsWith('version https://git-lfs.github.com/spec/v1')) return 'metadata'
   return 'text/plain'
 }
@@ -58,7 +45,65 @@ assert.equal(preview('\0',false),'metadata')
 assert.equal(preview('<b>demo</b>',false),'text/plain')
 assert.equal(preview('x'.repeat(65537),false),'partial')
 assert.equal(preview('abc',true),'partial')
+assert.equal(preview('я'.repeat(32769),false),'partial')
 const elapsedMs = performance.now()-started
+
+// Only server-verified session data may enter this handler. No catch-all SDK proxy.
+const origin = 'https://reader.example'
+const resource = '/acme-agents/' + repo.name + '/' + view.hash + '/' + path
+const grant = {subject:'reader', resource, expires:200}
+let reads = 0
+async function serve(request, session, now) {
+  const headers = {'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff',
+                   'Content-Type':'text/plain; charset=utf-8'}
+  const reply = (status, body=null) => new Response(body, {status, headers})
+  if (!session || session.subject !== grant.subject || session.resource !== resource ||
+      !Number.isFinite(session.expires) || !(session.expires > now)) return reply(403)
+  if (request.method !== 'GET') return reply(405)
+  if (request.url !== origin + resource || request.headers.get('Origin') !== origin) return reply(403)
+  reads++
+  const file = await repo.fileText({ref:view.hash, path, maxBytes:65536})
+  if (typeof file !== 'string' || preview(file,false) !== 'text/plain') return reply(422)
+  if (createHash('sha256').update(file).digest('hex') !== digest) return reply(409)
+  return reply(200, file)
+}
+const request = (url=resource, method='GET', caller=origin) =>
+  new Request(origin + url, {method, headers:{Origin:caller}})
+const warm = await serve(request(), grant, 100)
+assert.equal(warm.status, 200)
+assert.equal(warm.headers.get('Cache-Control'), 'private, no-store')
+assert.equal(warm.headers.get('X-Content-Type-Options'), 'nosniff')
+assert.equal(await warm.text(), source)
+const denied = [
+  [request(), null], [request(), {...grant,subject:'second'}],
+  [request(), {...grant,expires:100}], [request(), {...grant,expires:'unknown'}],
+  [request(), {...grant,resource:'/other'}],
+  [request(resource,'GET','https://other.example'), grant],
+  [request(resource,'PUT'), grant,405], [request('/tokens','POST'),grant,405],
+  ...[resource.replace(repo.name,'other'),resource.replace(view.hash,'main'),
+    resource.replace(path,'report.json'),resource.replace(path,'page.html'),
+    resource.replace(path,'..%2fprivate'),resource+'?offset=-1','/history','/raw','/refs']
+    .map(url=>[request(url),grant])
+]
+for (const [req, session, expected=403] of denied) {
+  const response = await serve(req, session, 100)
+  assert.equal(response.status, expected)
+  assert.equal(await response.text(), '')
+}
+assert.equal(reads, 1)
+const times = []
+let delivered = 0
+for (let i=0; i<100; i++) {
+  const start = performance.now()
+  const response = await serve(request(), grant, 100)
+  assert.equal(response.status, 200)
+  delivered += (await response.arrayBuffer()).byteLength
+  times.push(performance.now()-start)
+}
+times.sort((a,b)=>a-b)
+assert.equal(delivered, bytes.byteLength*100)
+const benchmark = {requests:times.length, delivered, p50_ms:times[49], p95_ms:times[94],
+  denied:denied.length, deniedReads:reads-1-times.length, failed:0, retries:0}
 // Mirror only the public mock README. Local history is deliberately independent.
 const dir = mkdtempSync(join(tmpdir(), 'demo-objects-'))
 const env = { ...process.env, GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:join(dir,'empty'),
@@ -84,15 +129,21 @@ try {
   }
   const original = version('{"status":"pending"}')
   const updated = version('{"status":"checked"}', original)
-  for (const [ref, id] of [['heads/main',updated],['heads/baseline',original],['tags/v1',original]]) {
+  for (const [ref, id] of [['heads/main',original],['heads/baseline',original]]) {
     git(['update-ref','refs/'+ref,id])
   }
+  git(['tag','-a','v1',original,'-m','Initial'])
+  const pinned = git(['rev-parse','refs/heads/main']).toString().trim()
+  git(['update-ref','refs/heads/main',updated,original])
+  assert.equal(git(['cat-file','-t','refs/tags/v1']).toString().trim(),'tag')
+  assert.equal(git(['show',pinned+':report.json']).toString(),'{"status":"pending"}')
+  assert.equal(git(['show','main:report.json']).toString(),'{"status":"checked"}')
   assert.equal(git(['diff','--name-only',original,updated]).toString().trim(),'report.json')
   assert.deepEqual(git(['show',updated+':README.md']),Buffer.from(bytes))
   assert.equal(git(['for-each-ref','--format=%(refname)']).toString().trim().split('\n').length,3)
   console.log(JSON.stringify({mock:true,commit:view.hash,blob:blob.hash,digest,
     paths:paths.length,branches:refs.branches.length,tags:refs.tags.length,
-    historyPages:2,elapsedMs,billedOperations:null,local:{readme,original,updated}}))
+    historyPages:2,elapsedMs,benchmark,billedOperations:null,local:{readme,original,updated}}))
 } finally {
   rmSync(dir,{recursive:true,force:true})
 }

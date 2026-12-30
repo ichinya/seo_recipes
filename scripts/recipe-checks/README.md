@@ -29,9 +29,23 @@ python -B scripts/recipe-checks/batch.py
 | [Аудит изображений](../../docs/hosting/testing/cloudflare-multimodal-seo-audit.md) | `render-corpus.mjs` в Chrome 159.0.8154.113 сохранил 120 пар HTML и PNG. Загружено 84 изображения. По 12 отсутствовали, не декодировались или имели отложенную загрузку. Совпадений снимков между выборками нет | Browser Run, сравнение Clef и Clef2, фактическое потребление |
 | [Артефакты Git](../../docs/hosting/testing/cloudflare-artifacts-browser.md) | `artifacts.mjs` с имитатором SDK 0.2.0 вернул 8 путей, две ветки, один тег и две страницы истории. SHA-256 README совпал с опубликованным примером | Работа с настоящим binding, CORS и тарификация |
 | [Туннель](../../docs/hosting/testing/cloudflare-tunnel-token-rotation.md) | `test_replicas` требует подтверждения регистрации каждой реплики. Строка `unknown` в поле регистрации не считается подтверждением | Ротация учётных данных и внешний контроль доступности |
-| [Nebula](../../docs/hosting/testing/nebula-compatibility.md) | `test_vpn` принимает только явные логические значения этапов. При строке `unknown` или числе вместо подтверждения итог неопределён | Два узла, реальное соединение и измерения сети |
+| [Nebula](../../docs/hosting/testing/nebula-compatibility.md) | `nebula_lab.py` проверил две пары процессов на loopback, перезапуск, задержку, потерю и ограничение датаграммы | Разные машины, реальный MTU и смешанные версии |
+| [Балансировка](../../docs/hosting/testing/coolify-preview-load-balancing.md) | `preview-proxy.sh` проверяет nginx, остановку и возврат реплики. `test_gateway_controls.py` проверяет снимки canary и смену commit | Настоящие preview и fork в Coolify |
+| [Бюджеты](../../docs/hosting/testing/cloudflare-ai-gateway-policies.md) | `test_gateway_controls.py` проверяет пересечение лимитов, кеш и запоздалый расход | Вызовы модели и доставка уведомлений |
+| [Восстановление пакета](../../docs/hosting/testing/vercel-ai-gateway-batch.md) | `batch.py` проверяет два открытия SQLite, смену квитанции и неполные данные о расходах | Счета и реальное сравнение sync с Batch |
+| [Доставка изображений](../../docs/hosting/testing/cloudflare-images-delivery-audit.md) | `test_delivery` отделяет пропущенный размер, ошибки и порог 1024 байта | Фактический usage и счёт Images |
+| [Боты и кеш](../../docs/hosting/testing/vercel-bot-aware-cache.md) | Next.js 16.5.3 и @vercel/next 43.0.2 в Linux выдали массив afterCacheBypass из vercel-cache.json. У статической страницы в index.prerender-config.json значение initialHeaders для x-next-prelude-metadata отсутствовало | Реальный ответ CDN, число запусков функции и расходы |
+
+В `test_network.py` команда с `-k prerender` проверяет 81 сочетание условий и отдельно сравнивает два синтетических документа XHTML. Перестановка ключей JSON-LD и дополнительная разметка текста допустимы. Изменения статуса, Location, canonical, robots, title, Open Graph, основного текста и JSON-LD обнаруживаются. Парсер рассчитан только на встроенные примеры.
+
+
+Для двух тестов Docker используйте команды из статей. Нужны Linux-контейнеры. Порты на хосте не публикуются, ключи Nebula создаются только внутри временной файловой системы контейнера. Временный каталог с загруженными бинарными файлами подключайте только для чтения.
 
 ## PHP 8.5.0
+
+Для [проверки публикации sitemap](../../docs/cookbook/laravel/queue-worker-sitemap.md) запустите `php scripts/recipe-checks/sitemap-worker.php` из корня репозитория. Нужны SimpleXML и PDO SQLite с SQLite 3.35 или новее. Тест не использует Composer, возвращает `PASS` и код 0 либо останавливается на расхождении.
+
+Отдельный прогон `python -B scripts/recipe-checks/queue-restart/run.py /path/to/disposable-project` использует PHP CLI и временную установку `laravel/framework:13.49.0` по инструкции в рецепте. Не передавайте путь к рабочему приложению. Проверяются завершение текущего задания после `queue:restart`, причина выхода, PID двух процессов, версии, каталоги релизов и остаток очереди SQLite. Плагины RoadRunner не требуются.
 
 В пустом каталоге Composer зафиксируйте одну версию одновременно для illuminate/database, illuminate/validation, illuminate/support, illuminate/translation и illuminate/collections. Например, для контрольного запуска выполните в этом каталоге
 
@@ -66,3 +80,5 @@ node render-corpus.mjs /path/to/multimodal.json /path/to/new-output-directory
 Для [миграции Worker](../../docs/hosting/testing/cloudflare-cli-migration.md) скопируйте worker в пустую папку. Для каждого режима до следующей сборки выполняйте из корня репозитория `python -B scripts/recipe-checks/output_manifest.py /path/to/.cloudflare/output/v1 /path/to/demo default` или замените default на staging. Проверка рассчитана на конкретную конфигурацию примера и неизменяемые локальные копии.
 
 Для [кластерного теста](../../docs/hosting/testing/workerd-cluster-recovery.md) установите отдельно workerd 1.20261217.1 для Windows x64, а в изолированное окружение Python — moto==5.2.7, boto3==1.45.9, Flask==3.1.3 и flask-cors==6.1.0. Используйте нативный исполняемый файл. Скопируйте workerd в отдельный каталог для однопроцессного теста. Второй пример запускает только свои процессы на loopback и завершает их при выходе. У имитатора S3 нет внешнего хранилища. Не подставляйте рабочие credentials или адрес облака.
+
+Для полного прогона запустите `python -B scripts/recipe-checks/workerd/cluster.py /path/to/workerd --storage-outage --restart-exited --restore`. Для установки меток узлов пример читает файл wrangler.jsonc как строгий JSON. Режим restore останавливает все три процесса до восстановления журнала в новом префиксе.

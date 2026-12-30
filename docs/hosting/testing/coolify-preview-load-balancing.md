@@ -12,14 +12,18 @@ tag: [Хостинг, Тестирование]
 ## Проверка preview
 
 1. В изолированной копии задайте вымышленные значения для основного и тестового окружений. Проверьте build, runtime и каждый контейнер по отдельности. Выводите только результат сравнения. Копия основного значения должна оставаться недоступной в публичном preview и после замены исходного значения. Задайте preview собственное значение и повторите тест.
-2. Проверьте требование одобрения fork. Одобрите только ревизию A. Для B ожидайте новое решение администратора в Preview Deployments. В `test_network.py` модель принимает A с PUBLIC_CANARY и отклоняет B и переменную из запрещённой группы. Настоящий fork и обновление окружения — NOTRUN.
+2. Проверьте требование одобрения fork. В [настройках preview](https://coolify.io/docs/applications/sources/github/preview-deploy) проверьте отдельную область переменных. Для v4.8.0-rc.1 включите публичные PR и убедитесь, что Require approval for fork pull requests не выставлено в Not required. Одобрите только ревизию A. Для B ожидайте новое решение администратора в Preview Deployments. Настоящий fork и обновление окружения — NOTRUN.
 3. Ограничьте доступ к preview. На доступных ответах проверьте `X-Robots-Tag: noindex`, исключите URL из sitemap. robots.txt не ограничивает доступ к секретам.
+
+В `test_gateway_controls.py` тест test_scoped_preview сверяет четыре снимка. Для web на сборке и при запуске допустим только PUBLIC_CANARY со значением preview-web, для api — preview-api. Все четыре снимка для A прошли. Смена commit, старое и новое значения из основного окружения, посторонняя переменная или отсутствие любого снимка остановили проверку. На стенде передавайте проверяющему только заранее выбранные синтетические маркеры.
 
 ## Проверка статусов
 
 ```sh
 python -B -m unittest discover -s scripts/recipe-checks -p test_network.py -v
 ```
+
+В выпуске v4.8.0-rc.1 для новых серверов заявлен 404, существующие сохраняют 503. В Proxy проверьте Status for unknown hosts до сравнения.
 
 | Запрос к loopback | Ожидали | Получили |
 | --- | --- | --- |
@@ -29,6 +33,19 @@ python -B -m unittest discover -s scripts/recipe-checks -p test_network.py -v
 | demo.test / | 200 и noindex | 200 и noindex |
 
 Проверка намеренно обходит CDN. На стенде сравните ответы до и после прокси с одинаковыми Host и SNI. Проверьте и время развёртывания. Общий fallback на 404 может скрывать временную недоступность. См. [различия HTTP-ошибок](../../info/google/404-410-soft-404.md).
+
+## Проверка с настоящим прокси
+
+30.12.2026 повторили сценарий в отдельном контейнере с nginx 1.29.8. Сценарий поднимает прокси и два HTTP-сервера на loopback. Нужен Docker с Linux-контейнерами. Из корня проекта в Bash выполните
+
+```sh
+docker run --rm --network none --read-only --cap-drop ALL --user nginx \
+  --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=32m \
+  -v "$PWD/scripts/recipe-checks/preview-proxy.sh:/fixture.sh:ro" --entrypoint sh \
+  nginx@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de /fixture.sh
+```
+
+Четыре строки таблицы совпали и через прокси. Дополнительно demo.test/deploying вернул ожидаемый 503. Коды для stopped и deploying заданы конфигурацией. В [группе nginx](https://nginx.org/en/docs/http/ngx_http_upstream_module.html) применили пассивную проверку с max_fails=1 и fail_timeout=2s. Из 20 запросов без cookie по 10 получили A и B. После остановки A журнал прокси показал ошибку соединения, но все шесть ответов пришли от B. Через три секунды после возврата A последовательность была BBABAB. Это проверка маршрутизации nginx. Настройки Traefik или Caddy конкретной установки Coolify проверяйте отдельно.
 
 ## Отказ реплики
 

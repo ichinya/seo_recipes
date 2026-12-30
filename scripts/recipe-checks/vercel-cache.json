@@ -2,7 +2,7 @@
   "version": 3,
   "afterCacheBypass": [
     {
-      "name": "Only incomplete metadata",
+      "name": "HTML Limited Bots",
       "hasAll": [
         {
           "type": "request.header",
@@ -13,7 +13,7 @@
         },
         {
           "type": "cache.response.header",
-          "key": "x-has-head-metadata",
+          "key": "x-next-prelude-metadata",
           "value": {
             "eq": "0"
           }
