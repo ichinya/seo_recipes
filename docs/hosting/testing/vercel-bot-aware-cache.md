@@ -11,16 +11,37 @@ tag: [Хостинг, Тестирование]
 
 Сверено 29.12.2026 по [анонсу Vercel](https://vercel.com/changelog/vercel-cdn-adds-cache-bypass-rules-for-frameworks) и [Build Output API](https://vercel.com/docs/build-output-api/configuration). Первый указанный фреймворк — Next.js. Минимальная версия Next.js по этим источникам не установлена. Проверьте lock и результат сборки своего адаптера. Автоматическую поддержку VuePress не предполагаем.
 
+## Какое правило собрал Next.js
+
+30.12.2026 в Linux с Node.js 22.24.0 проверили Next.js 16.5.3, React и React DOM 19.2.3, [адаптер @vercel/next 43.0.2](https://www.npmjs.com/package/@vercel/next/v/43.0.2) и @vercel/build-utils 15.17.0. В сборке webpack с cacheComponents создано правило HTML Limited Bots. В коде этой версии адаптера оно включается при cacheComponents и размере регулярного выражения до 5120 байт UTF-8. Это один проверенный набор версий.
+
+Для повторения возьмите пустой каталог вне VuePress. Сохраните путь к файлу vercel-cache.json из репозитория в переменной REFERENCE. Пример использует Linux и Bash, не создаёт деплой и не требует токена.
+
+```sh
+export REFERENCE=/absolute/path/to/seo_recipes/scripts/recipe-checks/vercel-cache.json
+npm init -y
+npm install --ignore-scripts --save-exact next@16.5.3 react@19.2.3 react-dom@19.2.3 @vercel/build-utils@15.17.0
+tar -xf "$(npm pack --silent --ignore-scripts @vercel/next@43.0.2)" package/dist/adapter
+mkdir app
+echo 'module.exports = {cacheComponents:true,htmlLimitedBots:/FixtureBot/i}' > next.config.js
+echo 'export default function Layout({children}) { return <html lang="en"><body>{children}</body></html> }' > app/layout.jsx
+echo 'export const metadata={title:"Fixture"}; export default function Page(){return <main>Article</main>}' > app/page.jsx
+NEXT_TELEMETRY_DISABLED=1 NEXT_ADAPTER_PATH="$PWD/package/dist/adapter/index.js" node node_modules/next/dist/bin/next build --webpack
+node -e 'require("node:assert/strict").deepEqual(require("./.next/output/config.json").afterCacheBypass,require(process.env.REFERENCE).afterCacheBypass)'
+```
+
+В этой проверке REFERENCE должен быть экспортирован как абсолютный путь. В Windows нативная сборка остановилась в onBuildComplete при создании пути с повторным именем диска. В Linux массив правил из `.next/output/config.json` совпал с примером. Сборка предупредила о невыбранном partialPrefetching. Предупреждение и автоматическое создание правила сами по себе не подтверждают поведение CDN.
+
 ## Минимальный config.json
 
-Сравните `.vercel/output/config.json` с `scripts/recipe-checks/vercel-cache.json`. Поле `x-has-head-metadata` выставляет приложение в сохраняемом ответе. Значение `0` обозначает неполный head. Клиент не может подменить это условие своим заголовком.
+Сравните `.vercel/output/config.json` с `scripts/recipe-checks/vercel-cache.json`. Для этого адаптера признак неполного head — значение 0 у x-next-prelude-metadata в сохранённом ответе. Одноимённый заголовок запроса клиента не меняет этот признак.
 
 ```json
 {
   "version": 3,
   "afterCacheBypass": [
     {
-      "name": "Only incomplete metadata",
+      "name": "HTML Limited Bots",
       "hasAll": [
         {
           "type": "request.header",
@@ -31,7 +52,7 @@ tag: [Хостинг, Тестирование]
         },
         {
           "type": "cache.response.header",
-          "key": "x-has-head-metadata",
+          "key": "x-next-prelude-metadata",
           "value": {
             "eq": "0"
           }

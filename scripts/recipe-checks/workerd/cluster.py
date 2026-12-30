@@ -1,6 +1,7 @@
 """Run a synthetic workerd cluster against a disposable, loopback-only Moto service."""
 from contextlib import ExitStack, closing
 from http.client import HTTPConnection
+from hashlib import sha256
 import json
 import logging
 import os
@@ -85,12 +86,21 @@ def run(binary, tmp, stack):
         http, cluster = [[s.getsockname()[1] for s in group]
                          for group in (addresses[:3],addresses[3:])]
 
+    namespace = 'demo'
+    config = json.loads((BASE / 'wrangler.jsonc').read_text(encoding='utf-8'))
     def start(index):
+        # Label the process executing the DO method independently from HTTP ingress.
+        folder = tmp / namespace / str(index)
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / 'journal.js').write_bytes((BASE / 'journal.js').read_bytes())
+        (folder / 'wrangler.jsonc').write_text(json.dumps(config | {
+            'vars': {'LAB_NODE': str(index)}
+        }), encoding='utf-8')
         cmd = [binary, 'serve', '--experimental', 'wrangler.jsonc',
                '--socket-addr', f'http={HOST}:{http[index]}',
                '--cluster-addr', f'{HOST}:{cluster[index]}',
-               '--data-dir', str(tmp / str(index))]
-        proc = Popen(cmd, cwd=BASE, env=env)
+               '--data-dir', str(folder / 'data')]
+        proc = Popen(cmd, cwd=folder, env=env)
         stack.callback(stop, proc)
         deadline = monotonic() + 12
         while monotonic() < deadline and proc.poll() is None:
@@ -108,6 +118,12 @@ def run(binary, tmp, stack):
     def receipts(i):
         return json.loads(request(http[i], '/receipts'))
 
+    def executor(indices):
+        labels = {json.loads(request(http[i], '/executor')) for i in indices}
+        if len(labels) != 1 or next(iter(labels)) not in {str(i) for i in indices}:
+            raise RuntimeError('No single observed executor')
+        return int(labels.pop())
+
     # The first client deliberately ignores the receipt and repeats the same key.
     write(0, 'first')
     assert write(1, 'first') == 1
@@ -115,20 +131,23 @@ def run(binary, tmp, stack):
     expected = [{'seq':1,'event':'first'}, {'seq':2,'event':'second'}]
     for i in range(3):
         assert receipts(i) == expected
-    stop(nodes[0])
+    owner = executor(range(3))
+    peers = [i for i in range(3) if i != owner]
+    stop(nodes[owner])
     started = monotonic()
     while True:
         try:
-            if write(1,'first') != 1 or receipts(1) != expected:
+            if write(peers[0],'first') != 1 or receipts(peers[0]) != expected:
                 raise AssertionError('history mismatch')
+            successor = executor(peers)
             break
         except (OSError, RuntimeError):
             if monotonic()-started > 35:
                 raise
             sleep(.4)
     recovery = monotonic()-started
-    nodes[0] = start(0)
-    assert receipts(0) == expected
+    nodes[owner] = start(owner)
+    assert receipts(owner) == expected
     assert write(2,'third') == 3
     expected.append({'seq':3,'event':'third'})
     samples = []
@@ -182,8 +201,32 @@ def run(binary, tmp, stack):
                 sleep(.4)
         outage = dict(rejected=state['rejected'], ack=ack, rows_before_retry=rows_before_retry,
                       restarted_exit_codes=restarted, seconds_to_verify=round(monotonic()-restored, 3))
+    restore = None
+    if '--restore' in sys.argv:
+        # Only this client can write. Quiesce it before exporting the logical journal.
+        snapshot = tmp / 'receipts.json'
+        snapshot.write_bytes(request(http[0], '/receipts'))
+        digest = sha256(snapshot.read_bytes()).hexdigest()
+        for proc in nodes:
+            stop(proc)
+        namespace = 'restore'
+        env.update(WORKERD_CLUSTER_BUCKET=f's3://{BUCKET}/{namespace}',
+                   WORKERD_CLUSTER_KEY=secrets.token_hex(32))
+        data = snapshot.read_bytes()
+        if sha256(data).hexdigest() != digest or json.loads(data) != expected:
+            raise RuntimeError('Snapshot does not match acknowledged receipts')
+        nodes = [start(i) for i in range(3)]
+        if receipts(0) != []:
+            raise RuntimeError('Restore target is not empty')
+        for item in json.loads(data):
+            if write(0, item['event']) != item['seq']:
+                raise RuntimeError('Restore changed receipt numbers')
+        if write(1, 'first') != 1 or any(receipts(i) != expected for i in range(3)):
+            raise RuntimeError('Restored history mismatch')
+        restore = dict(sha256=digest, rows=len(expected), verified_nodes=3)
     return dict(moto=moto.__version__, boto3=boto3.__version__, nodes=3, outage=outage,
-                stale_put=412, receipts=expected, stopped_node=0, owner='unknown',
+                stale_put=412, receipts=expected, stopped_node=owner, successor=successor,
+                restore=restore, binary_sha256=sha256(Path(binary).read_bytes()).hexdigest(),
                 read_p95_ms=round(sorted(samples)[28],2), reads=len(samples),
                 seconds_to_success=round(recovery,3), storage_calls_including_probe=state['requests'])
 

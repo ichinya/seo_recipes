@@ -13,12 +13,16 @@ export class Journal extends DurableObject {
   list() {
     return this.sql.exec('SELECT * FROM receipts ORDER BY seq').toArray()
   }
+  executor() {
+    return this.env.LAB_NODE ?? null
+  }
 }
 
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname
     const db = env.JOURNAL.getByName('fixture')
+    if (request.method === 'GET' && path === '/executor') return Response.json(await db.executor())
     if (request.method === 'GET' && path === '/receipts') return Response.json(await db.list())
     if (request.method === 'POST' && /^\/event\/[a-z0-9-]{1,32}$/.test(path)) {
       return Response.json(await db.record(path.slice(7)))

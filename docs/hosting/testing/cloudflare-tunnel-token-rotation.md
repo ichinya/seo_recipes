@@ -22,6 +22,20 @@ tag: [Cloudflare, Тестирование]
 
 [Релиз 3 декабря 2026](https://developers.cloudflare.com/changelog/post/2026-12-03-disconnect-replicas-dashboard/) добавляет отключение одной или всех реплик в Overview / Replicas. Обычная ротация препятствует открытию новых соединений со старым токеном, но не завершает уже активные. При компрометации опция Also disconnect existing replicas сначала ротирует токен, затем отключает все реплики. Не считать простой disconnect отзывом токена или остановкой процесса.
 
+## Что проверено на исходниках cloudflared
+
+30.12.2026 на Windows amd64 с Go 1.27.5 прошли десять верхнеуровневых тестов bootstrap и три теста connection из [ревизии 73fc76df](https://github.com/cloudflare/cloudflared/tree/73fc76dfd2d2af8e9714d0b31fbb81b95e4f40df). В чистой копии этой ревизии запустите
+
+```sh
+go test -mod=readonly -count=1 -timeout 60s -run 'TestFetchRootCAs|TestFetchMetadata|TestBootstrapAttemptOutcomes|TestFetchDoesNotFollowRedirects|TestResponseValidate' -v ./bootstrap
+go test -mod=readonly -count=1 -timeout 60s -run 'TestConnectionTLSInfo|TestEdgeTLSInfoFromHandshake' -v ./connection
+python -B -m unittest discover -s /path/to/seo_recipes/scripts/recipe-checks -p test_network.py -k replicas -v
+```
+
+Тесты поставщика отклонили пустой и слишком большой ответы, испорченный PEM и сертификат без признака CA. Также прошли повтор после ошибки, отмена ожидания, отказ следовать редиректу, смена параметров TLS при переподключении и пересечение регистраций.
+
+В локальном test_replicas сначала сопоставляются событие регистрации и снимок метрики по реплике, поколению и слоту. Время регистрации добавляется при объединении источников. В самой метрике такого доказательства нет. Для примера выбрано окно свежести 30 секунд. Повторно использованный слот с прошлой регистрацией, чужая реплика, пропуск или устаревший снимок дают unknown. При несовпадении алгоритма требуется разбор. Даже совпадение обоих значений подтверждает только наблюдаемые поля. Сигнал HTTP от соседней реплики не меняет этот вывод.
+
 ## Изолированный тест
 
 Создать отдельный remotely managed tunnel с двумя управляемыми репликами и тестовым hostname, без доступа к production. Зафиксировать inventory и baseline HTTP из независимых точек. Токены хранить в защищённом secret store, не печатать в аргументах отчёта, истории shell или логах. Подтвердить полномочия оператора и согласовать downtime; при полном disconnect возможна недоступность всех маршрутов тестового tunnel.

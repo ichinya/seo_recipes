@@ -1,7 +1,9 @@
 """Synthetic log, durable deduplication, Parquet and public report."""
 from pathlib import Path
+from hashlib import sha256
 import json
 import tempfile
+from time import perf_counter_ns
 
 import duckdb
 
@@ -25,6 +27,8 @@ def fixture():
 def normalize(r):
     if (r['site'], r['source']) != ('demo', 'edge') or r['route'] not in ('blog', 'product'):
         return
+    if not isinstance(r.get('event_id'), str) or not r['event_id'].isdigit():
+        raise ValueError('missing synthetic event id')
     if r['bot'] != 'FixtureBot':
         identity = 'unknown'
     else:
@@ -40,6 +44,43 @@ def normalize(r):
             r['bytes'],r['latency'],enum('cache', ('hit','miss')),int(r['lag']),r['proof']=='stale')
 
 
+def snapshot_benchmark(con, directory):
+    """Local reference for three immutable snapshots. Keep the original table intact."""
+    con.execute('set threads = 1')
+    con.execute('create temp table sample as select * from events')
+    sql = """select p.route, count(s.id), count(s.latency_ms), sum(s.response_bytes)
+             from (values ('blog'), ('product'), ('empty')) as p(route)
+             left join exported_sample s on p.route=s.route group by p.route order by p.route"""
+    results = []
+    for name, changes, expected in [
+        ('base', [], [('blog',2,2,600), ('empty',0,0,None), ('product',5,4,1200)]),
+        ('append', ["insert into sample select * replace ('100' as id) from sample where id='0'"],
+         [('blog',2,2,600), ('empty',0,0,None), ('product',6,5,1500)]),
+        ('update-delete', ["update sample set response_bytes=250 where id='100'",
+                           "delete from sample where id='3'"],
+         [('blog',1,1,300), ('empty',0,0,None), ('product',6,5,1450)])]:
+        for statement in changes:
+            con.execute(statement)
+        path = Path(directory) / (name + '.parquet')
+        target = path.as_posix().replace("'", "''")
+        con.execute(f"copy (select * from sample order by id) to '{target}' (format parquet)")
+        if path.stat().st_size > 100_000_000:
+            raise ValueError('snapshot too large')
+        con.execute(f"create or replace temp view exported_sample as select * from read_parquet('{target}')")
+        timings = []
+        for _ in range(30):
+            start = perf_counter_ns()
+            observed = con.execute(sql).fetchall()
+            timings.append((perf_counter_ns()-start)/1e6)
+            if observed != expected:
+                raise ValueError('snapshot mismatch')
+        timings.sort()
+        results.append(dict(snapshot=name, sha256=sha256(path.read_bytes()).hexdigest(),
+                            rows=observed, p50_ms=round(timings[14],3),
+                            p95_ms=round(timings[28],3), n=len(timings)))
+    return dict(sql=sql, local=results, basin='NOTRUN')
+
+
 def process(directory):
     db = str(Path(directory) / 'events.duckdb')
     rows = list(fixture())
@@ -49,8 +90,11 @@ def process(directory):
           bot varchar, identity_state varchar, bot_role varchar, status int, requested varchar,
           sent varchar, response_bytes bigint, latency_ms int, cache_state varchar,
           lag_s int, stale boolean, primary key (site, source, id))""")
+        con.execute("create table checkpoint(source varchar primary key, page_id varchar)")
     # Restart the reader between exports. A late event arrives after the first page.
-    for page, count in [(rows[:5],5),(rows[4:],7),(rows,7)]:
+    for page_id, page, count in [('first',rows[:5],5),('rotated',rows[4:],7),('replay',rows,7)]:
+        if len(page) > 1000:
+            raise ValueError('page too large')
         with duckdb.connect(db) as con:
             con.execute('begin')
             for item in page:
@@ -63,9 +107,11 @@ def process(directory):
                             raise ValueError('conflicting event')
                     else:
                         con.execute('insert into events values (' + ','.join('?'*len(row)) + ')', row)
+            con.execute("insert or replace into checkpoint values ('edge',?)", [page_id])
             con.execute('commit')
             assert con.execute('select count(*) from events').fetchone()[0] == count
     with duckdb.connect(db) as con:
+        assert con.execute("select page_id from checkpoint where source='edge'").fetchone() == ('replay',)
         parquet = (Path(directory) / 'demo.parquet').as_posix().replace("'", "''")
         con.execute(f"copy events to '{parquet}' (format parquet)")
         con.execute(f"create view exported as select * from read_parquet('{parquet}')")
@@ -76,11 +122,12 @@ def process(directory):
         rows = con.execute(query.format('exported')).fetchall()
         names = [c[0] for c in con.description]
         assert rows == con.execute(query.format('events')).fetchall()
+        benchmark = snapshot_benchmark(con, directory)
     result = [dict(zip(names,row)) for row in rows]
     assert sum(r['requests'] for r in result) == 7
     assert {r['p95_ms'] for r in result} == {0, 12, None}
     assert not any(token in json.dumps(result) for token in ('192.0.2.', 'sentinel','private','admin','other'))
-    return dict(duckdb=duckdb.__version__, sampling=1, source='edge', rows=result,
+    return dict(duckdb=duckdb.__version__, sampling=1, source='edge', rows=result, benchmark=benchmark,
                 unverified=sum(r['requests'] for r in result if r['identity_state']!='verified'))
 
 

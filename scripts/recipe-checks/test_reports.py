@@ -33,6 +33,34 @@ def search_console_pair(gsc, ga4, *, linked=True, published=True, in_scope=True,
     return 'matched', (clicks / impressions if impressions else None)
 
 
+def delivery(rows):
+    """Normalized complete sample, no extrapolation to a bill or to other delivery modes."""
+    seen, groups = {}, Counter()
+    for row in rows:
+        if row['source'] != 'hosted':
+            continue
+        key = row['request']
+        status, size = row.get('status'), row.get('bytes')
+        value = row['variant'], status, size
+        if key in seen:
+            if seen[key] != value:
+                raise ValueError('conflicting delivery')
+            continue
+        seen[key] = value
+        groups['requests'] += 1
+        if type(status) is not int or not 100 <= status <= 599:
+            groups['unknown'] += 1
+        elif status == 200:
+            if type(size) is not int or size < 0:
+                groups['unknown'] += 1
+            elif size > 1024:
+                groups['eligible'] += 1
+        elif status >= 400:
+            groups[f'{status//100}xx'] += 1
+            groups['error_' + row['variant']] += 1
+    return dict(groups)
+
+
 def image_corpus():
     cases = [('blue','blue', 'match'),('blue','red','conflict'),('default','red','placeholder'),
              (None,'blue','unknown'),('broken','red','unknown'),('decorative','','unknown'),
@@ -100,6 +128,18 @@ def reconcile(manifest, received, state):
 
 
 class Reports(unittest.TestCase):
+    def test_delivery(self):
+        rows = [dict(request=str(i), source='hosted', status=status, bytes=size,
+                     variant='small' if i < 4 else 'wide')
+                for i, (status, size) in enumerate([(200, 1024), (200, 1025), (304, 5000),
+                                                    (404, 2000), (503, None), (200, None), (200, 5000)])]
+        rows += [dict(rows[0], source='binding', bytes=5000), dict(rows[0], source='wordpress')]
+        self.assertEqual(delivery(rows + rows), dict(requests=7, eligible=2, unknown=1,
+                                                    error_small=1, error_wide=1, **{'4xx':1, '5xx':1}))
+        with self.assertRaises(ValueError):
+            delivery(rows + [dict(rows[0], bytes=5000)])
+        self.assertEqual(delivery([dict(rows[0], status='200')]), dict(requests=1, unknown=1))
+
     def test_search_console(self):
         totals = (12, 300)
         for option in [dict(linked=False), dict(published=False), dict(in_scope=False),

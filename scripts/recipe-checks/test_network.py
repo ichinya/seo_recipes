@@ -7,11 +7,9 @@ from threading import Thread
 import json
 from pathlib import Path
 import re
+import socket
 import unittest
-
-
-def preview(approved, candidate, env):
-    return approved == candidate and bool(approved) and set(env) <= {'PUBLIC_CANARY'}
+from xml.etree import ElementTree
 
 
 class Fixture(BaseHTTPRequestHandler):
@@ -125,15 +123,28 @@ def check_spend(state, limits, spend_cents, bucket, window, revision, *, matchin
                 spend_cents=spend_cents, cap_cents=cap, threshold=threshold, delivery='NOTRUN')
 
 
-def connector(expected, evidence):
+def connector(expected, evidence, *, now, max_age=30):
     if not expected or set(evidence)!=set(expected):
         return 'unknown'
     for replica, generation in expected.items():
         row = evidence[replica]
-        if (generation is None or row.get('generation')!=generation or row.get('registered') is not True
+        if (type(generation) is not int or type(row.get('generation')) is not int
+                or row.get('generation')!=generation or row.get('registered') is not True
                 or row.get('transport') not in ('quic','http2') or row.get('bootstrap')!='ready'):
             return 'unknown'
-        if row.get('key_exchange')!='X25519MLKEM768' or row.get('signature_algorithm')!='ML-DSA-44':
+        gauge = row.get('gauge')
+        if not isinstance(gauge, dict) or gauge.get('replica') != replica:
+            return 'unknown'
+        for field in ('generation', 'slot', 'registered_at'):
+            if type(gauge.get(field)) is not int or type(row.get(field)) is not int or gauge[field] != row[field]:
+                return 'unknown'
+        sampled = gauge.get('sampled_at')
+        if type(sampled) is not int or not row['registered_at'] <= sampled <= now or now-sampled > max_age:
+            return 'unknown'
+    # Do not let an algorithm difference mask a missing registration elsewhere.
+    for row in evidence.values():
+        gauge = row['gauge']
+        if gauge.get('key_exchange')!='X25519MLKEM768' or gauge.get('signature_algorithm')!='ML-DSA-44':
             return 'review'
     return 'observed-profile-only'
 
@@ -151,11 +162,16 @@ def path_result(row):
         return 'unknown'
     if row.get('egress')!=row.get('expected'):
         return 'unexpected-path'
-    if row.get('status')==200:
+    status = row.get('status')
+    if type(status) is not int:
+        return 'unknown'
+    if status in (301, 302, 303, 307, 308):
+        return 'redirect'
+    if status == 200:
         if row.get('marker') is False:
             return 'unexpected-content'
         return 'content' if row.get('marker') is True else 'unknown'
-    return {301:'redirect',302:'redirect',401:'auth',403:'denied',429:'rate'}.get(row.get('status'),'unknown')
+    return {401:'auth',403:'denied',429:'rate'}.get(status,'unknown')
 
 
 def vpn(row):
@@ -168,6 +184,79 @@ def vpn(row):
 
 
 class Network(unittest.TestCase):
+    def test_path_loopback(self):
+        # A fixed upstream, never connect to anything requested in Host or in a URL.
+        cases = {200:'content', 301:'redirect', 302:'redirect', 303:'redirect', 307:'redirect',
+                 308:'redirect', 304:'unknown', 401:'auth', 403:'denied', 429:'rate'}
+        routes = {'/'+str(status): status for status in cases}
+
+        class Origin(Fixture):
+            def do_GET(self):
+                status = routes.get(self.path, 404)
+                self.server.hits += 1
+                self.send_response(status)
+                if cases.get(status) == 'redirect':
+                    self.send_header('Location', '/must-not-follow')
+                self.end_headers()
+                if status == 200:
+                    self.wfile.write(b'demo')
+
+        class Relay(Fixture):
+            def do_GET(self):
+                if self.path not in routes:
+                    self.send_error(404)
+                    return
+                status, marker, location = read(self.server.origin, self.path)
+                self.send_response(status)
+                if location:
+                    self.send_header('Location', location)
+                self.end_headers()
+                self.wfile.write(marker)
+
+        class V6(HTTPServer):
+            address_family = socket.AF_INET6
+
+        def read(server, path):
+            conn = HTTPConnection(*server.server_address[:2], timeout=3)
+            try:
+                conn.request('GET', path)
+                response = conn.getresponse()
+                return response.status, response.read(), response.getheader('Location')
+            finally:
+                conn.close()
+
+        def start(stack, server_type, address, handler):
+            server = stack.enter_context(server_type((address, 0), handler))
+            thread = Thread(target=server.serve_forever, args=(.02,), daemon=True)
+            thread.start()
+            stack.callback(thread.join, 2)
+            stack.callback(server.shutdown)
+            return server
+
+        for server_type, address in [(HTTPServer, '127.0.0.1'), (V6, '::1')]:
+            with self.subTest(address=address), ExitStack() as stack:
+                try:
+                    origin = start(stack, server_type, address, Origin)
+                    with socket.create_connection(origin.server_address[:2], timeout=3):
+                        pass
+                except OSError as err:
+                    if server_type == V6:
+                        self.skipTest(f'IPv6 loopback unavailable (errno {err.errno})')
+                    raise
+                origin.hits = 0
+                relay = start(stack, server_type, address, Relay)
+                relay.origin = origin
+                for endpoint in (origin, relay):
+                    for path, code in routes.items():
+                        status, body, location = read(endpoint, path)
+                        self.assertEqual(status, code)
+                        self.assertEqual(location, '/must-not-follow' if cases[code]=='redirect' else None)
+                        # The HTTP-only lab supplies synthetic DNS, TLS and egress evidence.
+                        row = dict(status=status, marker=body == b'demo', dns=True, tls=True,
+                                   egress='fixture', expected='fixture')
+                        self.assertEqual(path_result(row), cases[code])
+                self.assertEqual(origin.hits, 2*len(routes))
+
     def test_preview_replicas(self):
         # Two independent HTTP listeners. The client chooses the replica, not Coolify.
         with ExitStack() as cleanup:
@@ -213,9 +302,6 @@ class Network(unittest.TestCase):
             finally:
                 server.shutdown()
                 thread.join()
-        self.assertTrue(preview('a','a',{'PUBLIC_CANARY':'preview'}))
-        self.assertFalse(preview('a','b',{}))
-        self.assertFalse(preview('a','a',{'PROD':'dummy'}))
 
     def test_dependency_gate(self):
         for version,want in [('3.16.1','update'),('3.17.0','fixed-here'),('dev','review')]:
@@ -291,16 +377,25 @@ class Network(unittest.TestCase):
 
     def test_replicas(self):
         expected={'one':2,'two':1}
-        a=dict(generation=2,registered=True,key_exchange='X25519MLKEM768',
-               signature_algorithm='ML-DSA-44',transport='quic',bootstrap='ready',http=200)
-        b=a|dict(generation=1,transport='http2')
-        self.assertEqual(connector(expected,{'one':a,'two':b}),'observed-profile-only')
-        self.assertEqual(connector(expected,{'one':a}),'unknown')
+        def sample(replica, transport):
+            join = dict(generation=expected[replica], slot=0, registered_at=50)
+            gauge = join | dict(replica=replica, sampled_at=90, key_exchange='X25519MLKEM768',
+                                signature_algorithm='ML-DSA-44', issuer_signature='other')
+            return join | dict(registered=True, transport=transport, bootstrap='ready', http=200, gauge=gauge)
+        a, b = sample('one', 'quic'), sample('two', 'http2')
+        def check(first=a, second=b):
+            return connector(expected, {'one':first, 'two':second}, now=100)
+        self.assertEqual(check(), 'observed-profile-only')
+        self.assertEqual(connector(expected,{'one':a},now=100),'unknown')
+        self.assertEqual(connector(expected,{'one':a,'two':b,'extra':b},now=100),'unknown')
         for change in [{'generation':1},{'registered':False},{'registered':'unknown'},
-                       {'bootstrap':'unavailable'},{'transport':None}]:
-            self.assertEqual(connector(expected,{'one':a|change,'two':b}),'unknown')
+                       {'bootstrap':'unavailable'},{'transport':None},{'gauge':None}]:
+            self.assertEqual(check(a|change),'unknown')
+        for change in [dict(sampled_at=60), dict(sampled_at=101), dict(slot=1), dict(replica='two'),
+                       dict(generation=1), dict(registered_at=49), dict(slot=False)]:
+            self.assertEqual(check(a | dict(gauge=a['gauge'] | change)), 'unknown')
         for change in [{'key_exchange':None},{'signature_algorithm':'unknown'}]:
-            self.assertEqual(connector(expected,{'one':a,'two':b|change}),'review')
+            self.assertEqual(check(second=b | dict(gauge=b['gauge'] | change)),'review')
 
     def test_path(self):
         base=dict(egress='test',expected='test',status=200,marker=True,dns=True,tls=True)
@@ -313,6 +408,17 @@ class Network(unittest.TestCase):
                 self.assertEqual(path_result({k:v for k,v in base.items() if k != field}), 'unknown')
         # A browser's local mDNS candidate cannot replace a server observation.
         self.assertEqual(path_result(base | dict(egress=None, candidate='fixture.local')), 'unknown')
+
+    def test_path_redirects_require_an_observed_http_redirect(self):
+        base = dict(egress='test', expected='test', dns=True, tls=True)
+        for status in (301, 302, 303, 307, 308):
+            with self.subTest(status=status):
+                self.assertEqual(path_result(base | dict(status=status)), 'redirect')
+        for status in (300, 304, 306, 399, '307', 307.0, None):
+            with self.subTest(status=status):
+                self.assertEqual(path_result(base | dict(status=status)), 'unknown')
+        self.assertEqual(path_result(base | dict(status=308, tls=False)), 'tls')
+        self.assertEqual(path_result(base | dict(status=307, egress='other')), 'unexpected-path')
 
     def test_vpn(self):
         for change,state in [({},'observed'),({'network':False},'network'),({'negotiated':None},'unknown'),
@@ -341,8 +447,8 @@ class Network(unittest.TestCase):
                 for cached in ('fresh', 'stale', None):
                     for marker in ('0', '1', None):
                         headers = {
-                            'request.header': {'User-Agent': ua, 'x-has-head-metadata': '0'},
-                            'cache.response.header': {'x-has-head-metadata': marker},
+                            'request.header': {'User-Agent': ua, 'x-next-prelude-metadata': '0'},
+                            'cache.response.header': {'x-next-prelude-metadata': marker},
                         }
                         if route == 'prerender' and cached and any(
                                 all(matches(p, headers) for p in rule['hasAll']) for rule in rules):
@@ -350,6 +456,34 @@ class Network(unittest.TestCase):
         self.assertEqual(hits, [('prerender', ua, cached, '0')
                                 for ua in ('FixtureBot/1.0', 'fixturebot/1.0')
                                 for cached in ('fresh', 'stale')])
+
+    def test_prerender_semantics(self):
+        # Only the controlled, well-formed XHTML below. Do not parse arbitrary pages as XML.
+        html = ('<html><head><title>Catalog</title><link rel="canonical" href="/catalog"/>'
+                '<meta name="robots" content="index"/>'
+                '<meta property="og:title" content="Catalog"/>'
+                '<script type="application/ld+json">{"name":"Catalog","count":1}</script>'
+                '</head><body><main>One product</main></body></html>')
+
+        def capture(status, location, body):
+            root = ElementTree.fromstring(body)
+            return (status, location, root.findtext('head/title'),
+                    [tag.get('href') for tag in root.findall('head/link[@rel="canonical"]')],
+                    sorted((tag.get('name') or tag.get('property'), tag.get('content'))
+                           for tag in root.findall('head/meta')),
+                    [json.loads(tag.text) for tag in root.findall('head/script[@type="application/ld+json"]')],
+                    ' '.join(''.join(root.find('body/main').itertext()).split()))
+
+        baseline = capture(200, None, html)
+        bot = html.replace('One product', 'One <b>product</b>').replace(
+            '{"name":"Catalog","count":1}', '{"count": 1, "name":"Catalog"}')
+        self.assertEqual(capture(200, None, bot), baseline)
+        for before, after in [('index', 'noindex'), ('/catalog', '/other'), ('One', 'Two'),
+                              ('"count":1', '"count":2'), ('<title>Catalog</title>', ''),
+                              ('og:title', 'og:description')]:
+            self.assertNotEqual(capture(200, None, html.replace(before, after)), baseline)
+        self.assertNotEqual(capture(503, None, html), baseline)
+        self.assertNotEqual(capture(307, '/a', html), capture(307, '/b', html))
 
     def test_expired_and_untrusted(self):
         self.assertEqual(binding('',None,True,True),'keep')
