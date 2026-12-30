@@ -148,8 +148,8 @@ export default defineUserConfig({
             },
             sitemap: true,
             icon: {
-                assets: ["fontawesome", "fontawesome-with-brands"],
-                prefix: "",
+                assets: 'fontawesome-with-brands',
+                offline: true,
             },
         },
         markdown: {
