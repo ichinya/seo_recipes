@@ -145,21 +145,43 @@ def run(binary, tmp, stack):
             ack = None
         finally:
             state['unavailable'] = False
-        deadline = monotonic()+35
+        restored = monotonic()
+        deadline = restored + 35
+        restarted = {}
+        rows_before_retry = None
         while True:
+            # A node can exit after losing its storage lease. Record that separately
+            # from automatic recovery and only restart a confirmed stopped child.
+            for index, proc in enumerate(nodes):
+                code = proc.poll()
+                if code is None:
+                    continue
+                if '--restart-exited' not in sys.argv or index in restarted:
+                    raise RuntimeError(f'Node {index} exited after storage outage (code {code})')
+                restarted[index] = code
+                nodes[index] = start(index)
             try:
                 before = receipts(1)
+                if before not in (expected, expected + [{'seq':4,'event':'fourth'}]):
+                    raise AssertionError('unexpected journal before retry')
+                if ack is not None and (ack != 4 or len(before) != 4):
+                    raise AssertionError('acknowledged event missing after outage')
+                if rows_before_retry is None:
+                    rows_before_retry = len(before)
                 if write(0,'fourth') != 4:
                     raise AssertionError('duplicate effect after storage interruption')
-                expected.append({'seq':4,'event':'fourth'})
-                if receipts(1) != expected:
-                    raise AssertionError('receipts after outage')
+                final = expected + [{'seq':4,'event':'fourth'}]
+                for index in range(len(nodes)):
+                    if receipts(index) != final:
+                        raise AssertionError('receipts after outage')
+                expected = final
                 break
             except (OSError, RuntimeError):
                 if monotonic()>deadline:
                     raise
                 sleep(.4)
-        outage = dict(rejected=state['rejected'],ack=ack,rows_before_retry=len(before))
+        outage = dict(rejected=state['rejected'], ack=ack, rows_before_retry=rows_before_retry,
+                      restarted_exit_codes=restarted, seconds_to_verify=round(monotonic()-restored, 3))
     return dict(moto=moto.__version__, boto3=boto3.__version__, nodes=3, outage=outage,
                 stale_put=412, receipts=expected, stopped_node=0, owner='unknown',
                 read_p95_ms=round(sorted(samples)[28],2), reads=len(samples),

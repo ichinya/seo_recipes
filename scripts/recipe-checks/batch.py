@@ -1,6 +1,7 @@
 """Local JSONL, no billing or inference client."""
 from hashlib import sha256
 import json
+import math
 from test_reports import reconcile
 
 
@@ -15,7 +16,8 @@ def manifest(rows):
 
 
 def qualify(zdr, retention, cost_bound):
-    return not zdr and retention == 'approved' and cost_bound is not None and cost_bound > 0
+    return (zdr is False and retention == 'approved' and type(cost_bound) in (int, float)
+            and cost_bound > 0 and math.isfinite(cost_bound))
 
 
 if __name__ == '__main__':
@@ -26,6 +28,10 @@ if __name__ == '__main__':
     assert not qualify(True, 'approved', 1)
     assert not qualify(False, 'unknown', 1)
     assert not qualify(False, 'approved', None)
+    assert not qualify(None, 'approved', 1)
+    for bad in (True, 0, -1, float('inf'), float('nan'), 'unknown'):
+        assert not qualify(False, 'approved', bad)
+    assert qualify(False, 'approved', 1)
     ledger = {}
     replies = [dict(id=key,status='ok',label='product') for key in reversed(ids)]
     for page in [replies[:-1], replies, replies + replies]:

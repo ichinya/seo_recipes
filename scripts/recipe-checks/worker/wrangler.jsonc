@@ -1,7 +1,13 @@
 {
   "name": "recipe-fixture",
+  "account_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    { "pattern": "demo.example.org/recipe/*", "zone_name": "example.org" }
+  ],
+  "triggers": { "crons": ["15 2 * * *"] },
   "vars": {
     "COLOR": "blue"
   },
@@ -35,6 +41,10 @@
   ],
   "env": {
     "staging": {
+      "routes": [
+        { "pattern": "staging.example.org/recipe/*", "zone_name": "example.org" }
+      ],
+      "triggers": { "crons": ["45 3 * * *"] },
       "vars": {
         "COLOR": "green"
       }
