@@ -1,0 +1,96 @@
+import { readFileSync } from 'node:fs'
+
+const advisories = [
+  ['vite-plus', 'CVE-2026-162119', '0.2.2', '1.11.1'],
+  ['vite-plus', 'CVE-2026-162180', '1.2.0', '1.11.1'],
+  ['tar', 'CVE-2026-162048', '8.0.0', '8.1.5'],
+]
+
+function release(value) {
+  if (typeof value !== 'string' || !/^(?:0|[1-9]\d{0,5})(?:\.(?:0|[1-9]\d{0,5})){2}$/.test(value)) return null
+  return value.split('.').map(Number)
+}
+
+function atLeast(v, floor) {
+  const minimum = release(floor)
+  for (let i = 0; i < 3; i++) {
+    if (v[i] !== minimum[i]) return v[i] > minimum[i]
+  }
+  return true
+}
+
+export function classify(name, version) {
+  const v = release(version)
+  return advisories.filter(([pkg]) => name === pkg).map(([, cve, start, fixed]) => {
+    let status = 'UNKNOWN'
+    if (v) {
+      status = !atLeast(v, start) ? 'BELOW_RANGE' : atLeast(v, fixed) ? 'AT_OR_ABOVE_FIX' : 'AFFECTED'
+    }
+    return { cve, status }
+  })
+}
+
+export function inventory(lock) {
+  if (![2, 3].includes(lock?.lockfileVersion) || !lock.packages ||
+      Array.isArray(lock.packages) || typeof lock.packages !== 'object' ||
+      !Object.hasOwn(lock.packages, '')) throw new Error('Unsupported or incomplete npm lock')
+  const rows = []
+  for (const [location, entry] of Object.entries(lock.packages)) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('Invalid entry')
+    const name = entry.name ?? location.split('node_modules/').at(-1)
+    if (!['tar', 'vite-plus', 'vite'].includes(name)) continue
+    const version = release(entry.version) ? entry.version : null
+    rows.push({ location, name, version, checks: classify(name, version) })
+  }
+  return rows
+}
+
+// Evidence must come from an independent review, never from project settings.
+export function reviewWorkspace(evidence) {
+  const reasons = []
+  if (evidence.trustedRevision !== true) reasons.push('REVISION')
+  if (evidence.pnp !== 'absent' && evidence.pnp !== 'reviewed-in-project') reasons.push('PNP')
+  if (evidence.registry !== 'approved-external') reasons.push('REGISTRY')
+  if (evidence.manager !== 'independently-pinned') reasons.push('MANAGER')
+  if (evidence.isolated !== true) reasons.push('ISOLATION')
+  if (classify('vite-plus', evidence.globalVp).some(r => r.status !== 'AT_OR_ABOVE_FIX')) reasons.push('VP')
+  return reasons
+}
+
+export function manifestDeclarations(pkg) {
+  const declarations = []
+  for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+    for (const [name, spec] of Object.entries(pkg[section] ?? {})) {
+      const alias = typeof spec === 'string' && /^npm:(?:vite-plus|tar)(?:@|$)/.test(spec.trim())
+      if (['vite-plus', 'tar'].includes(name) || alias) {
+        declarations.push({ section, name })
+      }
+    }
+  }
+  return declarations
+}
+
+// Fixed paths in a trusted checkout. No package resolution, hooks or network.
+const roots = ['', 'scripts/browser-run-seo-audit/', 'scripts/workers-fetch-redirect-security/']
+const extra = ['scripts/domutils-compat/', 'scripts/recipe-checks/worker/']
+
+export function snapshot() {
+  const read = path => JSON.parse(readFileSync(new URL('../../' + path, import.meta.url), 'utf8'))
+  const manifests = [...roots, ...extra].map(root => {
+    const path = root + 'package.json'
+    const pkg = read(path)
+    return { path, managerDeclared: Object.hasOwn(pkg, 'packageManager'), declarations: manifestDeclarations(pkg) }
+  })
+  const locks = roots.map(root => {
+    const path = root + 'package-lock.json'
+    return { path, rows: inventory(read(path)) }
+  })
+  return { manifests, locks, globalVp: 'UNKNOWN', workspaceTrust: 'NOT_EVALUATED' }
+}
+
+if (import.meta.main) {
+  const report = snapshot()
+  console.log(JSON.stringify(report, null, 2))
+  if (report.locks.some(lock => lock.rows.some(row =>
+    row.checks.some(c => c.status === 'AFFECTED' || c.status === 'UNKNOWN')))) process.exitCode = 1
+}

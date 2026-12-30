@@ -1,0 +1,112 @@
+import { strict as assert } from 'node:assert'
+import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { Worker } from 'node:worker_threads'
+import { classify, inventory, manifestDeclarations, reviewWorkspace, snapshot } from './audit.mjs'
+
+test('Vite+ advisories have different lower bounds', () => {
+  for (const [version, affected] of [
+    ['0.2.1', []], ['0.2.2', [162119]], ['1.1.9', [162119]],
+    ['1.2.0', [162119, 162180]], ['1.11.0', [162119, 162180]],
+    ['1.11.1', []], ['1.11.10', []],
+  ]) {
+    const rows = classify('vite-plus', version)
+    assert.deepEqual(rows.filter(c => c.status === 'AFFECTED').map(c => c.cve),
+      affected.map(id => 'CVE-2026-' + id), version)
+  }
+  assert.deepEqual(classify('vite', '8.4.6'), [])
+})
+
+test('npm tar inventory distinguishes unrelated names and prereleases', () => {
+  for (const [version, status] of [
+    ['7.5.0', 'BELOW_RANGE'], ['8.0.0', 'AFFECTED'], ['8.1.4', 'AFFECTED'],
+    ['8.1.5', 'AT_OR_ABOVE_FIX'], ['8.1.10', 'AT_OR_ABOVE_FIX'],
+    ['8.1.5-rc.1', 'UNKNOWN'], [null, 'UNKNOWN'], ['^8.1.5', 'UNKNOWN'],
+  ]) assert.deepEqual(classify('tar', version), [{ cve: 'CVE-2026-162048', status }])
+  assert.deepEqual(classify('tar-stream', '8.0.0'), [])
+})
+
+test('nested and aliased installs retain separate locations', () => {
+  const rows = inventory({ lockfileVersion: 3, packages: {
+    '': { name: 'project' },
+    'node_modules/tar': { version: '8.1.5' },
+    'node_modules/lib/node_modules/tar': { version: '8.1.4' },
+    'node_modules/alias': { name: 'vite-plus', version: '1.11.0' },
+  } })
+  assert.deepEqual(rows.map(r => r.checks[0].status), ['AT_OR_ABOVE_FIX', 'AFFECTED', 'AFFECTED'])
+  assert.equal(new Set(rows.map(r => r.location)).size, 3)
+  for (const lock of [{}, { lockfileVersion: 1 }, { lockfileVersion: 3, packages: {} }]) {
+    assert.throws(() => inventory(lock), /incomplete npm lock/)
+  }
+})
+
+test('manifest aliases match exact package names with or without a version', () => {
+  const result = manifestDeclarations({
+    dependencies: { archive: 'npm:tar', unrelated: 'npm:tar-stream@3', vite: '^8' },
+    devDependencies: { cli: 'npm:vite-plus', similar: 'npm:vite-plus-extra' },
+    peerDependencies: { pinned: 'npm:tar@8.1.5', scoped: 'npm:@other/tar' },
+    optionalDependencies: { ranged: 'npm:vite-plus@^1.11.1', tar: '8.1.5' },
+  })
+  assert.deepEqual(result, [
+    { section: 'dependencies', name: 'archive' },
+    { section: 'devDependencies', name: 'cli' },
+    { section: 'peerDependencies', name: 'pinned' },
+    { section: 'optionalDependencies', name: 'ranged' },
+    { section: 'optionalDependencies', name: 'tar' },
+  ])
+})
+
+test('a patched global CLI does not grant trust to a workspace', () => {
+  const reviewed = {
+    globalVp: '1.11.1', trustedRevision: true, pnp: 'absent',
+    registry: 'approved-external', manager: 'independently-pinned', isolated: true,
+  }
+  assert.deepEqual(reviewWorkspace(reviewed), [])
+  assert.deepEqual(reviewWorkspace({ ...reviewed, pnp: 'reviewed-in-project' }), [])
+  for (const [key, value, reason] of [
+    ['globalVp', '1.11.0', 'VP'], ['globalVp', undefined, 'VP'],
+    ['trustedRevision', false, 'REVISION'], ['pnp', 'ancestor', 'PNP'],
+    ['pnp', 'unreviewed', 'PNP'], ['registry', 'project', 'REGISTRY'],
+    ['manager', 'project-only-integrity', 'MANAGER'], ['isolated', false, 'ISOLATION'],
+  ]) assert.deepEqual(reviewWorkspace({ ...reviewed, [key]: value }), [reason])
+  assert.equal(reviewWorkspace({}).length, 6)
+})
+
+test('repository snapshot does not authorize global vp or a checkout', () => {
+  const report = snapshot()
+  assert.equal(report.manifests.length, 5)
+  assert.equal(report.locks.length, 3)
+  assert.equal(report.globalVp, 'UNKNOWN')
+  assert.equal(report.workspaceTrust, 'NOT_EVALUATED')
+  for (const manifest of report.manifests) assert.deepEqual(manifest.declarations, [], manifest.path)
+  for (const { path, rows } of report.locks) {
+    for (const row of rows) {
+      for (const c of row.checks) assert.ok(!['AFFECTED', 'UNKNOWN'].includes(c.status), path + ' ' + c.cve)
+    }
+  }
+})
+
+test('read and decode failures close streams, discard staging and allow a fresh job', { timeout: 15000 }, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'seo-stream-'))
+  let worker
+  t.after(async () => {
+    await worker?.terminate()
+    await rm(root, { force: true, recursive: true })
+  })
+  worker = new Worker(new URL('./stream-worker.mjs', import.meta.url), {
+    workerData: { root }, env: {}, execArgv: [],
+  })
+  const reports = []
+  worker.on('message', row => reports.push(row))
+  const exit = await new Promise((resolve, reject) => {
+    worker.once('error', reject)
+    worker.once('exit', resolve)
+  })
+  assert.equal(exit, 0)
+  assert.deepEqual(reports, ['REJECTED', 'REJECTED', 'COMPLETE'].map(outcome => ({
+    outcome, closed: true, remaining: 0,
+  })))
+  assert.deepEqual(await readdir(root), [])
+})

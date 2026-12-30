@@ -16,6 +16,7 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 - [Восстановление кластера workerd](./workerd-cluster-recovery.md)
 - [Просмотр Git-артефактов на фиксированном коммите](./cloudflare-artifacts-browser.md)
 - [Доверие к настройкам рабочего каталога агента](./agent-workspace-trust.md)
+- [Vite+ и node-tar — проверка зависимостей и рабочей папки](./dependency-workspace-security.md)
 - [Приостановка обновлений при инциденте у поставщика](./supply-chain-update-pause.md)
 - [Анонимное зеркало пакетов Dependabot](./github-dependabot-anonymous-registries.md)
 - [Границы доступа PHP-клиента GitHub](./php-github-api-client.md)
