@@ -148,8 +148,9 @@ export default defineUserConfig({
             },
             sitemap: true,
             icon: {
-                assets: ["fontawesome", "fontawesome-with-brands"],
-                prefix: "",
+                assets: 'fontawesome-with-brands',
+                // In dev, load the full set to avoid CommonJS imports and allow new icons without a restart.
+                offline: process.env.NODE_ENV === 'production',
             },
         },
         markdown: {
