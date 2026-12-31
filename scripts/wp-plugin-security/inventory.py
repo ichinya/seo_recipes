@@ -15,8 +15,13 @@ RULES = (
     ('translatepress-multilingual', 'CVE-2026-158768', '3.4.5'),
     ('privatecontent-free', 'CVE-2026-84255', '1.6.0'),
     ('privatecontent-pro', 'CVE-2026-84255', '9.11.0'),
+    ('update-urls', 'CVE-2026-157155', '1.5.6'),
+    ('pepro-ultimate-invoice', 'CVE-2026-158502', '3.2.57'),
+    ('hungarian-pickup-points-for-woocommerce', 'CVE-2026-159722', '4.3.7'),
 )
 SLUGS = {slug for slug, _, _ in RULES}
+# An inclusive CNA range can end before the first documented fix.
+AFFECTED_THROUGH = {'CVE-2026-158502': '3.2.56', 'CVE-2026-159722': '4.3.5'}
 
 
 def version(value):
@@ -24,6 +29,17 @@ def version(value):
         parts = tuple(map(int, value.split('.')))
         return parts + (0,) * (4 - len(parts))
     return None
+
+
+def assess_copy(slug, cve, floor, plugin):
+    installed = version(plugin.get('version'))
+    if installed is None or (slug == 'privatecontent-pro' and installed < version('7.0')):
+        return 'UNKNOWN'
+    if installed >= version(floor):
+        return 'AT_OR_ABOVE'
+    if cve in AFFECTED_THROUGH and installed > version(AFFECTED_THROUGH[cve]):
+        return 'UNKNOWN'
+    return 'UPDATE'
 
 
 def audit(data):
@@ -51,20 +67,20 @@ def audit(data):
                 continue
             identified.append((original, plugin))
         for slug, cve, floor in RULES:
-            matches = [p for original, p in identified if original == slug]
+            copies = [
+                dict(name=p['name'], status=p.get('status'), version=p.get('version'),
+                     result=assess_copy(slug, cve, floor, p))
+                for original, p in identified if original == slug
+            ]
             result = 'UNKNOWN'
-            if not matches and not unresolved and site.get('complete') is True:
+            if any(p['result'] == 'UPDATE' for p in copies):
+                result = 'UPDATE'
+            elif len(copies) == 1 and not unresolved:
+                result = copies[0]['result']
+            elif not copies and not unresolved and site.get('complete') is True:
                 result = 'ABSENT'
-            if len(matches) == 1:
-                installed = version(matches[0].get('version'))
-                # The CNA starts the commercial range at 7.0. Older copies need review.
-                if slug == 'privatecontent-pro' and installed is not None and installed < version('7.0'):
-                    installed = None
-                if installed is not None and (not unresolved or installed < version(floor)):
-                    result = 'UPDATE' if installed < version(floor) else 'AT_OR_ABOVE'
             yield dict(site=site_id, plugin=slug, cve=cve, minimum=floor,
-                       result=result, copies=[{k: p.get(k) for k in ('name', 'status', 'version')}
-                                              for p in matches])
+                       result=result, copies=copies)
 
 
 def main(path):

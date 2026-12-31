@@ -13,12 +13,14 @@ def load(name):
 class Regression(unittest.TestCase):
     def test_scopes(self):
         rows = list(audit(load('fixtures')))
-        self.assertEqual(len(rows), 18)
-        self.assertEqual(len({(r['site'], r['plugin'], r['cve']) for r in rows}), 18)
+        self.assertEqual(len(rows), 24)
+        self.assertEqual(len({(r['site'], r['plugin'], r['cve']) for r in rows}), 24)
         for site, results in (
             ('shop.test', ['UPDATE', 'AT_OR_ABOVE', 'UNKNOWN', 'UPDATE', 'UPDATE',
-                           'AT_OR_ABOVE', 'UPDATE', 'UPDATE', 'AT_OR_ABOVE']),
-            ('travel.test', ['UNKNOWN', 'UNKNOWN'] + ['AT_OR_ABOVE'] * 6 + ['UNKNOWN']),
+                           'AT_OR_ABOVE', 'UPDATE', 'UPDATE', 'AT_OR_ABOVE',
+                           'UPDATE', 'UPDATE', 'UNKNOWN']),
+            ('travel.test', ['UNKNOWN', 'UNKNOWN'] + ['AT_OR_ABOVE'] * 6 + ['UNKNOWN']
+                            + ['AT_OR_ABOVE'] * 3),
         ):
             self.assertEqual([r['result'] for r in rows if r['site'] == site], results)
 
@@ -33,6 +35,9 @@ class Regression(unittest.TestCase):
             ('defender-security', '159672', '6.5.0', '6.5.0.1', '6.5.0.10'),
             ('translatepress-multilingual', '158525', '3.4.3', '3.4.4', '3.4.10'),
             ('translatepress-multilingual', '158768', '3.4.4', '3.4.5', '3.4.10'),
+            ('update-urls', '157155', '1.5.5', '1.5.6', '1.5.10'),
+            ('pepro-ultimate-invoice', '158502', '3.2.56', '3.2.57', '3.2.60'),
+            ('hungarian-pickup-points-for-woocommerce', '159722', '4.3.5', '4.3.7', '4.3.8'),
         ):
             cve = 'CVE-2026-' + number
             self.assertIn((slug, cve, fixed), RULES)
@@ -43,6 +48,26 @@ class Regression(unittest.TestCase):
                     site = dict(site='test', plugins=[dict(name=slug, version=value)])
                     row = next(r for r in audit(dict(sites=[site])) if r['cve'] == cve and r['plugin'] == slug)
                     self.assertEqual(row['result'], expected)
+
+    def test_between_affected_range_and_documented_fix(self):
+        for slug, value in [('hungarian-pickup-points-for-woocommerce', '4.3.6'),
+                            ('hungarian-pickup-points-for-woocommerce', '4.3.5.1'),
+                            ('pepro-ultimate-invoice', '3.2.56.1')]:
+            with self.subTest(slug=slug, value=value):
+                site = dict(site='test', complete=True, plugins=[dict(name=slug, version=value)])
+                row = next(r for r in audit(dict(sites=[site])) if r['plugin'] == slug)
+                self.assertEqual(row['result'], 'UNKNOWN')
+                self.assertEqual(row['copies'][0]['result'], 'UNKNOWN')
+
+    def test_all_copies_including_inactive_renamed_copy(self):
+        site = load('fixtures')['sites'][0]
+        for _ in range(2):
+            row = next(r for r in audit(dict(sites=[site])) if r['plugin'] == 'update-urls')
+            self.assertEqual(row['result'], 'UPDATE')
+            self.assertEqual({p['name']: (p['status'], p['result']) for p in row['copies']},
+                             {'old-links': ('inactive', 'UPDATE'),
+                              'update-urls': ('active-network', 'AT_OR_ABOVE')})
+            site['plugins'].reverse()
 
     def test_translatepress_same_version_two_decisions(self):
         rows = [r for r in audit(load('fixtures')) if r['site'] == 'shop.test'
@@ -90,6 +115,43 @@ class Regression(unittest.TestCase):
                     report[route]['after'][key] = value
                     self.assertEqual(list(failures(report)), [route + '/' + key])
 
+    def test_shop_controls(self):
+        pickup = 'hungarian-pickup-points-for-woocommerce'
+        for slug, key, value in [
+                ('update-urls', 'missing_capability', [403, 'changed']),
+                ('update-urls', 'invalid_field', 'changed'),
+                ('update-urls', 'replaced_links', ['https://shop.test/old-product/']),
+                ('update-urls', 'unrelated_changes', 1),
+                ('update-urls', 'second_run_changes', 1),
+                ('pepro-ultimate-invoice', 'other_customer', [403, 'invoice-a']),
+                ('pepro-ultimate-invoice', 'invalid_field', 'invoice-a'),
+                ('pepro-ultimate-invoice', 'order_changed', True),
+                (pickup, 'invalid_field', 'label-a'),
+                (pickup, 'preview_without_nonce', [200, 'label-a']),
+                (pickup, 'disabled_point', 'order-a'),
+                (pickup, 'block_checkout', [200, 'pickup-a', 'order-b']),
+                (pickup, 'classic_checkout', [200, 'pickup-a', 'order-b']),
+                (pickup, 'duplicate_orders', 1)]:
+            with self.subTest(slug=slug, key=key):
+                report = load('evidence')
+                report[slug][key] = value
+                self.assertEqual(list(failures(report)), [slug + '/' + key])
+
+    def test_product_redirect_and_checkout(self):
+        for route, fields in [
+                ('product/demo', dict(schema=['WebPage'], sku='other', availability='OutOfStock')),
+                ('old-product', dict(status=302, location='https://shop.test/', hops=2, sitemap=True)),
+                ('checkout', dict(status=500, robots='index', sitemap=True, cache_control='public',
+                                  private_data=True, payment_mode='live'))]:
+            for phase in ('before', 'after'):
+                for key, value in fields.items():
+                    with self.subTest(route=route, phase=phase, key=key):
+                        report = load('evidence')
+                        report[route][phase][key] = value
+                        self.assertEqual(list(failures(report)), [route + '/' + key])
+                        del report[route][phase][key]
+                        self.assertEqual(list(failures(report)), [route + '/' + key])
+
     def test_hreflang_and_language(self):
         for route in ('trip', 'en/trip'):
             for phase in ('before', 'after'):
@@ -107,6 +169,27 @@ class Regression(unittest.TestCase):
             report = load('evidence')
             del report[route]['after']
             self.assertEqual(list(failures(report)), [route])
+
+    def test_product_requires_product_and_preserves_other_types(self):
+        for types, ok in [(['BreadcrumbList', 'Product'], True), (['BreadcrumbList'], False),
+                          ('Product', False), (['Product', None], False)]:
+            report = load('evidence')
+            for phase in ('before', 'after'):
+                report['product/demo'][phase]['schema'] = types
+            self.assertEqual(list(failures(report)), [] if ok else ['product/demo/schema'])
+        report = load('evidence')
+        report['product/demo']['before']['schema'] = ['BreadcrumbList', 'Product']
+        self.assertEqual(list(failures(report)), ['product/demo/schema'])
+
+    def test_checkout_directives_are_case_and_order_independent(self):
+        for phase in ('before', 'after'):
+            report = load('evidence')
+            for value in ('No-Store, Private', ' PRIVATE  ,\tno-store '):
+                report['checkout'][phase]['cache_control'] = value
+                self.assertEqual(list(failures(report)), [])
+            for value in ('private', 'no-store', 'private, no-store, public', None):
+                report['checkout'][phase]['cache_control'] = value
+                self.assertEqual(list(failures(report)), ['checkout/cache_control'])
 
     def test_inventory_exit_codes(self):
         import contextlib
@@ -144,7 +227,7 @@ class Regression(unittest.TestCase):
         item['original_slug'] = 'wc-vendors'
         self.assertEqual(results(), ['ABSENT', 'UPDATE'] + ['ABSENT'] * (len(RULES) - 2))
         site['plugins'].append(dict(name='wc-vendors', version='2.7.4.2'))
-        self.assertEqual(results()[1], 'UNKNOWN')
+        self.assertEqual(results()[1], 'UPDATE')
         item['original_slug'] = 'another-plugin'
         self.assertEqual(results()[1], 'AT_OR_ABOVE')
         item['original_slug'] = None

@@ -4,8 +4,19 @@ import json
 import sys
 from pathlib import Path
 
-PUBLIC_ROUTES = ('home', 'vendor', 'trip', 'forum', 'en/trip')
+PUBLIC_ROUTES = ('home', 'vendor', 'trip', 'forum', 'en/trip', 'product/demo')
+PRODUCT_URL = 'https://shop.test/product/demo/'
 LANGUAGES = {'ru': 'https://shop.test/trip/', 'en': 'https://shop.test/en/trip/'}
+
+
+def matches(key, actual, expected):
+    if type(actual) is not type(expected):
+        return False
+    if key == 'cache_control':
+        # The fixture specifies a closed set of bare directives, no parameters.
+        return {part.strip(' \t').lower() for part in actual.split(',')} == {
+            part.strip(' \t').lower() for part in expected.split(',')}
+    return actual == expected
 
 
 def verify_page(report, route, required, stable=(), *, after_only=False):
@@ -18,10 +29,15 @@ def verify_page(report, route, required, stable=(), *, after_only=False):
     for key, value in required.items():
         if after_only and type(before.get(key)) is not type(value):
             yield f'{route}/before/{key}'
-        if any(type(p.get(key)) is not type(value) or p[key] != value for p in observations):
+        if any(not matches(key, p.get(key), value) for p in observations):
             yield f'{route}/{key}'
     for key in stable:
-        if not before.get(key) or before[key] != after.get(key):
+        baseline = before.get(key)
+        if not baseline or baseline != after.get(key):
+            yield f'{route}/{key}'
+        elif route == 'product/demo' and key == 'schema' and (
+                not isinstance(baseline, list) or 'Product' not in baseline
+                or not all(isinstance(item, str) and item for item in baseline)):
             yield f'{route}/{key}'
 
 
@@ -71,6 +87,31 @@ def failures(report):
             'visible_text': 'Trip & <sample>',
             'extra_nodes': 0,
         },
+        'update-urls': {
+            **protected_change,
+            'invalid_field': 'unchanged',
+            'replaced_links': [PRODUCT_URL],
+            'unrelated_changes': 0,
+            'second_run_changes': 0,
+        },
+        'pepro-ultimate-invoice': {
+            'invalid_field': 'no-document',
+            'guest': [403, 'redacted'],
+            'other_customer': [403, 'redacted'],
+            'owner': [200, 'invoice-a'],
+            'printed_text': 'Sample & Shop',
+            'order_changed': False,
+        },
+        'hungarian-pickup-points-for-woocommerce': {
+            'preview_without_nonce': [403, 'redacted'],
+            'invalid_field': 'no-document',
+            'staff_preview': [200, 'label-a'],
+            'printed_text': 'Sample & Shop',
+            'disabled_point': 'no-order',
+            'classic_checkout': [200, 'pickup-a', 'order-a'],
+            'block_checkout': [200, 'pickup-b', 'order-b'],
+            'duplicate_orders': 0,
+        },
     }
     for slug, controls in expected.items():
         for key, value in controls.items():
@@ -83,7 +124,15 @@ def failures(report):
                         private_data=False)
         if route in ('trip', 'en/trip'):
             required.update(lang='ru' if route == 'trip' else 'en', hreflang=LANGUAGES)
-        yield from verify_page(report, route, required, ('title', 'h1', 'links', 'schema'))
+        stable = ('title', 'h1', 'links', 'schema')
+        if route == 'product/demo':
+            required.update(sku='demo', availability='InStock')
+        yield from verify_page(report, route, required, stable)
+    yield from verify_page(report, 'old-product', dict(
+        status=301, location=PRODUCT_URL, hops=1, sitemap=False))
+    yield from verify_page(report, 'checkout', dict(
+        status=200, robots='noindex', sitemap=False, cache_control='private, no-store',
+        private_data=False, payment_mode='sandbox'))
     for edition in ('privatecontent-free', 'privatecontent-pro'):
         yield from verify_page(report, edition + '/members/account', dict(
             status=403, robots='noindex', sitemap=False, private_data=False,
