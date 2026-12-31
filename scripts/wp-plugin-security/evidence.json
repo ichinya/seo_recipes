@@ -418,5 +418,138 @@
       "cache_control": "private, no-store",
       "set_auth_cookie": false
     }
+  },
+  "update-urls": {
+    "missing_nonce": [
+      403,
+      "unchanged"
+    ],
+    "invalid_nonce": [
+      403,
+      "unchanged"
+    ],
+    "missing_capability": [
+      403,
+      "unchanged"
+    ],
+    "authorized": [
+      200,
+      "changed"
+    ],
+    "invalid_field": "unchanged",
+    "replaced_links": [
+      "https://shop.test/product/demo/"
+    ],
+    "unrelated_changes": 0,
+    "second_run_changes": 0
+  },
+  "pepro-ultimate-invoice": {
+    "invalid_field": "no-document",
+    "guest": [
+      403,
+      "redacted"
+    ],
+    "other_customer": [
+      403,
+      "redacted"
+    ],
+    "owner": [
+      200,
+      "invoice-a"
+    ],
+    "printed_text": "Sample & Shop",
+    "order_changed": false
+  },
+  "hungarian-pickup-points-for-woocommerce": {
+    "preview_without_nonce": [
+      403,
+      "redacted"
+    ],
+    "invalid_field": "no-document",
+    "staff_preview": [
+      200,
+      "label-a"
+    ],
+    "printed_text": "Sample & Shop",
+    "disabled_point": "no-order",
+    "classic_checkout": [
+      200,
+      "pickup-a",
+      "order-a"
+    ],
+    "block_checkout": [
+      200,
+      "pickup-b",
+      "order-b"
+    ],
+    "duplicate_orders": 0
+  },
+  "product/demo": {
+    "before": {
+      "status": 200,
+      "canonical": "https://shop.test/product/demo/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Demo",
+      "h1": "Demo",
+      "links": [
+        "/vendor/"
+      ],
+      "schema": [
+        "Product"
+      ],
+      "sku": "demo",
+      "availability": "InStock"
+    },
+    "after": {
+      "status": 200,
+      "canonical": "https://shop.test/product/demo/",
+      "robots": "index,follow",
+      "sitemap": true,
+      "private_data": false,
+      "title": "Demo",
+      "h1": "Demo",
+      "links": [
+        "/vendor/"
+      ],
+      "schema": [
+        "Product"
+      ],
+      "sku": "demo",
+      "availability": "InStock"
+    }
+  },
+  "old-product": {
+    "before": {
+      "status": 301,
+      "location": "https://shop.test/product/demo/",
+      "hops": 1,
+      "sitemap": false
+    },
+    "after": {
+      "status": 301,
+      "location": "https://shop.test/product/demo/",
+      "hops": 1,
+      "sitemap": false
+    }
+  },
+  "checkout": {
+    "before": {
+      "status": 200,
+      "robots": "noindex",
+      "sitemap": false,
+      "cache_control": "private, no-store",
+      "private_data": false,
+      "payment_mode": "sandbox"
+    },
+    "after": {
+      "status": 200,
+      "robots": "noindex",
+      "sitemap": false,
+      "cache_control": "private, no-store",
+      "private_data": false,
+      "payment_mode": "sandbox"
+    }
   }
 }

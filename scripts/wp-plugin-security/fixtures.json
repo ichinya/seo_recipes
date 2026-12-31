@@ -8,14 +8,21 @@
       {"name": "site-guard", "original_slug": "defender-security", "status": "active-network", "version": "6.5.0"},
       {"name": "translatepress-multilingual", "status": "active", "version": "3.4.4"},
       {"name": "privatecontent-free", "status": "inactive", "version": "1.5.9"},
-      {"name": "members", "original_slug": "privatecontent-pro", "status": "active", "version": "9.11.0"}
+      {"name": "members", "original_slug": "privatecontent-pro", "status": "active", "version": "9.11.0"},
+      {"name": "update-urls", "status": "active-network", "version": "1.5.6"},
+      {"name": "old-links", "original_slug": "update-urls", "status": "inactive", "version": "1.5.5"},
+      {"name": "pepro-ultimate-invoice", "status": "active", "version": "3.2.56"},
+      {"name": "hungarian-pickup-points-for-woocommerce", "status": "active", "version": "4.3.6"}
     ]},
     {"site": "travel.test", "complete": false, "plugins": [
       {"name": "wp-travel", "status": "active", "version": "12.2.10"},
       {"name": "asgaros-forum", "status": "active", "version": "3.6.5"},
       {"name": "defender-security", "status": "active-network", "version": "6.5.0.1"},
       {"name": "translatepress-multilingual", "status": "active", "version": "3.4.5"},
-      {"name": "privatecontent-free", "status": "active", "version": "1.6.0"}
+      {"name": "privatecontent-free", "status": "active", "version": "1.6.0"},
+      {"name": "update-urls", "status": "inactive", "version": "1.5.6"},
+      {"name": "billing", "original_slug": "pepro-ultimate-invoice", "status": "active", "version": "3.2.57"},
+      {"name": "hungarian-pickup-points-for-woocommerce", "status": "active", "version": "4.3.7"}
     ]}
   ]
 }
