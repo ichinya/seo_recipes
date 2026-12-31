@@ -370,3 +370,7 @@ bash speedtest.sh -f
 [Cloudflare Observability: freshness и полнота](./cloudflare-observability-freshness.md) — ingestion lag, watermark и late arrivals.
 
 [Agent skills: проверка происхождения](./agent-skill-provenance.md) — статический intake без исполнения.
+
+## 31 декабря — Cloudflare Access
+
+- [Проверка JWT приложения при переходе на ML-DSA-44](./cloudflare-access-post-quantum-jwt.md) — совместимость валидаторов, ротация ключей и доступ при неполном наборе claims.
