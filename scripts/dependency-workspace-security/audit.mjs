@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 
 const advisories = [
+  ['vite-plus', 'CVE-2026-162118', '0.1.0', '1.12.0'],
+  ['glob', 'CVE-2026-162270', '10.4.0', '15.0.5'],
   ['vite-plus', 'CVE-2026-162119', '0.2.2', '1.11.1'],
   ['vite-plus', 'CVE-2026-162180', '1.2.0', '1.11.1'],
   ['tar', 'CVE-2026-162048', '8.0.0', '8.1.5'],
@@ -38,7 +40,7 @@ export function inventory(lock) {
   for (const [location, entry] of Object.entries(lock.packages)) {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('Invalid entry')
     const name = entry.name ?? location.split('node_modules/').at(-1)
-    if (!['tar', 'vite-plus', 'vite'].includes(name)) continue
+    if (!['tar', 'vite-plus', 'vite', 'glob'].includes(name)) continue
     const version = release(entry.version) ? entry.version : null
     rows.push({ location, name, version, checks: classify(name, version) })
   }
@@ -52,17 +54,44 @@ export function reviewWorkspace(evidence) {
   if (evidence.pnp !== 'absent' && evidence.pnp !== 'reviewed-in-project') reasons.push('PNP')
   if (evidence.registry !== 'approved-external') reasons.push('REGISTRY')
   if (evidence.manager !== 'independently-pinned') reasons.push('MANAGER')
+  if (evidence.npmEnvironment !== 'external-allowlist') reasons.push('ENVIRONMENT')
+  if (evidence.configScope !== 'per-project') reasons.push('CONFIG')
+  if (evidence.cacheScope !== 'per-project') reasons.push('CACHE')
   if (evidence.isolated !== true) reasons.push('ISOLATION')
   if (classify('vite-plus', evidence.globalVp).some(r => r.status !== 'AT_OR_ABOVE_FIX')) reasons.push('VP')
   return reasons
+}
+
+// Compare literal, relative artifact paths with a separately approved list.
+// Neither list is expanded as patterns or opened on the filesystem.
+export function checkManifest(expected, observed) {
+  for (const paths of [expected, observed]) {
+    if (!Array.isArray(paths) || paths.some(p => typeof p !== 'string' ||
+        p.includes('\\') || p.split('/').some(s => !s || s === '.' || s === '..'))) {
+      throw new Error('Invalid path list')
+    }
+  }
+  const required = new Set(expected)
+  if (!required.size || required.size !== expected.length) throw new Error('Invalid reference')
+  const seen = new Set()
+  const repeated = new Set()
+  for (const path of observed) {
+    if (seen.has(path)) repeated.add(path)
+    seen.add(path)
+  }
+  return {
+    missing: expected.filter(p => !seen.has(p)).sort(),
+    unexpected: [...seen].filter(p => !required.has(p)).sort(),
+    repeated: [...repeated].sort(),
+  }
 }
 
 export function manifestDeclarations(pkg) {
   const declarations = []
   for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
     for (const [name, spec] of Object.entries(pkg[section] ?? {})) {
-      const alias = typeof spec === 'string' && /^npm:(?:vite-plus|tar)(?:@|$)/.test(spec.trim())
-      if (['vite-plus', 'tar'].includes(name) || alias) {
+      const alias = typeof spec === 'string' && /^npm:(?:vite-plus|tar|glob)(?:@|$)/.test(spec.trim())
+      if (['vite-plus', 'tar', 'glob'].includes(name) || alias) {
         declarations.push({ section, name })
       }
     }
