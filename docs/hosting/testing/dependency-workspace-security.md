@@ -25,7 +25,7 @@ tag: [Node.js, Vite+, glob, CI, Безопасность]
 
 | Каталог | Что проверено | Результат |
 | --- | --- | --- |
-| Корень сайта | package.json и package-lock.json | Vite 8.4.6 для VuePress. Для workbox-build 7.4.1 в overrides закреплён glob 15.0.17, в lock-файле одна копия этой версии. Пакеты vite-plus и tar не обнаружены |
+| Корень сайта | package.json и package-lock.json | Vite 8.4.6 для VuePress. На указанной ревизии для workbox-build 7.4.1 был закреплён glob 15.0.17. После обновления 31 декабря в `overrides` и единственной записи glob в lock-файле указана версия 15.0.20. Пакеты vite-plus и tar не обнаружены |
 | scripts/browser-run-seo-audit и scripts/workers-fetch-redirect-security | Собственная пара файлов в каждом каталоге | Совпадений по vite-plus, glob и tar нет |
 | scripts/domutils-compat и scripts/recipe-checks/worker | Только манифесты, самостоятельных lock-файлов нет | Прямых объявлений этих пакетов нет |
 
