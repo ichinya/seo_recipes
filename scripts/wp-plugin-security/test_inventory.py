@@ -170,6 +170,27 @@ class Regression(unittest.TestCase):
             del report[route]['after']
             self.assertEqual(list(failures(report)), [route])
 
+    def test_product_requires_product_and_preserves_other_types(self):
+        for types, ok in [(['BreadcrumbList', 'Product'], True), (['BreadcrumbList'], False),
+                          ('Product', False), (['Product', None], False)]:
+            report = load('evidence')
+            for phase in ('before', 'after'):
+                report['product/demo'][phase]['schema'] = types
+            self.assertEqual(list(failures(report)), [] if ok else ['product/demo/schema'])
+        report = load('evidence')
+        report['product/demo']['before']['schema'] = ['BreadcrumbList', 'Product']
+        self.assertEqual(list(failures(report)), ['product/demo/schema'])
+
+    def test_checkout_directives_are_case_and_order_independent(self):
+        for phase in ('before', 'after'):
+            report = load('evidence')
+            for value in ('No-Store, Private', ' PRIVATE  ,\tno-store '):
+                report['checkout'][phase]['cache_control'] = value
+                self.assertEqual(list(failures(report)), [])
+            for value in ('private', 'no-store', 'private, no-store, public', None):
+                report['checkout'][phase]['cache_control'] = value
+                self.assertEqual(list(failures(report)), ['checkout/cache_control'])
+
     def test_inventory_exit_codes(self):
         import contextlib
         import io

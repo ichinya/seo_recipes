@@ -9,6 +9,16 @@ PRODUCT_URL = 'https://shop.test/product/demo/'
 LANGUAGES = {'ru': 'https://shop.test/trip/', 'en': 'https://shop.test/en/trip/'}
 
 
+def matches(key, actual, expected):
+    if type(actual) is not type(expected):
+        return False
+    if key == 'cache_control':
+        # The fixture specifies a closed set of bare directives, no parameters.
+        return {part.strip(' \t').lower() for part in actual.split(',')} == {
+            part.strip(' \t').lower() for part in expected.split(',')}
+    return actual == expected
+
+
 def verify_page(report, route, required, stable=(), *, after_only=False):
     page = report.get(route)
     if not isinstance(page, dict) or not all(isinstance(page.get(k), dict) for k in ('before', 'after')):
@@ -19,10 +29,15 @@ def verify_page(report, route, required, stable=(), *, after_only=False):
     for key, value in required.items():
         if after_only and type(before.get(key)) is not type(value):
             yield f'{route}/before/{key}'
-        if any(type(p.get(key)) is not type(value) or p[key] != value for p in observations):
+        if any(not matches(key, p.get(key), value) for p in observations):
             yield f'{route}/{key}'
     for key in stable:
-        if not before.get(key) or before[key] != after.get(key):
+        baseline = before.get(key)
+        if not baseline or baseline != after.get(key):
+            yield f'{route}/{key}'
+        elif route == 'product/demo' and key == 'schema' and (
+                not isinstance(baseline, list) or 'Product' not in baseline
+                or not all(isinstance(item, str) and item for item in baseline)):
             yield f'{route}/{key}'
 
 
@@ -109,11 +124,9 @@ def failures(report):
                         private_data=False)
         if route in ('trip', 'en/trip'):
             required.update(lang='ru' if route == 'trip' else 'en', hreflang=LANGUAGES)
-        stable = ('title', 'h1', 'links')
+        stable = ('title', 'h1', 'links', 'schema')
         if route == 'product/demo':
-            required.update(schema=['Product'], sku='demo', availability='InStock')
-        else:
-            stable += ('schema',)
+            required.update(sku='demo', availability='InStock')
         yield from verify_page(report, route, required, stable)
     yield from verify_page(report, 'old-product', dict(
         status=301, location=PRODUCT_URL, hops=1, sitemap=False))
