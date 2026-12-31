@@ -81,22 +81,12 @@ def snapshot_benchmark(con, directory):
     return dict(sql=sql, local=results, basin='NOTRUN')
 
 
-def process(directory):
-    db = str(Path(directory) / 'events.duckdb')
-    rows = list(fixture())
+def ingest(db, page_id, page):
+    if len(page) > 1000:
+        raise ValueError('page too large')
     with duckdb.connect(db) as con:
-        con.execute("""create table events (
-          site varchar, source varchar, id varchar, day date, route varchar, verb varchar,
-          bot varchar, identity_state varchar, bot_role varchar, status int, requested varchar,
-          sent varchar, response_bytes bigint, latency_ms int, cache_state varchar,
-          lag_s int, stale boolean, primary key (site, source, id))""")
-        con.execute("create table checkpoint(source varchar primary key, page_id varchar)")
-    # Restart the reader between exports. A late event arrives after the first page.
-    for page_id, page, count in [('first',rows[:5],5),('rotated',rows[4:],7),('replay',rows,7)]:
-        if len(page) > 1000:
-            raise ValueError('page too large')
-        with duckdb.connect(db) as con:
-            con.execute('begin')
+        con.execute('begin')
+        try:
             for item in page:
                 row = normalize(item)
                 if row:
@@ -109,6 +99,35 @@ def process(directory):
                         con.execute('insert into events values (' + ','.join('?'*len(row)) + ')', row)
             con.execute("insert or replace into checkpoint values ('edge',?)", [page_id])
             con.execute('commit')
+        except Exception:
+            con.execute('rollback')
+            raise
+
+
+def process(directory):
+    db = str(Path(directory) / 'events.duckdb')
+    rows = list(fixture())
+    with duckdb.connect(db) as con:
+        con.execute("""create table events (
+          site varchar, source varchar, id varchar, day date, route varchar, verb varchar,
+          bot varchar, identity_state varchar, bot_role varchar, status int, requested varchar,
+          sent varchar, response_bytes bigint, latency_ms int, cache_state varchar,
+          lag_s int, stale boolean, primary key (site, source, id))""")
+        con.execute("create table checkpoint(source varchar primary key, page_id varchar)")
+    # Restart the reader between exports. A late event arrives after the first page.
+    for page_id, page, count in [('first',rows[:5],5),('rotated',rows[4:],7),('replay',rows,7)]:
+        ingest(db, page_id, page)
+        if page_id == 'first':
+            # A new row precedes a conflicting replay. Neither it nor the cursor may survive.
+            try:
+                ingest(db, 'broken', [rows[5], dict(rows[0], status=503)])
+            except ValueError as exc:
+                if str(exc) != 'conflicting event':
+                    raise
+            else:
+                raise AssertionError('conflicting page accepted')
+        with duckdb.connect(db) as con:
+            assert con.execute("select page_id from checkpoint where source='edge'").fetchone() == (page_id,)
             assert con.execute('select count(*) from events').fetchone()[0] == count
     with duckdb.connect(db) as con:
         assert con.execute("select page_id from checkpoint where source='edge'").fetchone() == ('replay',)
@@ -128,6 +147,7 @@ def process(directory):
     assert {r['p95_ms'] for r in result} == {0, 12, None}
     assert not any(token in json.dumps(result) for token in ('192.0.2.', 'sentinel','private','admin','other'))
     return dict(duckdb=duckdb.__version__, sampling=1, source='edge', rows=result, benchmark=benchmark,
+                conflicting_page='rolled back',
                 unverified=sum(r['requests'] for r in result if r['identity_state']!='verified'))
 
 

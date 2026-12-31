@@ -19,6 +19,11 @@ http {
         server 127.0.0.1:8101 max_fails=1 fail_timeout=2s;
         server 127.0.0.1:8102 max_fails=1 fail_timeout=2s;
     }
+    upstream sessions {
+        hash $cookie_demo consistent;
+        server 127.0.0.1:8101 max_fails=1 fail_timeout=2s;
+        server 127.0.0.1:8102 max_fails=1 fail_timeout=2s;
+    }
     server { listen 127.0.0.1:8080 default_server; return 404; }
     server {
         listen 127.0.0.1:8080;
@@ -27,6 +32,11 @@ http {
         location = /deploying { return 503; }
         location = /stopped { return 503; }
         location = /private { return 401; }
+        location = /affinity {
+            proxy_next_upstream error timeout;
+            proxy_connect_timeout 1s;
+            proxy_pass http://sessions;
+        }
         location / {
             proxy_next_upstream error timeout;
             proxy_connect_timeout 1s;
@@ -76,14 +86,25 @@ both=$(sample 20)
 echo "before=$both"
 test "$(echo "$both" | tr -cd A | wc -c)" -eq 10
 test "$(echo "$both" | tr -cd B | wc -c)" -eq 10
+session() {
+  wget -T 2 -t 1 -qO- --header='Host: demo.test' --header="Cookie: demo=$1" \
+    http://127.0.0.1:8080/affinity
+}
+for key in $(seq 1 32); do
+  if [ "$(session "$key")" = A ]; then break; fi
+done
+for i in $(seq 1 6); do test "$(session "$key")" = A; done
 nginx -c /tmp/A.conf -s stop
 sleep .3
 after=$(sample 6)
 echo "A stopped=$after"
 test "$after" = BBBBBB
+for i in $(seq 1 6); do test "$(session "$key")" = B; done
 grep -q 'connect() failed' /tmp/proxy.log
 origin A 8101
 sleep 3
 back=$(sample 6)
 echo "recovered=$back"
 case "$back" in *AB*|*BA*) ;; *) exit 1;; esac
+test "$(session "$key")" = A
+echo 'affinity=A x6, B x6, A'

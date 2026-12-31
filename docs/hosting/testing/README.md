@@ -11,6 +11,7 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 
 ## Практические проверки декабря 2026 года
 
+- [RLS в PostgreSQL и доступ к каналам Supabase](./supabase-rls-realtime.md)
 - [Сборка Worker и миграция с Wrangler на cf](./cloudflare-cli-migration.md)
 - [Экспорт SQLite из Durable Objects](./cloudflare-durable-objects-export.md)
 - [Восстановление кластера workerd](./workerd-cluster-recovery.md)
