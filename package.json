@@ -46,7 +46,7 @@
     "css-what@^6": "8.1.0",
     "parse5": "8.1.1",
     "workbox-build": {
-      "glob": "15.0.17"
+      "glob": "15.0.20"
     },
     "domutils": "$domutils"
   }
