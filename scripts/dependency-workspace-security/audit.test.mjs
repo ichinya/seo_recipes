@@ -4,13 +4,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { Worker } from 'node:worker_threads'
-import { classify, inventory, manifestDeclarations, reviewWorkspace, snapshot } from './audit.mjs'
+import { checkManifest, classify, inventory, manifestDeclarations, reviewWorkspace, snapshot } from './audit.mjs'
 
 test('Vite+ advisories have different lower bounds', () => {
   for (const [version, affected] of [
-    ['0.2.1', []], ['0.2.2', [162119]], ['1.1.9', [162119]],
-    ['1.2.0', [162119, 162180]], ['1.11.0', [162119, 162180]],
-    ['1.11.1', []], ['1.11.10', []],
+    ['0.0.9', []], ['0.1.0', [162118]], ['0.2.1', [162118]],
+    ['0.2.2', [162118, 162119]], ['1.1.9', [162118, 162119]],
+    ['1.2.0', [162118, 162119, 162180]], ['1.11.0', [162118, 162119, 162180]],
+    ['1.11.1', [162118]], ['1.11.10', [162118]], ['1.12.0', []],
   ]) {
     const rows = classify('vite-plus', version)
     assert.deepEqual(rows.filter(c => c.status === 'AFFECTED').map(c => c.cve),
@@ -60,18 +61,56 @@ test('manifest aliases match exact package names with or without a version', () 
 
 test('a patched global CLI does not grant trust to a workspace', () => {
   const reviewed = {
-    globalVp: '1.11.1', trustedRevision: true, pnp: 'absent',
+    globalVp: '1.12.0', npmEnvironment: 'external-allowlist',
+    configScope: 'per-project', cacheScope: 'per-project', trustedRevision: true, pnp: 'absent',
     registry: 'approved-external', manager: 'independently-pinned', isolated: true,
   }
   assert.deepEqual(reviewWorkspace(reviewed), [])
   assert.deepEqual(reviewWorkspace({ ...reviewed, pnp: 'reviewed-in-project' }), [])
   for (const [key, value, reason] of [
+    ['globalVp', '1.11.1', 'VP'], ['globalVp', '1.12.0-rc.1', 'VP'],
+    ['npmEnvironment', 'inherited', 'ENVIRONMENT'], ['npmEnvironment', undefined, 'ENVIRONMENT'],
+    ['configScope', 'shared', 'CONFIG'], ['cacheScope', 'another-project', 'CACHE'],
+    ['manager', undefined, 'MANAGER'], ['registry', 'unknown', 'REGISTRY'],
     ['globalVp', '1.11.0', 'VP'], ['globalVp', undefined, 'VP'],
     ['trustedRevision', false, 'REVISION'], ['pnp', 'ancestor', 'PNP'],
     ['pnp', 'unreviewed', 'PNP'], ['registry', 'project', 'REGISTRY'],
     ['manager', 'project-only-integrity', 'MANAGER'], ['isolated', false, 'ISOLATION'],
   ]) assert.deepEqual(reviewWorkspace({ ...reviewed, [key]: value }), [reason])
-  assert.equal(reviewWorkspace({}).length, 6)
+  assert.equal(reviewWorkspace({}).length, 9)
+})
+
+test('glob versions are evaluated at every location, regardless of a root override', () => {
+  const rows = inventory({ lockfileVersion: 3, packages: {
+    '': { name: 'site' },
+    'node_modules/glob': { version: '15.0.17' },
+    'node_modules/lib/node_modules/glob': { version: '10.4.0' },
+    'node_modules/list': { name: 'glob', version: '15.0.4' },
+    'node_modules/glob-parent': { version: '10.4.0' },
+  } })
+  assert.deepEqual(rows.map(row => row.checks[0].status), ['AT_OR_ABOVE_FIX', 'AFFECTED', 'AFFECTED'])
+  for (const [v, status] of [['10.3.99', 'BELOW_RANGE'], ['15.0.5', 'AT_OR_ABOVE_FIX'],
+    ['15.0.5-beta', 'UNKNOWN']]) {
+    assert.deepEqual(classify('glob', v), [{ cve: 'CVE-2026-162270', status }])
+  }
+  assert.deepEqual(manifestDeclarations({ dependencies: {
+    glob: '^15', list: 'npm:glob@10', other: 'npm:glob-parent',
+  } }).map(r => r.name), ['glob', 'list'])
+})
+
+test('literal output set catches missing siblings, extra children and duplicates', () => {
+  const required = ['assets[old]', 'assets/about.html', 'sitemap.xml']
+  assert.deepEqual(checkManifest(required, [...required].reverse()), {
+    missing: [], unexpected: [], repeated: [],
+  })
+  assert.deepEqual(checkManifest(required, ['assets[old]', 'assets[old]/draft.html',
+    'sitemap.xml', 'sitemap.xml']), {
+    missing: ['assets/about.html'], unexpected: ['assets[old]/draft.html'], repeated: ['sitemap.xml'],
+  })
+  assert.deepEqual(checkManifest(required, []).missing, [...required].sort())
+  for (const paths of [[], ['x', 'x'], ['../x'], [null], null]) {
+    assert.throws(() => checkManifest(paths, required), /Invalid/)
+  }
 })
 
 test('repository snapshot does not authorize global vp or a checkout', () => {
