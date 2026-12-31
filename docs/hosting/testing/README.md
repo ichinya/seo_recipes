@@ -99,6 +99,8 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 
 ## Браузерная проверка сайта после деплоя
 
+[Безопасная минификация HTML в VuePress и Nuxt](./html-minification-security.md) — CVE-2026-162103, экранирование, canonical, Open Graph, JSON-LD и данные гидратации.
+
 [Границы доменов при браузерном SEO-аудите](./browser-domain-boundary.md) — browser-use, DNS и контроль редиректов.
 
 [Параллельный SEO-аудит через Cloudflare Browser Run](./cloudflare-browser-run-seo-audit.md): ограниченный список страниц, независимые CDP-подключения, отдельные contexts и приватный отчёт. Пример с offline-тестами; интеграционная проверка выполняется отдельно.
