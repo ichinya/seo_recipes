@@ -31,6 +31,12 @@ class Article(HTMLParser):
             raise ValueError('duplicate ' + name)
         self.fields[name] = value
 
+    def handle_decl(self, decl):
+        if self.events or decl.lower().split() != ['doctype', 'html']:
+            raise ValueError('expected initial HTML5 doctype')
+        self.record('doctype', 'html')
+        self.events.append(('doctype', 'html'))
+
     def handle_starttag(self, tag, attrs):
         values = unique(attrs)
         self.events.append(('start', tag, values))
@@ -78,7 +84,8 @@ class Article(HTMLParser):
         tag = self.stack[-1] if self.stack else None
         if tag == 'script':
             self.raw.append(data)
-        elif data.strip():
+        elif data.strip() or 'div' in self.stack:
+            # Whitespace inside the hydration root is part of the node sequence.
             if tag in ('title', 'p'):
                 self.record(tag, data)
             self.events.append(('text', data))
@@ -96,7 +103,7 @@ def snapshot(source):
     parser = Article()
     parser.feed(source)
     parser.close()
-    expected = {'title': TITLE, 'canonical': URL, 'og:title': TITLE, 'og:url': URL,
+    expected = {'doctype': 'html', 'title': TITLE, 'canonical': URL, 'og:title': TITLE, 'og:url': URL,
                 'og:type': 'article', 'og:description': LABEL, 'attribute': LABEL, 'p': LABEL,
                 'json-ld': LABEL, 'root': '__nuxt', 'payload': True,
                 '[': ['html', 'body', 'div'], ']': ['html', 'body', 'div']}

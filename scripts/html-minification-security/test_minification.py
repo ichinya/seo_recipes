@@ -124,6 +124,21 @@ class StaticArticleTests(unittest.TestCase):
         self.reject('data-ssr="true"', 'data-ssr="false"')
         self.reject('__NUXT_DATA__', 'other')
 
+    def test_document_mode(self):
+        compare(BEFORE, AFTER.replace('<!doctype html>', '<!DOCTYPE HTML>'))
+        self.reject('<!doctype html>', '')
+        self.reject('<!doctype html>', '<!doctype other>')
+        self.reject('<!doctype html>', '<!doctype html><!doctype html>')
+        self.reject('<!doctype html><html lang="ru">', '<html lang="ru"><!doctype html>')
+
+    def test_fragment_whitespace_is_part_of_hydration(self):
+        for marker in ('<!--[-->', '<!--]-->'):
+            with self.subTest(marker=marker):
+                self.reject(marker, ' ' + marker)
+                with self.assertRaises(ValueError):
+                    compare(BEFORE.replace(marker, ' ' + marker), AFTER)
+                compare(BEFORE.replace(marker, ' ' + marker), AFTER.replace(marker, ' ' + marker))
+
     def test_fragment_markers(self):
         self.reject('<!--[-->', '')
         self.reject('<!--]-->', '')
