@@ -91,11 +91,73 @@ test('glob versions are evaluated at every location, regardless of a root overri
   assert.deepEqual(rows.map(row => row.checks[0].status), ['AT_OR_ABOVE_FIX', 'AFFECTED', 'AFFECTED'])
   for (const [v, status] of [['10.3.99', 'BELOW_RANGE'], ['15.0.5', 'AT_OR_ABOVE_FIX'],
     ['15.0.5-beta', 'UNKNOWN']]) {
-    assert.deepEqual(classify('glob', v), [{ cve: 'CVE-2026-162270', status }])
+    assert.deepEqual(classify('glob', v).find(c => c.cve === 'CVE-2026-162270'),
+      { cve: 'CVE-2026-162270', status })
   }
   assert.deepEqual(manifestDeclarations({ dependencies: {
     glob: '^15', list: 'npm:glob@10', other: 'npm:glob-parent',
   } }).map(r => r.name), ['glob', 'list'])
+})
+
+test('new glob exclusion advisory has independent lower and fixed bounds', () => {
+  for (const [version, affected] of [
+    ['9.1.9', []], ['9.2.0', [162268]], ['10.3.99', [162268]],
+    ['10.4.0', [162270, 162268]], ['15.0.4', [162270, 162268]],
+    ['15.0.5', [162268]], ['15.0.13', [162268]], ['15.0.14', []], ['15.0.20', []],
+  ]) assert.deepEqual(classify('glob', version).filter(c => c.status === 'AFFECTED').map(c => c.cve),
+    affected.map(id => 'CVE-2026-' + id), version)
+})
+
+test('minimatch and its scoped engine have distinct ranges and aliases', () => {
+  for (const [name, before, first, last, fixed] of [
+    ['minimatch', '10.99.99', '11.0.0', '11.0.22', '11.0.23'],
+    ['@isaacs/nonrecursive-glob-match', '1.0.0', '1.0.1', '1.1.10', '1.1.11'],
+  ]) {
+    for (const [version, status] of [[before, 'BELOW_RANGE'], [first, 'AFFECTED'],
+      [last, 'AFFECTED'], [fixed, 'AT_OR_ABOVE_FIX'], [fixed + '-rc.1', 'UNKNOWN'],
+      [undefined, 'UNKNOWN'], ['npm:' + name + '@' + fixed, 'UNKNOWN']]) {
+      assert.deepEqual(classify(name, version), [{ cve: 'CVE-2026-162208', status }])
+    }
+  }
+  assert.deepEqual(classify('nonrecursive-glob-match', '1.1.10'), [])
+  const rows = inventory({ lockfileVersion: 3, packages: {
+    '': { name: 'site' },
+    'node_modules/minimatch': { version: '11.0.31' },
+    'node_modules/filelist/node_modules/minimatch': { version: '5.1.9' },
+    'node_modules/cache-engine': { name: '@isaacs/nonrecursive-glob-match', version: '1.1.10' },
+    'node_modules/unknown': { name: 'minimatch' },
+  } })
+  assert.deepEqual(rows.map(r => r.checks[0].status),
+    ['AT_OR_ABOVE_FIX', 'BELOW_RANGE', 'AFFECTED', 'UNKNOWN'])
+  assert.deepEqual(manifestDeclarations({ dependencies: {
+    match: 'npm:minimatch@11.0.22', engine: 'npm:@isaacs/nonrecursive-glob-match@1.1.10',
+    unversioned: 'npm:@isaacs/nonrecursive-glob-match', websocket: 'npm:ws',
+    similar: 'npm:@isaacs/nonrecursive-glob-match-extra', unscoped: 'npm:nonrecursive-glob-match',
+  } }).map(r => r.name), ['match', 'engine', 'unversioned', 'websocket'])
+})
+
+test('ws fixes are checked in every supported branch, not against one global minimum', () => {
+  for (const [first, last, fixed, later] of [
+    ['2.0.0', '5.2.9', '5.2.10', '5.3.0'],
+    ['6.0.0', '6.2.8', '6.2.9', '6.3.0'],
+    ['7.0.0', '7.5.15', '7.5.16', '7.6.0'],
+    ['8.0.0', '8.23.3', '8.23.4', '8.24.0'],
+  ]) {
+    for (const [version, status] of [[first, 'AFFECTED'], [last, 'AFFECTED'],
+      [fixed, 'AT_OR_ABOVE_FIX'], [later, 'AT_OR_ABOVE_FIX']]) {
+      assert.deepEqual(classify('ws', version), [{ cve: 'CVE-2026-162250', status }], version)
+    }
+  }
+  for (const version of ['8.23.4-rc.1', '^8.23.4', null, 'latest']) {
+    assert.deepEqual(classify('ws', version), [{ cve: 'CVE-2026-162250', status: 'UNKNOWN' }])
+  }
+  assert.deepEqual(classify('ws', '1.9.9'), [{ cve: 'CVE-2026-162250', status: 'BELOW_RANGE' }])
+  const rows = inventory({ lockfileVersion: 2, packages: {
+    '': {}, 'node_modules/ws': { version: '8.23.4' },
+    'node_modules/lib/node_modules/ws': { version: '7.5.15' },
+    'node_modules/socket': { name: 'ws', version: '6.2.9' },
+  } })
+  assert.deepEqual(rows.map(r => r.checks[0].status), ['AT_OR_ABOVE_FIX', 'AFFECTED', 'AT_OR_ABOVE_FIX'])
 })
 
 test('literal output set catches missing siblings, extra children and duplicates', () => {

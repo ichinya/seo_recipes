@@ -1,12 +1,21 @@
 import { readFileSync } from 'node:fs'
 
+// Maintainer advisory ranges verified on 2027-01-01. Upper bounds are exclusive.
 const advisories = [
-  ['vite-plus', 'CVE-2026-162118', '0.1.0', '1.12.0'],
-  ['glob', 'CVE-2026-162270', '10.4.0', '15.0.5'],
-  ['vite-plus', 'CVE-2026-162119', '0.2.2', '1.11.1'],
-  ['vite-plus', 'CVE-2026-162180', '1.2.0', '1.11.1'],
-  ['tar', 'CVE-2026-162048', '8.0.0', '8.1.5'],
+  ['vite-plus', 'CVE-2026-162118', [['0.1.0', '1.12.0']]],
+  ['glob', 'CVE-2026-162270', [['10.4.0', '15.0.5']]],
+  ['glob', 'CVE-2026-162268', [['9.2.0', '15.0.14']]],
+  ['minimatch', 'CVE-2026-162208', [['11.0.0', '11.0.23']]],
+  ['@isaacs/nonrecursive-glob-match', 'CVE-2026-162208', [['1.0.1', '1.1.11']]],
+  ['ws', 'CVE-2026-162250', [
+    ['2.0.0', '5.2.10'], ['6.0.0', '6.2.9'],
+    ['7.0.0', '7.5.16'], ['8.0.0', '8.23.4'],
+  ]],
+  ['vite-plus', 'CVE-2026-162119', [['0.2.2', '1.11.1']]],
+  ['vite-plus', 'CVE-2026-162180', [['1.2.0', '1.11.1']]],
+  ['tar', 'CVE-2026-162048', [['8.0.0', '8.1.5']]],
 ]
+const auditedNames = new Set(advisories.map(([name]) => name))
 
 function release(value) {
   if (typeof value !== 'string' || !/^(?:0|[1-9]\d{0,5})(?:\.(?:0|[1-9]\d{0,5})){2}$/.test(value)) return null
@@ -23,10 +32,11 @@ function atLeast(v, floor) {
 
 export function classify(name, version) {
   const v = release(version)
-  return advisories.filter(([pkg]) => name === pkg).map(([, cve, start, fixed]) => {
+  return advisories.filter(([pkg]) => name === pkg).map(([, cve, ranges]) => {
     let status = 'UNKNOWN'
     if (v) {
-      status = !atLeast(v, start) ? 'BELOW_RANGE' : atLeast(v, fixed) ? 'AT_OR_ABOVE_FIX' : 'AFFECTED'
+      status = ranges.some(([start, fixed]) => atLeast(v, start) && !atLeast(v, fixed))
+        ? 'AFFECTED' : !atLeast(v, ranges[0][0]) ? 'BELOW_RANGE' : 'AT_OR_ABOVE_FIX'
     }
     return { cve, status }
   })
@@ -40,7 +50,7 @@ export function inventory(lock) {
   for (const [location, entry] of Object.entries(lock.packages)) {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('Invalid entry')
     const name = entry.name ?? location.split('node_modules/').at(-1)
-    if (!['tar', 'vite-plus', 'vite', 'glob'].includes(name)) continue
+    if (name !== 'vite' && !auditedNames.has(name)) continue
     const version = release(entry.version) ? entry.version : null
     rows.push({ location, name, version, checks: classify(name, version) })
   }
@@ -90,8 +100,9 @@ export function manifestDeclarations(pkg) {
   const declarations = []
   for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
     for (const [name, spec] of Object.entries(pkg[section] ?? {})) {
-      const alias = typeof spec === 'string' && /^npm:(?:vite-plus|tar|glob)(?:@|$)/.test(spec.trim())
-      if (['vite-plus', 'tar', 'glob'].includes(name) || alias) {
+      const target = typeof spec === 'string'
+        ? /^npm:((?:@[^/\s]+\/)?[^@\s]+)(?:@.*)?$/.exec(spec.trim())?.[1] : null
+      if (auditedNames.has(name) || auditedNames.has(target)) {
         declarations.push({ section, name })
       }
     }
