@@ -9,6 +9,10 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 
 # Тестирование
 
+## Практические проверки января 2027 года
+
+- [RLS в PostgreSQL и доступ к каналам Supabase](./supabase-rls-realtime.md)
+
 ## Практические проверки декабря 2026 года
 
 - [Сборка Worker и миграция с Wrangler на cf](./cloudflare-cli-migration.md)
