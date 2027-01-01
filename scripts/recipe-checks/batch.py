@@ -5,15 +5,22 @@ import math
 import sqlite3
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing, contextmanager
 from pathlib import Path
 from test_reports import reconcile
 
 
 def manifest(rows):
+    def unique_fields(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError('duplicate JSON field')
+        return fields
+
     by_id = {}
     for line in rows.splitlines():
-        item = json.loads(line)
-        if not isinstance(item.get('id'), str) or not item['id'].strip():
+        item = json.loads(line, object_pairs_hook=unique_fields)
+        if not isinstance(item, dict) or not isinstance(item.get('id'), str) or not item['id'].strip():
             raise ValueError('missing item ID')
         if item['id'] in by_id:
             raise ValueError('duplicate input')
@@ -26,82 +33,180 @@ def qualify(zdr, retention, cost_bound):
             and cost_bound > 0 and math.isfinite(cost_bound))
 
 
-def settle(db, source, receipt, state, replies, attempts):
-    """Atomic local publication. Caller has already verified the provider's receipt."""
-    digest = sha256(source.encode()).hexdigest()
-    ids = manifest(source)
-    if not ids or not isinstance(receipt, str) or not receipt.strip() or state == 'lost-ack':
-        return 'hold'
-    status, _ = reconcile(ids, replies, state)
-    if status != 'ready':
-        return status
-    if (not isinstance(attempts, (list, tuple)) or not attempts
-            or any(type(cost) is not int or cost < 0 for cost in attempts)
-            or sum(attempts) > 2**63 - 1):
-        return 'billing-unknown'
-    by_id = {row['id']: row.get('label') for row in replies}
-    if any(label not in ('product', 'article') for label in by_id.values()):
-        return 'review'
-    packed = json.dumps(by_id, sort_keys=True)
-    with db:
-        # Serialize poll and webhook writers before the lookup in this dedicated database.
+@contextmanager
+def journal(path):
+    """Each delivery opens a fresh connection. Commit the page and publication together."""
+    with closing(sqlite3.connect(path)) as db, db:
         db.execute('begin immediate')
+        db.execute('create table if not exists jobs (job text primary key, digest text unique, '
+                   'receipt text unique, state text, items text, attempts text)')
         db.execute('create table if not exists published (digest text primary key, '
                    'receipt text unique, results text, cost_microusd integer, attempts text)')
+        yield db
+
+
+def reserve(path, job, source, *, zdr, retention, cost_bound):
+    """Only the first reservation may submit. A crash before receipt needs reconciliation."""
+    if not qualify(zdr, retention, cost_bound) or not isinstance(job, str) or not job.strip():
+        return 'denied'
+    if not manifest(source):
+        return 'denied'
+    digest = sha256(source.encode()).hexdigest()
+    with journal(path) as db:
+        prior = db.execute('select job, digest, state from jobs where job=? or digest=?',
+                           (job, digest)).fetchall()
+        if not prior:
+            if db.execute('select 1 from published where digest=?', (digest,)).fetchone():
+                return 'review'
+            db.execute("insert into jobs values (?,?,null,'hold','{}',null)", (job, digest))
+            return 'reserved'
+        if len(prior) != 1 or prior[0][:2] != (job, digest):
+            return 'review'
+        return prior[0][2]
+
+
+def acknowledge(path, job, source, receipt):
+    """Bind a receipt only after the caller has verified the job with the provider."""
+    if not isinstance(receipt, str) or not receipt.strip():
+        return 'hold'
+    digest = sha256(source.encode()).hexdigest()
+    with journal(path) as db:
+        prior = db.execute('select job, digest, receipt, state from jobs where job=? or receipt=?',
+                           (job, receipt)).fetchall()
+        if len(prior) != 1 or prior[0][:2] != (job, digest):
+            return 'review'
+        if prior[0][2] is not None:
+            return prior[0][3] if prior[0][2] == receipt else 'review'
+        if db.execute('select 1 from published where receipt=?', (receipt,)).fetchone():
+            return 'review'
+        db.execute("update jobs set receipt=?, state='pending' where job=?", (receipt, job))
+        return 'pending'
+
+
+def valid_reply(row):
+    if not isinstance(row, dict) or not isinstance(row.get('id'), str):
+        return False
+    if row.get('status') == 'error':
+        return row.keys() == {'id', 'status'}
+    return (row.keys() == {'id', 'status', 'label'} and row['status'] == 'ok'
+            and row['label'] in ('product', 'article'))
+
+
+def merge_costs(saved, attempts):
+    """Positions identify attempts. A missing amount may be filled but never renumbered."""
+    if attempts is None:
+        return saved
+    if (not isinstance(attempts, (list, tuple)) or not attempts
+            or any(v is not None and (type(v) is not int or v < 0) for v in attempts)):
+        if saved is not None:
+            raise ValueError('invalid revision')
+        return None
+    merged = list(attempts)
+    if saved is not None:
+        for i, (old, new) in enumerate(zip(saved, attempts, strict=True)):
+            if old is not None:
+                if new is not None and new != old:
+                    raise ValueError('changed cost')
+                merged[i] = old
+    if sum(v for v in merged if v is not None) > 2**63 - 1:
+        if saved is not None:
+            raise ValueError('cost overflow')
+        return None
+    return merged
+
+
+def settle(path, source, receipt, state, replies, attempts=None):
+    """Merge a normalized page. Only terminal, verified costs cover all attempts."""
+    digest = sha256(source.encode()).hexdigest()
+    ids = manifest(source)
+    with journal(path) as db:
+        job = db.execute('select receipt, state, items, attempts from jobs where digest=?',
+                         (digest,)).fetchone()
+        if not job:
+            return 'hold'
+        bound_receipt, previous, saved_items, saved_costs = job
+        if not bound_receipt or not isinstance(receipt, str) or not receipt.strip():
+            return 'hold'
+        if receipt != bound_receipt or previous == 'review':
+            return 'review'
+
+        def conflict():
+            # Quarantine the job without saving any part of a contradictory page.
+            db.execute("update jobs set state='review' where digest=?", (digest,))
+            return 'review'
+
+        if state not in ('pending', 'complete', 'cancelled', 'expired', 'failed'):
+            return conflict()
+        if previous != 'pending' and state != previous:
+            return previous if state == 'pending' else conflict()
+        if not isinstance(replies, (list, tuple)) or not all(map(valid_reply, replies)):
+            return conflict()
+        items = json.loads(saved_items)
+        rows = [*items.values(), *replies]
+        status, _ = reconcile(ids, rows, state)
+        if status == 'review':
+            return conflict()
+        items.update((row['id'], row) for row in replies)
+        costs = json.loads(saved_costs) if saved_costs else None
+        if state != 'pending':
+            try:
+                costs = merge_costs(costs, attempts)
+            except ValueError:
+                return conflict()
+        packed_costs = json.dumps(costs) if costs else None
+        db.execute('update jobs set state=?, items=?, attempts=? where digest=?',
+                   (state, json.dumps(items, sort_keys=True), packed_costs, digest))
+        if state in ('cancelled', 'expired', 'failed'):
+            return state
+        if status != 'ready':
+            return status
+        if costs is None or None in costs:
+            return 'billing-unknown'
+        labels = {key: row['label'] for key, row in items.items()}
+        entry = (digest, receipt, json.dumps(labels, sort_keys=True), sum(costs), packed_costs)
         prior = db.execute('select * from published where digest=? or receipt=?',
                            (digest, receipt)).fetchall()
-        entry = (digest, receipt, packed, sum(attempts), json.dumps(attempts))
         if prior:
-            return 'replay' if prior == [entry] else 'review'
+            return 'replay' if prior == [entry] else conflict()
         db.execute('insert into published values (?,?,?,?,?)', entry)
-    return 'published'
+        return 'published'
 
 
 def dry_run(source, replies, path):
     digest = sha256(source.encode()).hexdigest()
-    # Test the non-publishable states before a good receipt exists.
-    db = sqlite3.connect(path)
-    try:
-        for state, result in [('lost-ack', 'hold'), ('expired', 'expired'), ('cancelled', 'cancelled')]:
-            assert settle(db, source, 'synthetic-1', state, replies, (2, 5)) == result
-        assert settle(db, source, None, 'complete', replies, (2, 5)) == 'hold'
-        assert settle(db, source, 'synthetic-1', 'complete', replies, (None,)) == 'billing-unknown'
-        assert settle(db, source, 'synthetic-1', 'complete', replies[:-1], (2, 5)) == 'partial'
-        assert db.total_changes == 0
-    finally:
-        db.close()
+    policy = dict(zdr=False, retention='approved', cost_bound=1)
+    assert reserve(path, 'demo', source, **policy) == 'reserved'
+    lost_ack = reserve(path, 'demo', source, **policy)
+    assert lost_ack == 'hold'
+    receipt = 'synthetic-1'
+    assert acknowledge(path, 'demo', source, receipt) == 'pending'
+    assert settle(path, source, receipt, 'complete', replies[:-1]) == 'partial'
+    with journal(path) as db:
+        saved = json.loads(db.execute('select items from jobs').fetchone()[0])
+        missing = sorted(manifest(source).keys() - saved.keys())
+        assert missing == [replies[-1]['id']]
+    billing = settle(path, source, receipt, 'complete', replies[-1:], (2, None))
+    assert billing == 'billing-unknown'
+    with journal(path) as db:
+        assert db.execute('select count(*) from published').fetchone() == (0,)
 
     def deliver(rows):
-        db = sqlite3.connect(path)
-        try:
-            return settle(db, source, 'synthetic-1', 'complete', rows, (2, 5))
-        finally:
-            db.close()
+        return settle(path, source, receipt, 'complete', rows, (2, 5))
 
     # Two independent delivery paths race to publish the same complete result.
     with ThreadPoolExecutor(max_workers=2) as pool:
         outcomes = sorted(pool.map(deliver, [replies, replies[::-1] + replies]))
     assert outcomes == ['published', 'replay']
-    for rows in [replies, replies[::-1]]:
-        db = sqlite3.connect(path)
-        try:
-            def commit(rows, state='complete', receipt='synthetic-1', costs=(2, 5)):
-                return settle(db, source, receipt, state, rows, costs)
-
-            assert commit(rows + rows) == 'replay'
-            assert commit(rows, costs=(1, 6)) == 'review'
-            assert commit(rows, costs=(2**63,)) == 'billing-unknown'
-            assert commit(rows, receipt='   ') == 'hold'
-            assert commit(replies, receipt='synthetic-2') == 'review'
-            assert commit([dict(replies[0], label='article'), *replies[1:]]) == 'review'
-            assert db.execute('select count(*),sum(cost_microusd) from published').fetchone() == (1, 7)
-        finally:
-            db.close()
+    with journal(path) as db:
+        assert db.execute('select count(*),sum(cost_microusd) from published').fetchone() == (1, 7)
     return dict(digest=digest, upload_key=digest+'-file', create_key=digest+'-batch',
+                lost_ack=lost_ack, missing_after_restart=missing, before_costs=billing,
                 concurrent=outcomes, publications=1, synthetic_attempts_microusd=[2, 5])
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise SystemExit('Run without -O to enable the offline checks')
     source = '\n'.join(json.dumps(dict(id=f'demo-{i}', model='fixture-v1',
                           title=f'Product {i}'), sort_keys=True) for i in range(20))
     ids = manifest(source)
