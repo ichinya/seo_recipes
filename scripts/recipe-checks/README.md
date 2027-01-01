@@ -104,20 +104,7 @@ node providers.mjs /path/to/docs/.vuepress/dist
 node render-corpus.mjs /path/to/multimodal.json /path/to/new-output-directory
 ```
 
-Первая проверка читает готовый сайт после `npm run docs:build`. Вторая записывает 120 синтетических HTML, PNG и manifest.json в отдельный каталог. Браузер блокирует внешние запросы.
-
-## Чтение одного Git-артефакта
-
-Для [проверки закреплённой версии отчёта](../../docs/hosting/testing/cloudflare-artifacts-browser.md) нужны только Git и Node.js 24. Команды запускаются из корня проекта.
-
-```sh
-node scripts/recipe-checks/artifacts.mjs --git
-node --test scripts/recipe-checks/artifact-reader.test.mjs
-```
-
-Флаг `--git` исключает загрузку SDK. Временный репозиторий создаётся и удаляется самим примером. В `local.benchmark` проверьте 100 успешных чтений старого отчёта и 20 отказов без чтения. Тест в Chromium запускается отдельно через `node artifact-browser.mjs` в папке с `artifact-reader.mjs`, `playwright-core@1.66.1` и установленным браузером. Для него нужны два временных порта на 127.0.0.1.
-
-Для дополнительной проверки SDK скопируйте `artifacts.mjs` и `artifact-reader.mjs` в отдельную папку с `@cloudflare/artifacts@0.2.0` и Miniflare 5.20261217.1. Запустите `node artifacts.mjs --binding`. В `binding.worker` появятся ответы локального Worker. Флаг `--tokens` добавляет проверку отзыва и истечения тестовых Git-токенов с ожиданием 60 секунд. Учётные данные облака не используются.
+Первая проверка читает готовый сайт после `npm run docs:build`. Вторая записывает 120 синтетических HTML, PNG и manifest.json в отдельный каталог. Браузер блокирует внешние запросы. Для Artifacts скопируйте artifacts.mjs рядом с установленным `@cloudflare/artifacts@0.2.0`. Запустите `node artifacts.mjs` с доступным Git. Временная база объектов создаётся и удаляется самим примером.
 
 ## Worker и workerd
 

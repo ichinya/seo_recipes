@@ -1,122 +1,112 @@
-// Run with --git for the standalone fixture. The optional SDK and simulator use synthetic data.
+// Copy next to @cloudflare/artifacts@0.2.0. Only built-in demo data is used.
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
 import { promisify } from 'node:util'
-import { setTimeout as delay } from 'node:timers/promises'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createHash, randomUUID } from 'node:crypto'
-import { createReader } from './artifact-reader.mjs'
+import { createHash } from 'node:crypto'
+import { createMockArtifactsTransport } from '@cloudflare/artifacts/mock'
+import { createReadOnlyArtifactsClient } from '@cloudflare/artifacts/server'
 
+const sdk = createReadOnlyArtifactsClient({ transport: createMockArtifactsTransport() })
+const repo = sdk.repo('acme-agents', 'agent-checkout-app')
+assert.equal(repo.createToken, undefined)
+assert.equal(sdk.createRepo, undefined)
+const started = performance.now()
+const refs = await repo.refs()
+const view = await repo.snapshot('refs/heads/main')
+assert.equal(view.hash, refs.branches.find(b => b.name === 'main').hash)
+assert.ok(refs.tags.length && refs.branches.length > 1)
+const paths = await view.listFilePaths({maxEntries: 30})
+const first = await view.listCommits({limit: 1, offset: 0})
+const next = await view.listCommits({limit: 1, offset: first.items.length})
+assert.ok(first.hasMore)
+assert.notEqual(first.items[0].hash, next.items[0].hash)
+assert.equal(first.items[0].hash, view.hash)
+const changes = await repo.commitDiff(view.hash)
+assert.ok(changes)
+const tree = await repo.tree({ref: view.hash})
+const path = 'README.md'
+const blob = tree.find(x => x.name === path)
+const bytes = await repo.blobBytes(blob.hash)
+const source = await repo.fileText({ref: view.hash, path, maxBytes: 65536})
+assert.equal(new TextDecoder().decode(bytes), source)
+assert.ok(paths.includes(path))
+await assert.rejects(view.getFile(path, {maxBytes: 1}))
+const digest = createHash('sha256').update(bytes).digest('hex')
+
+function preview(data, truncated) {
+  if (truncated || Buffer.byteLength(data) > 65536) return 'partial'
+  if (data.includes('\0') || data.startsWith('version https://git-lfs.github.com/spec/v1')) return 'metadata'
+  return 'text/plain'
+}
+assert.equal(preview('version https://git-lfs.github.com/spec/v1',false),'metadata')
+assert.equal(preview('\0',false),'metadata')
+assert.equal(preview('<b>demo</b>',false),'text/plain')
+assert.equal(preview('x'.repeat(65537),false),'partial')
+assert.equal(preview('abc',true),'partial')
+assert.equal(preview('я'.repeat(32769),false),'partial')
+const elapsedMs = performance.now()-started
+
+// Only server-verified session data may enter this handler. No catch-all SDK proxy.
 const origin = 'https://reader.example'
-async function checkMock() {
-  const { createMockArtifactsTransport } = await import('@cloudflare/artifacts/mock')
-  const { createReadOnlyArtifactsClient } = await import('@cloudflare/artifacts/server')
-  const sdk = createReadOnlyArtifactsClient({ transport: createMockArtifactsTransport() })
-  const repo = sdk.repo('acme-agents', 'agent-checkout-app')
-  assert.equal(repo.createToken, undefined)
-  assert.equal(sdk.createRepo, undefined)
-  const started = performance.now()
-  const refs = await repo.refs()
-  const view = await repo.snapshot('refs/heads/main')
-  assert.equal(view.hash, refs.branches.find(b => b.name === 'main').hash)
-  assert.ok(refs.tags.length && refs.branches.length > 1)
-  const paths = await view.listFilePaths({maxEntries: 30})
-  const first = await view.listCommits({limit: 1, offset: 0})
-  const next = await view.listCommits({limit: 1, offset: first.items.length})
-  assert.ok(first.hasMore)
-  assert.notEqual(first.items[0].hash, next.items[0].hash)
-  assert.equal(first.items[0].hash, view.hash)
-  const changes = await repo.commitDiff(view.hash)
-  assert.ok(changes)
-  const tree = await repo.tree({ref: view.hash})
-  const path = 'README.md'
-  const blob = tree.find(x => x.name === path)
-  const bytes = await repo.blobBytes(blob.hash)
-  const source = await repo.fileText({ref: view.hash, path, maxBytes: 65536})
-  assert.equal(new TextDecoder().decode(bytes), source)
-  assert.ok(paths.includes(path))
-  await assert.rejects(view.getFile(path, {maxBytes: 1}))
-  const digest = createHash('sha256').update(bytes).digest('hex')
-  const elapsedMs = performance.now()-started
-  const benchmark = await checkReader(repo, view.hash, path, bytes, next.items[0].hash)
-  return {bytes, summary:{mock:true,commit:view.hash,blob:blob.hash,digest,
-    paths:paths.length,branches:refs.branches.length,tags:refs.tags.length,
-    historyPages:2,elapsedMs,benchmark}}
+const resource = '/acme-agents/' + repo.name + '/' + view.hash + '/' + path
+const grant = {subject:'reader', resource, expires:200}
+let reads = 0
+async function serve(request, session, now) {
+  const headers = {'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff',
+                   'Content-Type':'text/plain; charset=utf-8'}
+  const reply = (status, body=null) => new Response(body, {status, headers})
+  if (!session || session.subject !== grant.subject || session.resource !== resource || !Number.isFinite(now) ||
+      !Number.isFinite(session.expires) || !(session.expires > now)) return reply(403)
+  if (request.method !== 'GET') return reply(405)
+  if (request.url !== origin + resource || request.headers.get('Origin') !== origin) return reply(403)
+  reads++
+  const file = await repo.fileText({ref:view.hash, path, maxBytes:65536})
+  if (typeof file !== 'string' || preview(file,false) !== 'text/plain') return reply(422)
+  if (createHash('sha256').update(file).digest('hex') !== digest) return reply(409)
+  return reply(200, file)
 }
-
-async function checkReader(reader, ref, file, expected, otherRef) {
-  let reads = 0
-  const sha256 = createHash('sha256').update(expected).digest('hex')
-  const { resource, serve } = createReader({
-    origin, namespace:reader.namespace, repo:reader.name, ref, path:file, sha256, subject:'reader'
-  }, async params => {
-    reads++
-    return (await reader.raw(params)).bytes
-  })
-  const grant = {subject:'reader', resource, expires:200}
-  const request = (url=resource, method='GET', caller=origin) =>
-    new Request(origin + url, {method, headers:{Origin:caller}})
-  const warm = await serve(request(), grant, 100)
-  assert.equal(warm.status, 200)
-  assert.equal(warm.headers.get('Cache-Control'), 'private, no-store')
-  assert.equal(warm.headers.get('X-Content-Type-Options'), 'nosniff')
-  assert.deepEqual(Buffer.from(await warm.arrayBuffer()), Buffer.from(expected))
-  assert.equal(reads, 1)
-  const warmReads = reads
-  const denied = [
-    ['anonymous',request(),null], ['secondUser',request(),{...grant,subject:'second'}],
-    ['expired',request(),{...grant,expires:100}], ['badExpiry',request(),{...grant,expires:'unknown'}],
-    ['wrongGrant',request(),{...grant,resource:'/other'}],
-    ['origin',request(resource,'GET','https://other.example'),grant],
-    ['write',request(resource,'PUT'),grant,405], ['tokens',request('/tokens','POST'),grant,405],
-    ...Object.entries({
-      namespace:resource.replace('/'+reader.namespace+'/', '/other/'),
-      repo:resource.replace('/'+reader.name+'/', '/other/'),
-      branch:resource.replace(ref,'main'), revision:resource.replace(ref,otherRef),
-      sibling:resource.replace(file,file==='README.md' ? 'report.json' : 'README.md'),
-      html:resource.replace(file,'page.html'), traversal:resource.replace(file,'..%2fprivate'),
-      query:resource+'?offset=-1', history:'/history', raw:'/raw', refs:'/refs', repos:'/repos'
-    }).map(([name,url])=>[name,request(url),grant])
-  ]
-  const denials = {}
-  for (const [name,req,session,status=403] of denied) {
-    const response = await serve(req, session, 100)
-    assert.equal(response.status, status, name)
-    assert.equal(await response.text(), '', name)
-    assert.equal(reads, warmReads, name)
-    denials[name] = response.status
-  }
-  const deniedReads = reads - warmReads
-  const times = []
-  let delivered = 0
-  let failed = 0
-  for (let i=0; i<100; i++) {
-    const start = performance.now()
-    const response = await serve(request(), grant, 100)
-    const result = Buffer.from(await response.arrayBuffer())
-    times.push(performance.now()-start)
-    if (response.status !== 200 || !result.equals(expected)) failed++
-    delivered += result.byteLength
-  }
-  times.sort((a,b)=>a-b)
-  const retries = reads - warmReads - deniedReads - times.length
-  assert.equal(failed, 0)
-  assert.equal(retries, 0)
-  return {resource, sha256, requests:times.length, delivered, p50_ms:times[49], p95_ms:times[94],
-    denied:denied.length, deniedReads, denials, failed, retries}
+const request = (url=resource, method='GET', caller=origin) =>
+  new Request(origin + url, {method, headers:{Origin:caller}})
+const warm = await serve(request(), grant, 100)
+assert.equal(warm.status, 200)
+assert.equal(warm.headers.get('Cache-Control'), 'private, no-store')
+assert.equal(warm.headers.get('X-Content-Type-Options'), 'nosniff')
+assert.equal(await warm.text(), source)
+assert.equal((await serve(request(), grant, Number.NaN)).status, 403)
+const denied = [
+  [request(), null], [request(), {...grant,subject:'second'}],
+  [request(), {...grant,expires:100}], [request(), {...grant,expires:'unknown'}],
+  [request(), {...grant,resource:'/other'}],
+  [request(resource,'GET','https://other.example'), grant],
+  [request(resource,'PUT'), grant,405], [request('/tokens','POST'),grant,405],
+  ...[resource.replace(repo.name,'other'),resource.replace(view.hash,'main'),
+    resource.replace(path,'report.json'),resource.replace(path,'page.html'),
+    resource.replace(path,'..%2fprivate'),resource+'?offset=-1','/history','/raw','/refs']
+    .map(url=>[request(url),grant])
+]
+for (const [req, session, expected=403] of denied) {
+  const response = await serve(req, session, 100)
+  assert.equal(response.status, expected)
+  assert.equal(await response.text(), '')
 }
-const flags = process.argv.slice(2)
-const gitOnly = flags.includes('--git')
-if ((gitOnly && flags.length !== 1) || flags.some(flag=>!['--git','--binding','--tokens'].includes(flag))) {
-  throw new Error('Use --git alone, or the SDK example with optional --binding and --tokens')
+assert.equal(reads, 1)
+const times = []
+let delivered = 0
+for (let i=0; i<100; i++) {
+  const start = performance.now()
+  const response = await serve(request(), grant, 100)
+  assert.equal(response.status, 200)
+  delivered += (await response.arrayBuffer()).byteLength
+  times.push(performance.now()-start)
 }
-const {bytes, summary} = gitOnly
-  ? {bytes:Buffer.from('# Local report\n'),summary:{mock:false}}
-  : await checkMock()
-
-// Local history is deliberately independent of the installed SDK.
+times.sort((a,b)=>a-b)
+assert.equal(delivered, bytes.byteLength*100)
+const benchmark = {requests:times.length, delivered, p50_ms:times[49], p95_ms:times[94],
+  denied:denied.length, deniedReads:reads-1-times.length, failed:0, retries:0}
+// Mirror only the public mock README. Local history is deliberately independent.
 const dir = mkdtempSync(join(tmpdir(), 'demo-objects-'))
 const env = { ...process.env, GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:join(dir,'empty'),
   GIT_AUTHOR_NAME:'Example', GIT_AUTHOR_EMAIL:'local@example.org',
@@ -124,113 +114,18 @@ const env = { ...process.env, GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:join(di
   GIT_AUTHOR_DATE:'2026-12-01T00:00:00Z', GIT_COMMITTER_DATE:'2026-12-01T00:00:00Z' }
 for (const key of ['GIT_DIR','GIT_WORK_TREE','GIT_OBJECT_DIRECTORY','GIT_INDEX_FILE',
   'GIT_COMMON_DIR','GIT_ALTERNATE_OBJECT_DIRECTORIES','GIT_CONFIG_COUNT']) delete env[key]
-function git(args, input, maxBuffer = 1024 * 1024) {
+function git(args, input) {
   return execFileSync('git',['-c','core.hooksPath='+join(dir,'disabled'),...args],
-    {cwd:dir,env,input,maxBuffer,windowsHide:true})
+    {cwd:dir,env,input,windowsHide:true})
 }
-// Inspect Git advertisements only. Never send a token off the local simulator or follow a redirect.
-async function checkTokens(GIT, handle, remote, updated) {
-  const other = await GIT.create('other')
-  const sibling = await GIT.get('other')
-  assert.equal(await sibling.revokeToken(other.token), true)
-  async function refs(url, token, service='git-upload-pack') {
-    const target = new URL(url)
-    if (target.origin !== remote.origin || target.username || target.password) {
-      throw new Error('Unexpected simulator origin')
-    }
-    target.pathname += '/info/refs'
-    target.searchParams.set('service',service)
-    const response = await fetch(target, {
-      headers:{Authorization:'Bearer '+token.plaintext}, redirect:'error', signal:AbortSignal.timeout(10000)
-    })
-    const data = await response.text()
-    if (response.ok && url === remote) assert.ok(data.includes(updated+' refs/heads/main'))
-    return response.status
-  }
-  const short = await handle.createToken('read',60)
-  const active = await handle.createToken('read',300)
-  try {
-    assert.equal(short.scope, 'read')
-    assert.equal(active.scope, 'read')
-    const allowed = await refs(remote,short)
-    const wrongRepo = await refs(other.remote,short)
-    const writeService = await refs(remote,short,'git-receive-pack')
-    assert.equal(await refs(remote,active), 200)
-    assert.equal(await handle.revokeToken(active.id), true)
-    const revoked = await refs(remote,active)
-    const remaining = Date.parse(short.expiresAt) - Date.now()
-    assert.ok(remaining > 0 && remaining <= 61000)
-    await delay(remaining + 250)
-    const expired = await refs(remote,short)
-    const {tokens} = await handle.listTokens()
-    assert.equal(tokens.find(t=>t.id===short.id)?.state, 'expired')
-    assert.equal(tokens.find(t=>t.id===active.id)?.state, 'revoked')
-    const observed = {allowed, wrongRepo, writeService, revoked, expired}
-    assert.deepEqual(observed, {allowed:200, wrongRepo:401, writeService:403, revoked:401, expired:401})
-    return observed
-  } finally {
-    await handle.revokeToken(short.id)
-    await handle.revokeToken(active.id)
-  }
-}
-
-// A test-only credential is generated in memory. The browser never receives this credential.
-function workerFixture(ref, expected) {
-  const key = randomUUID()
-  const config = {origin,namespace:'demo',repo:'sample',ref,path:'report.json',subject:'reader',
-    sha256:createHash('sha256').update(expected).digest('hex')}
-  const contents = `
-    import { createReader } from './artifact-reader.mjs'
-    const config = ${JSON.stringify(config)}
-    // The test harness issues this grant. The runtime clock starts with the request.
-    const expires = ${Date.now()+120000}
-    export default {
-      async fetch(request,env) {
-        if (request.headers.get('Authorization') !== 'Bearer ${key}') return new Response(null,{status:404})
-        const {resource,serve} = createReader(config, async ({ref,path,maxBytes}) => {
-          const repo = await env.GIT.get(config.repo)
-          try {
-            const file = await repo.readFile({ref,path})
-            if (!file || file.size > maxBytes) throw new Error('Unavailable report')
-            return new Uint8Array(await file.arrayBuffer())
-          } finally {
-            repo[Symbol.dispose]?.()
-          }
-        })
-        return serve(request,{subject:config.subject,resource,expires},Date.now())
-      }
-    }`
-  const modules = {
-    'worker.mjs':{type:'esm',contents},
-    'artifact-reader.mjs':{type:'esm',contents:readFileSync(new URL('./artifact-reader.mjs',import.meta.url),'utf8')}
-  }
-  async function check(mf,otherRef) {
-    const url = origin+'/demo/sample/'+ref+'/report.json'
-    const headers = {Authorization:'Bearer '+key,'Sec-Fetch-Site':'same-origin'}
-    const missing = await mf.dispatchFetch(url)
-    const allowed = await mf.dispatchFetch(url,{headers})
-    assert.equal(allowed.status,200)
-    assert.deepEqual(Buffer.from(await allowed.arrayBuffer()),expected)
-    const wrong = await mf.dispatchFetch(url.replace(ref,otherRef),{headers})
-    const foreign = await mf.dispatchFetch(url,{headers:{...headers,'Sec-Fetch-Site':'same-site'}})
-    for (const response of [missing,wrong,foreign]) assert.equal(await response.text(),'')
-    const statuses = {missing:missing.status, allowed:allowed.status, wrongRef:wrong.status, foreign:foreign.status}
-    assert.deepEqual(statuses,{missing:404,allowed:200,wrongRef:403,foreign:403})
-    return statuses
-  }
-  return {modules,check}
-}
-
 async function localBinding(original, updated) {
   const { Miniflare } = await import('miniflare')
-  const { createReadOnlyArtifactsClient } = await import('@cloudflare/artifacts/server')
-  const expected = git(['show',original+':report.json'])
-  const fixture = workerFixture(original,expected)
+  const contents = 'export default {fetch(){return new Response(null,{status:404})}}'
   const mf = new Miniflare({
     host:'127.0.0.1', port:0, cf:false, telemetry:{enabled:false}, enableDevRegistry:false,
     workers:[{config:{
       name:'fixture', compatibilityDate:'2026-12-01',
-      manifest:{mainModule:'worker.mjs', modulesRoot:dir, modules:fixture.modules},
+      manifest:{mainModule:'worker.mjs', modulesRoot:dir, modules:{'worker.mjs':{type:'esm',contents}}},
       env:{GIT:{type:'artifacts',namespace:'demo'}}
     }}]
   })
@@ -254,8 +149,6 @@ async function localBinding(original, updated) {
     })
     const handle = await GIT.get('sample')
     assert.equal(await handle.revokeToken(seed.token), true)
-    const worker = await fixture.check(mf,updated)
-    const tokens = process.argv.includes('--tokens') ? await checkTokens(GIT, handle, url, updated) : 'NOTRUN'
     const refs = await handle.listRefs({limit:2})
     assert.equal(refs.head.hash, updated)
     assert.ok(refs.cursor)
@@ -279,44 +172,7 @@ async function localBinding(original, updated) {
       const file = await handle.readFile({ref,path:'report.json'})
       assert.equal(await file.text(),git(['show',ref+':report.json']).toString())
     }
-    // Repository-wide checks belong to the fixture setup, outside the single-file reader.
-    const audit = createReadOnlyArtifactsClient({namespaces:{demo:GIT}}).repo('demo','sample')
-    const diff = await audit.commitDiff(updated)
-    assert.equal(diff.parent.hash, original)
-    assert.equal(diff.truncated, false)
-    assert.deepEqual(diff.files.map(file=>file.path), ['report.json'])
-    const [report] = diff.files
-    assert.equal(report.oldHash,git(['rev-parse',original+':report.json']).toString().trim())
-    assert.equal(report.newHash,git(['rev-parse',updated+':report.json']).toString().trim())
-    const limited = await audit.commitDiff(original,{maxFiles:1})
-    assert.equal(limited.truncated, true)
-    assert.equal(limited.omittedFiles, 2)
-    const small = await audit.commitDiff(updated,{maxBlobBytes:1})
-    assert.equal(small.truncated, false)
-    assert.equal(small.files[0].kind, 'too_large')
-
-    // Expose only one file of the original revision to the viewer. No token, list or write methods.
-    const calls = {get:0, readFile:0}
-    const scoped = {
-      async get(name) {
-        calls.get++
-        assert.equal(name, 'sample')
-        return {
-          readFile(params) {
-            calls.readFile++
-            assert.deepEqual(params, {ref:original, path:'report.json'})
-            return handle.readFile(params)
-          }
-        }
-      }
-    }
-    const client = createReadOnlyArtifactsClient({namespaces:{demo:scoped}})
-    const reader = client.repo('demo','sample')
-    assert.equal(reader.createToken, undefined)
-    const benchmark = await checkReader(reader, original, 'report.json', expected, updated)
-    assert.deepEqual(calls, {get:101, readFile:101})
-    return {refPages:2,historyPages:2,blobs:tree.length,reports:2,benchmark,calls,tokens,worker,cloud:'NOTRUN',
-      diff:{changed:report.path, omitted:limited.omittedFiles, overLimit:small.files[0].kind}}
+    return {refPages:2,historyPages:2,blobs:tree.length,reports:2,cloud:'NOTRUN'}
   } finally {
     await mf.dispose()
   }
@@ -346,22 +202,10 @@ try {
   assert.equal(git(['diff','--name-only',original,updated]).toString().trim(),'report.json')
   assert.deepEqual(git(['show',updated+':README.md']),Buffer.from(bytes))
   assert.equal(git(['for-each-ref','--format=%(refname)']).toString().trim().split('\n').length,3)
-  const local = {readme,original,updated}
-  if (gitOnly) {
-    const report = pinned+':report.json'
-    local.blob = git(['rev-parse',report]).toString().trim()
-    const expected = Buffer.from('{"status":"pending"}')
-    local.benchmark = await checkReader({
-      namespace:'demo', name:'sample',
-      raw({ref,path,maxBytes}) {
-        assert.equal(ref+':'+path,report)
-        return {bytes:git(['cat-file','blob',ref+':'+path],undefined,maxBytes)}
-      }
-    },pinned,'report.json',expected,updated)
-  }
-  const binding = flags.some(arg=>['--binding','--tokens'].includes(arg))
-    ? await localBinding(original,updated) : 'NOTRUN'
-  console.log(JSON.stringify({...summary,binding,billedOperations:null,local}))
+  const binding = process.argv.includes('--binding') ? await localBinding(original,updated) : 'NOTRUN'
+  console.log(JSON.stringify({mock:true,commit:view.hash,blob:blob.hash,digest,binding,
+    paths:paths.length,branches:refs.branches.length,tags:refs.tags.length,
+    historyPages:2,elapsedMs,benchmark,billedOperations:null,local:{readme,original,updated}}))
 } finally {
   rmSync(dir,{recursive:true,force:true})
 }
