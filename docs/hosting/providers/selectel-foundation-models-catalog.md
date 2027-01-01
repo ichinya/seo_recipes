@@ -8,6 +8,8 @@ tag: [Хостинг, Selectel, AI, LLM, Foundation Models Catalog, GPU, OpenAI 
 
 # Selectel Foundation Models Catalog — приватный доступ, ru-6 и новые модели
 
+**Дополнение 1 января 2027:** эта статья сохраняет проверку выделенных inference-сервисов за август 2026 года. Анонс BGE-M3 и двух реранкеров от 30 декабря относится к другому сервису — Token Factory с оплатой токенов. Для него подготовлен [отдельный эксперимент поиска по статьям](../testing/selectel-token-factory-rag-search.md). Наличие приватного endpoint, выделенных ресурсов и прежние условия public preview из FMC не следует автоматически переносить на Token Factory.
+
 24 августа 2026 года было объявлено о расширении Foundation Models Catalog (FMC) — сервиса Selectel для запуска преднастроенных AI-моделей в виде отдельных inference-сервисов.
 
 Основные изменения:

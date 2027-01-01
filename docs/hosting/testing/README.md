@@ -9,6 +9,10 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 
 # Тестирование
 
+## Практические проверки января 2027 года
+
+- [Selectel Token Factory — поиск по статьям](./selectel-token-factory-rag-search.md): 100 публичных документов, 50 черновых запросов, локальный BM25 и план сравнения embeddings/reranker по качеству, задержкам и расходам.
+
 ## Практические проверки декабря 2026 года
 
 - [Сборка Worker и миграция с Wrangler на cf](./cloudflare-cli-migration.md)

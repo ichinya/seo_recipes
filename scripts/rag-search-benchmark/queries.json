@@ -1,0 +1,357 @@
+{
+  "schema_version": 1,
+  "judgment_status": "editorial_seed_incomplete",
+  "note": "50 draft Russian queries. One positive seed per query; all other documents unjudged, not confirmed irrelevant. Review pooled candidates before model-quality conclusions.",
+  "queries": [
+    {
+      "id": "q001",
+      "text": "Как не потерять canonical при смене домена?",
+      "relevance": {
+        "docs/info/search_optimization/canonicalization.md": 3
+      }
+    },
+    {
+      "id": "q002",
+      "text": "Как отличить настоящего Googlebot от поддельного User-Agent?",
+      "relevance": {
+        "docs/info/google/google-crawlers.md": 3
+      }
+    },
+    {
+      "id": "q003",
+      "text": "Когда для удалённой страницы нужен 410, а когда 404?",
+      "relevance": {
+        "docs/info/google/404-410-soft-404.md": 3
+      }
+    },
+    {
+      "id": "q004",
+      "text": "Что происходит, если robots.txt отвечает ошибкой сервера?",
+      "relevance": {
+        "docs/info/google/robots-txt-error-handling.md": 3
+      }
+    },
+    {
+      "id": "q005",
+      "text": "Как найти ошибки в sitemap перед отправкой в Google?",
+      "relevance": {
+        "docs/info/google/sitemap-validation.md": 3
+      }
+    },
+    {
+      "id": "q006",
+      "text": "Как восстановить трафик после core update?",
+      "relevance": {
+        "docs/info/google/core-update-recovery.md": 3
+      }
+    },
+    {
+      "id": "q007",
+      "text": "Как связать языковые версии сайта в поиске?",
+      "relevance": {
+        "docs/info/google/multilingual-search.md": 3
+      }
+    },
+    {
+      "id": "q008",
+      "text": "Как поменять favicon в результатах поиска Google?",
+      "relevance": {
+        "docs/info/google/favicon-in-search.md": 3
+      }
+    },
+    {
+      "id": "q009",
+      "text": "Какие данные доступны через Search Console API?",
+      "relevance": {
+        "docs/info/google/search-console-2026.md": 3
+      }
+    },
+    {
+      "id": "q010",
+      "text": "Как диагностировать снижение обхода Яндексом?",
+      "relevance": {
+        "docs/info/yandex/yandexbot-crawl-disruption-2026.md": 3
+      }
+    },
+    {
+      "id": "q011",
+      "text": "Как настроить Яндекс Метрику в VuePress?",
+      "relevance": {
+        "docs/cookbook/vue/vuepress-metrika.md": 3
+      }
+    },
+    {
+      "id": "q012",
+      "text": "Как подключить Метрику в Nuxt Content?",
+      "relevance": {
+        "docs/cookbook/vue/nuxt-content-metrika.md": 3
+      }
+    },
+    {
+      "id": "q013",
+      "text": "Что проверить при миграции с Nuxt 3 на Nuxt 4?",
+      "relevance": {
+        "docs/cookbook/vue/nuxt-3-to-4.md": 3
+      }
+    },
+    {
+      "id": "q014",
+      "text": "Какие риски перехода на Nuxt 5 alpha?",
+      "relevance": {
+        "docs/cookbook/vue/nuxt-4-to-5-alpha.md": 3
+      }
+    },
+    {
+      "id": "q015",
+      "text": "Как проверить расхождение SSR и hydration во Vue?",
+      "relevance": {
+        "docs/cookbook/vue/vue-3-6-ssr-hydration-testing.md": 3
+      }
+    },
+    {
+      "id": "q016",
+      "text": "Как обновлять sitemap из очереди Laravel?",
+      "relevance": {
+        "docs/cookbook/laravel/queue-worker-sitemap.md": 3
+      }
+    },
+    {
+      "id": "q017",
+      "text": "Как перейти с Laravel 12 на Laravel 13?",
+      "relevance": {
+        "docs/cookbook/laravel/laravel-12-13-upgrade.md": 3
+      }
+    },
+    {
+      "id": "q018",
+      "text": "Что проверить перед подключением Laravel MCP?",
+      "relevance": {
+        "docs/cookbook/laravel/laravel-mcp-1.md": 3
+      }
+    },
+    {
+      "id": "q019",
+      "text": "Как проверить Laravel AI SDK перед использованием?",
+      "relevance": {
+        "docs/cookbook/laravel/laravel-ai-sdk-1.md": 3
+      }
+    },
+    {
+      "id": "q020",
+      "text": "Как сформировать sitemap для MediaWiki?",
+      "relevance": {
+        "docs/cookbook/mediawiki/sitemap.md": 3
+      }
+    },
+    {
+      "id": "q021",
+      "text": "Как установить Яндекс Метрику на MediaWiki?",
+      "relevance": {
+        "docs/cookbook/mediawiki/metrika.md": 3
+      }
+    },
+    {
+      "id": "q022",
+      "text": "Как безопасно обновить MediaWiki 1.46?",
+      "relevance": {
+        "docs/cookbook/mediawiki/upgrade-1-46.md": 3
+      }
+    },
+    {
+      "id": "q023",
+      "text": "Как почистить базу WordPress без потери нужных данных?",
+      "relevance": {
+        "docs/cookbook/wordpress/optimization/database-cleanup.md": 3
+      }
+    },
+    {
+      "id": "q024",
+      "text": "Как ускорить WordPress с помощью Redis?",
+      "relevance": {
+        "docs/cookbook/wordpress/optimization/redis.md": 3
+      }
+    },
+    {
+      "id": "q025",
+      "text": "Как перенести wp-cron на системный планировщик?",
+      "relevance": {
+        "docs/cookbook/wordpress/optimization/wp-cron.md": 3
+      }
+    },
+    {
+      "id": "q026",
+      "text": "Как уменьшить размер картинок в WordPress?",
+      "relevance": {
+        "docs/cookbook/wordpress/optimization/image-optimization.md": 3
+      }
+    },
+    {
+      "id": "q027",
+      "text": "Как найти медленный плагин в WordPress?",
+      "relevance": {
+        "docs/cookbook/wordpress/optimization/profiling.md": 3
+      }
+    },
+    {
+      "id": "q028",
+      "text": "Как уменьшить нагрузку Heartbeat API?",
+      "relevance": {
+        "docs/cookbook/wordpress/optimization/heartbeat.md": 3
+      }
+    },
+    {
+      "id": "q029",
+      "text": "Как ограничить количество ревизий записей WordPress?",
+      "relevance": {
+        "docs/cookbook/wordpress/optimization/revisions.md": 3
+      }
+    },
+    {
+      "id": "q030",
+      "text": "Как проверить версии уязвимых плагинов WordPress?",
+      "relevance": {
+        "docs/cookbook/wordpress/plugin-security-2026-12.md": 3
+      }
+    },
+    {
+      "id": "q031",
+      "text": "Как проверить последствия обновления WooCommerce?",
+      "relevance": {
+        "docs/cookbook/wordpress/woocommerce-december-2026-security.md": 3
+      }
+    },
+    {
+      "id": "q032",
+      "text": "Как убедиться, что перенос S3 сохранил файлы и метаданные?",
+      "relevance": {
+        "docs/hosting/testing/s3-migration-verification.md": 3
+      }
+    },
+    {
+      "id": "q033",
+      "text": "Как проверить происхождение трафика AI-ботов по логам?",
+      "relevance": {
+        "docs/hosting/testing/ai-bot-server-analytics.md": 3
+      }
+    },
+    {
+      "id": "q034",
+      "text": "Как сравнить Basin SQL с локальным анализом логов?",
+      "relevance": {
+        "docs/hosting/testing/cloudflare-basin-sql-benchmark.md": 3
+      }
+    },
+    {
+      "id": "q035",
+      "text": "Как проверить JWT после изменения подписи в Cloudflare Access?",
+      "relevance": {
+        "docs/hosting/testing/cloudflare-access-post-quantum-jwt.md": 3
+      }
+    },
+    {
+      "id": "q036",
+      "text": "Как диагностировать неполную цепочку TLS сертификатов?",
+      "relevance": {
+        "docs/hosting/testing/tls-certificate-chain-readiness.md": 3
+      }
+    },
+    {
+      "id": "q037",
+      "text": "Как отделить проблемы DNS и доменных границ в браузерном аудите?",
+      "relevance": {
+        "docs/hosting/testing/browser-domain-boundary.md": 3
+      }
+    },
+    {
+      "id": "q038",
+      "text": "Как не передать секреты при redirect в Cloudflare Workers?",
+      "relevance": {
+        "docs/hosting/testing/cloudflare-workers-fetch-redirect-security.md": 3
+      }
+    },
+    {
+      "id": "q039",
+      "text": "Как проверить HTML минификацию перед повторным шаблонизатором?",
+      "relevance": {
+        "docs/hosting/testing/html-minification-security.md": 3
+      }
+    },
+    {
+      "id": "q040",
+      "text": "Как проверить доверие к Vite+ и зависимостям проекта?",
+      "relevance": {
+        "docs/hosting/testing/dependency-workspace-security.md": 3
+      }
+    },
+    {
+      "id": "q041",
+      "text": "Как изолировать GitHub Actions при сборке чужого pull request?",
+      "relevance": {
+        "docs/hosting/testing/github-actions-preview-trust.md": 3
+      }
+    },
+    {
+      "id": "q042",
+      "text": "Как сменить токен Cloudflare Tunnel и проверить реплики?",
+      "relevance": {
+        "docs/hosting/testing/cloudflare-tunnel-token-rotation.md": 3
+      }
+    },
+    {
+      "id": "q043",
+      "text": "Как проверить очистку CDN кеша по URL?",
+      "relevance": {
+        "docs/hosting/testing/cloudflare-cache-purge-2026-11-20.md": 3
+      }
+    },
+    {
+      "id": "q044",
+      "text": "Как проверить безопасность импорта больших таблиц PHP?",
+      "relevance": {
+        "docs/hosting/testing/php-spreadsheet-import-security.md": 3
+      }
+    },
+    {
+      "id": "q045",
+      "text": "Как отличить сетевую проблему от ошибки RPKI валидатора?",
+      "relevance": {
+        "docs/hosting/testing/rpki-validator-failure-diagnostics.md": 3
+      }
+    },
+    {
+      "id": "q046",
+      "text": "Как проверить обновление правил Cloudflare WAF?",
+      "relevance": {
+        "docs/hosting/testing/cloudflare-waf-regression-testing.md": 3
+      }
+    },
+    {
+      "id": "q047",
+      "text": "Как экспортировать Vercel логи без потери событий?",
+      "relevance": {
+        "docs/hosting/testing/vercel-log-export-diagnostics.md": 3
+      }
+    },
+    {
+      "id": "q048",
+      "text": "Как проверить кеш Vercel для поисковых роботов?",
+      "relevance": {
+        "docs/hosting/testing/vercel-bot-aware-cache.md": 3
+      }
+    },
+    {
+      "id": "q049",
+      "text": "Как восстановить результат асинхронного AI Gateway Batch?",
+      "relevance": {
+        "docs/hosting/testing/vercel-ai-gateway-batch.md": 3
+      }
+    },
+    {
+      "id": "q050",
+      "text": "Какими инструментами измерить скорость интернета в браузере?",
+      "relevance": {
+        "docs/info/network/speedtest-tools.md": 3
+      }
+    }
+  ]
+}
