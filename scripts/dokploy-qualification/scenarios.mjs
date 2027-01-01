@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { authorize, cancel, certificate, edit, observe, reconcile } from './model.mjs'
 
@@ -121,7 +122,8 @@ export function report(scenarios = cases) {
   })
 }
 
-if (import.meta.main) {
+// Node 24.0 and 24.1 do not expose import.meta.main.
+if (import.meta.main ?? (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)) {
   const results = report()
   console.log(JSON.stringify(results, null, 2))
   if (results.some(row => row.status !== 'PASS')) process.exitCode = 1

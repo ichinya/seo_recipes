@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { spawn, execFileSync } from 'node:child_process'
+import { spawn, execFileSync, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -12,7 +12,7 @@ for (const scenario of cases) {
   })
 }
 
-test('CLI emits a reproducible offline report without claiming live results', () => {
+test('CLI emits an offline report and rejects a file that is not the pinned schema', () => {
   const file = fileURLToPath(new URL('./scenarios.mjs', import.meta.url))
   const results = JSON.parse(execFileSync(process.execPath, [file], { encoding: 'utf8' }))
   assert.deepEqual(results, report())
@@ -20,6 +20,12 @@ test('CLI emits a reproducible offline report without claiming live results', ()
   assert.deepEqual([...new Set(results.map(r => r.group))].sort(),
     ['cancel', 'duration', 'form', 'receipts', 'same-field', 'scope', 'tls', 'two-fields'])
   assert.ok(results.every(r => r.status === 'PASS' && r.live === 'NOTRUN'))
+
+  const checker = fileURLToPath(new URL('./schema.mjs', import.meta.url))
+  const invalid = spawnSync(process.execPath, [checker, file], { encoding: 'utf8' })
+  assert.equal(invalid.status, 1)
+  assert.match(invalid.stderr, /expected the pinned Dokploy openapi.json bytes/)
+  assert.equal(invalid.stdout, '')
 })
 
 test('an absent revision cannot produce a successful conditional save', () => {

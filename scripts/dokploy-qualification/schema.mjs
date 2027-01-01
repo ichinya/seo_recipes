@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
 
 const expected = '931195dde4999f9b4dd9cf61cd93086eabeb8eab666bc1e63a00f47dded5bb1d'
 const inputs = {
@@ -29,7 +30,8 @@ export function checkSchema(bytes) {
   return { sha256, openapi, paths: Object.keys(paths).length, checked: Object.keys(inputs), live: 'NOTRUN' }
 }
 
-if (import.meta.main) {
+// Node 24.0 and 24.1 do not expose import.meta.main.
+if (import.meta.main ?? (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)) {
   if (process.argv.length !== 3) throw new Error('Supply one local openapi.json file')
   console.log(JSON.stringify(checkSchema(readFileSync(process.argv[2])), null, 2))
 }
