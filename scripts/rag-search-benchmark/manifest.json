@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "source_revision": "21653a97fb41c45a22f35addc8d50ef1da803cee",
+  "created_on": "2027-01-01",
+  "selection": "50 seed target articles plus 50 distractors sorted by SHA256(path); public Markdown only",
+  "documents": [
+    {
+      "id": "docs/cookbook/laravel/laravel-12-13-upgrade.md",
+      "sha256": "0af7975118a877cedd228479d40ac0b76e8ee37d3a84a1b9171a414e11674dbd"
+    },
+    {
+      "id": "docs/cookbook/laravel/laravel-ai-sdk-1.md",
+      "sha256": "9abc89b225508995b82e6c68dbef25e6543f65a0a2bcd7e89181f9da01d76255"
+    },
+    {
+      "id": "docs/cookbook/laravel/laravel-mcp-1.md",
+      "sha256": "bd1d329aa0b227dcac3b8f38abf763f9de9b2432e712353b88b38b1deead590f"
+    },
+    {
+      "id": "docs/cookbook/laravel/queue-worker-sitemap.md",
+      "sha256": "cb4d129a40b06d6c7fc953b444e11005a38be091c880c2aaed961f9c63af5aeb"
+    },
+    {
+      "id": "docs/cookbook/laravel/read-through-filesystem-migration.md",
+      "sha256": "5b99ec1978b35c6b5a22ba2913ff5a4a665bbf59d7bda65c391d264dc3690e97"
+    },
+    {
+      "id": "docs/cookbook/mediawiki/metrika.md",
+      "sha256": "76c09c28c7e9ad2689a17e21f3e9537b1bb772112560b3f68c55e0432e78b4c8"
+    },
+    {
+      "id": "docs/cookbook/mediawiki/sitemap.md",
+      "sha256": "9f09878fe3def68c3c7fda9d6de82b495d9058f500849d61828d0724393615d1"
+    },
+    {
+      "id": "docs/cookbook/mediawiki/upgrade-1-46.md",
+      "sha256": "c2af4e0a1f297911343d7600440b94e72c501d702afb38a0e64c56dff8ae170f"
+    },
+    {
+      "id": "docs/cookbook/mediawiki/ya-rtb.md",
+      "sha256": "e31809a9124d893114c5a6c66092e83e2d827a87cf9e8bd77a7543e8872fec27"
+    },
+    {
+      "id": "docs/cookbook/vue/nuxt-3-to-4.md",
+      "sha256": "1191dc721f5a16a78ad7849488e0ad862bb6a5e2953ab41371e830009372c08c"
+    },
+    {
+      "id": "docs/cookbook/vue/nuxt-4-to-5-alpha.md",
+      "sha256": "201503d90cdd1bc923a09126d149f81b66f18b9e4e2659da1ea4a8e1b6156b59"
+    },
+    {
+      "id": "docs/cookbook/vue/nuxt-content-metrika.md",
+      "sha256": "9261e83b784435f2422b5fda51ff431e380a15a7d2e6724dd2c77a70bf20f7dd"
+    },
+    {
+      "id": "docs/cookbook/vue/vue-3-6-ssr-hydration-testing.md",
+      "sha256": "0123cba17b5b8cb4574bc3e7acbac79ddd368165df4673099d91cda439e47d14"
+    },
+    {
+      "id": "docs/cookbook/vue/vuepress-metrika.md",
+      "sha256": "aa21440055eac4551c42b23b4aa050ed1b7d601386ace7059fe7cd4256af34b1"
+    },
+    {
+      "id": "docs/cookbook/wordpress/optimization/caching/breeze.md",
+      "sha256": "6cfae54b3096d6984e941595ab7530b486964cce0af2497153e3d86c29244aa1"
+    },
+    {
+      "id": "docs/cookbook/wordpress/optimization/caching/wp-optimize.md",
+      "sha256": "1a4cf0f9cb29be4ac079aebbd517a2a56645ace304fd2b2515bc8862fee75f97"
+    },
+    {
+      "id": "docs/cookbook/wordpress/optimization/database-cleanup.md",
+      "sha256": "1c65752679548f49f31de5b7e0fa3b26a7c422c4333b34758e7bd2516b4ab09c"
+    },
+    {
+      "id": "docs/cookbook/wordpress/optimization/heartbeat.md",
+      "sha256": "050792dbf3a890c273a0699e9c0e62c6c3426114d9c944ed6df2ba9eca8abea2"
+    },
+    {
+      "id": "docs/cookbook/wordpress/optimization/image-optimization.md",
+      "sha256": "9abac43b300c9ee7504f9939273e74c8796d2547664c32634d101faab183f06d"
+    },
+    {
+      "id": "docs/cookbook/wordpress/optimization/profiling.md",
+      "sha256": "05a047c7c305151ef86c34b85d6cf9db675706a59c4b84f2c9a4ee7309e52424"
+    },
+    {
+      "id": "docs/cookbook/wordpress/optimization/redis.md",
+      "sha256": "7cb4ef1e62e5165517a51a6d132f0a835d10a35f8de399dee120e5f9650e2599"
+    },
+    {
+      "id": "docs/cookbook/wordpress/optimization/revisions.md",
+      "sha256": "a6e54dab4a42c2a58fe808914f63b5811d158985e6767e5103f914b5f260af34"
+    },
+    {
+      "id": "docs/cookbook/wordpress/optimization/wp-cron.md",
+      "sha256": "e6ca1a1515e7b1b892ed4d772073b4349c7e2b9e2fad9bedd2453a2cf3fe443b"
+    },
+    {
+      "id": "docs/cookbook/wordpress/plugin-security-2026-12.md",
+      "sha256": "4af0d4d8575606318dcc650eca857973b90624bf4ba20777c8c908f989f95ce9"
+    },
+    {
+      "id": "docs/cookbook/wordpress/woocommerce-december-2026-security.md",
+      "sha256": "d941bc6a9f8441638c8ee1e013ddbdfe292a03bf773396753d9d2661b11c6679"
+    },
+    {
+      "id": "docs/cookbook/wordpress/woocommerce-multilingual-security.md",
+      "sha256": "77e54a15eb5ab91ab0cc36582677471f38a6bf5d7caa8349a88767795ff85e34"
+    },
+    {
+      "id": "docs/cookbook/wordpress/wordpress-7-0-7-1.md",
+      "sha256": "047abf46cdee1b480d32d77dbcd43bfa2dc50ace775d92475999a3fd6753a755"
+    },
+    {
+      "id": "docs/hosting/testing/ai-bot-server-analytics.md",
+      "sha256": "6133b7b17207f1d36e7c6171cc39bb99df8a0dfb9bd03c6a06d95ae32b37642e"
+    },
+    {
+      "id": "docs/hosting/testing/browser-domain-boundary.md",
+      "sha256": "d5d7c76ee77259a97b2b899ed92ae2137dd6af5299ef9c34fbf5083ea33d1a06"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-access-device-authorization.md",
+      "sha256": "9d033e4940efd62f4c68cec5dcf661f12a3b8b57e350df9dafc78718e9c39441"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-access-post-quantum-jwt.md",
+      "sha256": "eba1682ef68656f9ef0f32aedd3f3f4be2e3a4336c71d8215ae71c6b7cc6e458"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-agent-billing-controls.md",
+      "sha256": "ef68054634b6848d01bf865825c1775b44de519a1392659fb29799f25e754fae"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-ai-gateway-policies.md",
+      "sha256": "4eb1a10d5f5b3ba6c07f7a2edac59ceee230c775f0fc04f46d20f93e5a1c2eb0"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-api-shield-schema-analytics.md",
+      "sha256": "1072fd5fc3cb02351d89f4a19454efbf461f4e93469828ffb34ab0b08ac04103"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-artifacts-browser.md",
+      "sha256": "79cf4616c14b81da7fc31f7f2aac248d924eca476f7fef25dff165e742d11898"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-basin-sql-benchmark.md",
+      "sha256": "061c521958eefd6fea469f0f5b4480ef752b84274a0dd9e484fa6ceef323a8db"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-cache-purge-2026-11-20.md",
+      "sha256": "00ede338e1d8ba24ceba757b08e535a88deb534adba733a352600f55f6ddb32e"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-cli-migration.md",
+      "sha256": "6aa0a797bf5b24bf9ae8d64ee1deb540d727e1c09c19478d2885576fbf5822da"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-federated-credentials-beta.md",
+      "sha256": "69ab4caa2163776cb10d5f7d42a1af3162cffce8c58cc5874e4765456c4324f6"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-grpc-workers.md",
+      "sha256": "74cdbb566484ed554ff894b09dc7b321ca06b8d6095e32446be751653cca202a"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-multimodal-seo-audit.md",
+      "sha256": "948c9ebaf7473ec97d1b0a4d0087659f4495e55d4bea127b49c1a5267b699187"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-observability-permissions.md",
+      "sha256": "f82d6221e6a4ee747f1df989215782f5c56632ac70aeb937751a0cd7da1e8c22"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-private-s3-origin-signing.md",
+      "sha256": "645affedf9201888cdfa1f659681b74d068df87bf85e464aabb5c186302d9af8"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-r2-bandwidth-limits.md",
+      "sha256": "3315805179daa4773a0de8e5b51d509446339ea4cd32b88af9136afe2689f214"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-r2-custom-domain-api-migration.md",
+      "sha256": "76486dd6cd215607bfe524294dc078edd2ffefe2960832d37a2433522c9eb2ff"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-r2-tiered-cache-incident-2026-11-14.md",
+      "sha256": "3cb56c87f42133a89b93d37d978f1f503769cea3eb9d711663de5795573ff138"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-radar-cve-monitoring.md",
+      "sha256": "14813b94c6f6bded6c580b410a81dcea7a5b46cb583a7b06221d3059924da6c4"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-tunnel-token-rotation.md",
+      "sha256": "30f20ad458be3af5fa2260b6203545c8c2965a3db3c3e5faeebabd1d744e8d00"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-waf-regression-testing.md",
+      "sha256": "4e69a53bbbbeaf736862f540a8490b177c7ea2cb699ae9ddffb29f6b866fa1d2"
+    },
+    {
+      "id": "docs/hosting/testing/cloudflare-workers-fetch-redirect-security.md",
+      "sha256": "93216d8d030a77e4e162507abb553ff0272630e294e0b0f311dad46ce1bac00d"
+    },
+    {
+      "id": "docs/hosting/testing/coolify-preview-load-balancing.md",
+      "sha256": "b3b9814f5a8d03fb92214c93a4e3a7747d5b414f83c955474e6d623a5c75bb2b"
+    },
+    {
+      "id": "docs/hosting/testing/dependency-workspace-security.md",
+      "sha256": "a5e8bcb55334c64a34518718c89b98df57de39dd52ebfbfe05d7b111b299afe8"
+    },
+    {
+      "id": "docs/hosting/testing/github-actions-preview-trust.md",
+      "sha256": "c39ad800b457fda74e97f563cf388d10290619b753f957c629c39193a15bc7d5"
+    },
+    {
+      "id": "docs/hosting/testing/github-actions-workflow-lockfiles.md",
+      "sha256": "0da0d6aff75ad2c048160812851477347c3398548ebf23a9692923944d016f64"
+    },
+    {
+      "id": "docs/hosting/testing/github-ai-scan-php.md",
+      "sha256": "73157833351a9d344be9163782b6b9462c3c74ea235a8fea84a950e85fe6deff"
+    },
+    {
+      "id": "docs/hosting/testing/github-secret-scanning-cloud-credentials-2026.md",
+      "sha256": "6170f522a61a36a007c6689a603a7863f99b9e4ffc8f50193303831ae913d938"
+    },
+    {
+      "id": "docs/hosting/testing/html-minification-security.md",
+      "sha256": "8c8d690f5170cdea538bac0306dfa4b1ccea4e29b70b918058a20cb030c1d87f"
+    },
+    {
+      "id": "docs/hosting/testing/php-spreadsheet-import-security.md",
+      "sha256": "d34cc4083fd734b776da781073d990cd35467544435d71b73fc99c8a31925ba7"
+    },
+    {
+      "id": "docs/hosting/testing/rpki-validator-failure-diagnostics.md",
+      "sha256": "df851bc2bf37afa87656a6894e4d87344aa5538d369d975d35287eb060453182"
+    },
+    {
+      "id": "docs/hosting/testing/s3-migration-verification.md",
+      "sha256": "995684e9ff9170318c513ccb18bbbce6f3579e5ccac00ab5ef5633efdd717f55"
+    },
+    {
+      "id": "docs/hosting/testing/selectel-aish.md",
+      "sha256": "dd2aa6561bf069bd9ff991fece681842a7d0f27774a5c5a53553760a3138fd67"
+    },
+    {
+      "id": "docs/hosting/testing/tls-certificate-chain-readiness.md",
+      "sha256": "415ac094146229523a5625d0ce96edbd6da6fc868e216e8dbd9401fa05b9271e"
+    },
+    {
+      "id": "docs/hosting/testing/vercel-ai-gateway-batch.md",
+      "sha256": "90403c7625dffbf995f2025f9703439fe05d7fdfbcd250d7e6cf4baa664614f5"
+    },
+    {
+      "id": "docs/hosting/testing/vercel-bot-aware-cache.md",
+      "sha256": "ed62b6a683fb21258f09e1fd4b3ab5794fd6a91e1a9c167a55da1362bf7cb802"
+    },
+    {
+      "id": "docs/hosting/testing/vercel-botid-classification.md",
+      "sha256": "674352ba779870372c071e83708ca66152e76cd08bcd44888af9777924daab3d"
+    },
+    {
+      "id": "docs/hosting/testing/vercel-log-export-diagnostics.md",
+      "sha256": "c35b6ccad0f8071bc891e3066c54536891a4b2448967455dbfda93acd9898253"
+    },
+    {
+      "id": "docs/hosting/testing/workerd-cluster-recovery.md",
+      "sha256": "f822e110e1714971f69c4462362f18522861dff50aad4f46a2a1bb1469cc1729"
+    },
+    {
+      "id": "docs/info/ai/agentic-web.md",
+      "sha256": "00ce0e5eb4beb80c405855a6f8633ea95a199a34d46e357555a8280fa90b7b91"
+    },
+    {
+      "id": "docs/info/ai/cloudflare-ai-crawlers.md",
+      "sha256": "511f1cb84955a74b9e9a267fcf0645a013bb321dd0817bbbea29e8ffd33eaa76"
+    },
+    {
+      "id": "docs/info/analytics/cloudflare-precursor-outcome-analytics.md",
+      "sha256": "89a3660e0eef9eeb719809b517b3fc154f786bf2c9fca0c28f8bf1242342d020"
+    },
+    {
+      "id": "docs/info/analytics/cloudflare-zaraz-rum.md",
+      "sha256": "7bcf6f48b0af06bb79ae9c11994eee157b919a43ef11d987d99c1b6228bba726"
+    },
+    {
+      "id": "docs/info/analytics/crux-ad-metrics.md",
+      "sha256": "e83cfbd7e62bb6d519cabc774ed0692e2a440fb7b595af0c8b30bf253da1078e"
+    },
+    {
+      "id": "docs/info/analytics/ga4-multi-source-purchase-deduplication.md",
+      "sha256": "e849e7d4b6ef05758fdcd51e6252a43b50c9adffbd0eec8cc1ec3f9efcea59c7"
+    },
+    {
+      "id": "docs/info/google/404-410-soft-404.md",
+      "sha256": "d92cb2be1cfe8553bd4ceeb365f339f3cb7a47e7d3c2d7aff133b462fc50fa05"
+    },
+    {
+      "id": "docs/info/google/ai-mode-controls.md",
+      "sha256": "3e909daad5a0d71f9ec3d256035f2528b7231ce360a08e86115f8e2fd2cc3b7c"
+    },
+    {
+      "id": "docs/info/google/ai-mode.md",
+      "sha256": "3fa52ea36c75502b493044779d5209ef5328150dc2d0caac4d5a42cbf55e5044"
+    },
+    {
+      "id": "docs/info/google/business-profile-notifications-api.md",
+      "sha256": "3935628634c980b933be8e09979ccea8bbda4e050f615d7be749f3ad2d59cefa"
+    },
+    {
+      "id": "docs/info/google/core-update-recovery.md",
+      "sha256": "a2fb2ededb973f1b5c31dac39febe48c1116014e33a7eeb4e7ceed076995654e"
+    },
+    {
+      "id": "docs/info/google/developer-knowledge-api.md",
+      "sha256": "d845cf97722f44b48e0c01355a89077079f954375dade9eb8e2a26c325249c26"
+    },
+    {
+      "id": "docs/info/google/favicon-in-search.md",
+      "sha256": "e5f6dd3f84d04bbf4d8ced6710dfacbb099238b57e6b43794e243511695c8fc6"
+    },
+    {
+      "id": "docs/info/google/google-cloudvertexbot.md",
+      "sha256": "59f1ac31e03a66eb84dbcfda4517bfb2fdb6e2e2d5741015f7978933c1f5e650"
+    },
+    {
+      "id": "docs/info/google/google-crawlers.md",
+      "sha256": "4578ca882fb52c21abb06d5d7a9c8f83a68b3dab273e0d3dd28c55b779e8976f"
+    },
+    {
+      "id": "docs/info/google/multilingual-search.md",
+      "sha256": "6f13c7370409ad16bae3498c36969dbc66fd28b34fbc61531e7556786a318265"
+    },
+    {
+      "id": "docs/info/google/review-snippet.md",
+      "sha256": "a296f4be3e145ba9ef31457f15105415a882aa7d306b84b77b769f001deb04d6"
+    },
+    {
+      "id": "docs/info/google/robots-txt-error-handling.md",
+      "sha256": "e3e9f1d9d1bb6a62519a8378b0aa38c86f4b4f561dbb8e874f3090e100b938d8"
+    },
+    {
+      "id": "docs/info/google/search-console-2026.md",
+      "sha256": "1ec5b4cb14256ab4f04d39a453ed4cfe5d5f167bb29c7c6a17a88f44319daa3a"
+    },
+    {
+      "id": "docs/info/google/search-ranking-updates-2027.md",
+      "sha256": "e4e2bd3bdda5e159e7af8d2b79e77bcc17e24c966b8079049b65bfb98a83cbf5"
+    },
+    {
+      "id": "docs/info/google/site-reputation-abuse-eea-2026.md",
+      "sha256": "e0996892ad0a6be9abcb09cde2d5d0224866c7b55c41cf81ba93658743743446"
+    },
+    {
+      "id": "docs/info/google/sitemap-validation.md",
+      "sha256": "0537fa03d0f2eae95e1f5abe3ef9ea5e8cc7179628498cb96b160c5ccefc0c57"
+    },
+    {
+      "id": "docs/info/google/ugc-fresh-data-program.md",
+      "sha256": "5a32c6e74c8eaa5d7c99016a829db0e65399bafb40ee1f6c4749aa6d64ae7d46"
+    },
+    {
+      "id": "docs/info/network/speedtest-tools.md",
+      "sha256": "71613e23eeb1906878603bbd77ce577f786372e31c08cab0fe6ea6f2d78d260a"
+    },
+    {
+      "id": "docs/info/sanctions/google/2023-10-core-update.md",
+      "sha256": "9c6d8ad0684e01a7dbfd01e3b6bb8da1b35263274a28e250239f02cccfc42004"
+    },
+    {
+      "id": "docs/info/sanctions/google/mobilegeddon.md",
+      "sha256": "8d4aea79c74f5a2b211abb8de7d3103561569f84996ed9e74340c27765e63d9d"
+    },
+    {
+      "id": "docs/info/sanctions/google/pigeon.md",
+      "sha256": "f47235e05a7f7b25935f974aada8768af02045715eca9e4d66c8d8d28ef19e72"
+    },
+    {
+      "id": "docs/info/sanctions/yandex/lot-ads.md",
+      "sha256": "96401667a06bf8e6a104fa4546f7a6b6eef9e3fa273b2bdc27ce6ac131c04471"
+    },
+    {
+      "id": "docs/info/sanctions/yandex/minusinsk.md",
+      "sha256": "9a6f0291a946be8c93d6bdcf249c147182f8a83a3aac8d392efddc7ba0f3eeb6"
+    },
+    {
+      "id": "docs/info/search_optimization/canonicalization.md",
+      "sha256": "28e445cc72256454b998db1b8d0461bf9b00bb0b25a7d4454036fea4bbd049d9"
+    },
+    {
+      "id": "docs/info/search_optimization/semantic-core.md",
+      "sha256": "3c8118d673897c424a314aa2af3a1a87009ff8fe61090958c053312f2b91dfcc"
+    },
+    {
+      "id": "docs/info/yandex/yandex-commerce-protocol.md",
+      "sha256": "abf1be725df9882e26f8e231710856de9e45a23cb44b0b3969ce35aee3b0a0e9"
+    },
+    {
+      "id": "docs/info/yandex/yandexbot-crawl-disruption-2026.md",
+      "sha256": "d3188e39b394b54bfa9d44696ea674b3f790421e408e6ddf1362e88193a77f08"
+    }
+  ]
+}

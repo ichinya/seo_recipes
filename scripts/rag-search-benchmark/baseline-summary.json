@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "source_revision": "21653a97fb41c45a22f35addc8d50ef1da803cee",
+  "corpus_digest": "ab0be60a004207320ea8196ec010e5b1e5e3a20cdde7c234f8070299c325f538",
+  "query_set_digest": "7ac5f51c61090bb8b542aeacffdaae18f9d9f59fdbcc25972ca60e801aa22e1d",
+  "method": "bm25-stdlib-v1",
+  "judgment_status": "editorial_seed_incomplete",
+  "documents": 100,
+  "queries": 50,
+  "missing_queries": [],
+  "metrics": {
+    "recall@10": 0.94,
+    "mrr@10": 0.8533333333333333,
+    "ndcg@10": 0.8754543092421645,
+    "judged_fraction@10": 0.094
+  },
+  "observed_on": "2027-01-01",
+  "python": "3.12.16",
+  "platform": "Linux x86_64",
+  "local_query_latency_ms": {
+    "p50_nearest_rank": 0.15756800007693528,
+    "p95_nearest_rank": 0.2637680001953413
+  },
+  "latency_scope": "50 sequential single queries on a warm in-memory local index; excludes source reading and index building; one run, not a capacity measurement",
+  "model_calls": 0,
+  "remote_requests": 0,
+  "model_evaluation": "NOTRUN"
+}
