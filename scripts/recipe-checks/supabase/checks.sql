@@ -1,7 +1,8 @@
 -- Fail on the wrong SQLSTATE, cardinality, IDs, total state or effective role.
 CREATE FUNCTION lab.check_case(
     label text, as_role name, actor text, rls boolean, statement text,
-    wanted_state text, wanted_ids int[], wanted_rows text
+    wanted_state text, wanted_ids int[], wanted_rows text,
+    write_only boolean DEFAULT false, wanted_count bigint DEFAULT NULL
 ) RETURNS void LANGUAGE plpgsql SECURITY INVOKER AS $$
 DECLARE
     actual_state text := '00000';
@@ -15,9 +16,15 @@ BEGIN
         RAISE EXCEPTION 'role or RLS mismatch in %', label;
     END IF;
     BEGIN
-        EXECUTE 'WITH changed AS (' || statement || ')
-                 SELECT count(*), coalesce(array_agg(id ORDER BY id), ARRAY[]::int[]) FROM changed'
-            INTO affected, ids;
+        IF write_only THEN
+            EXECUTE statement;
+            GET DIAGNOSTICS affected = ROW_COUNT;
+        ELSE
+            wanted_count := cardinality(wanted_ids);
+            EXECUTE 'WITH changed AS (' || statement || ')
+                     SELECT count(*), coalesce(array_agg(id ORDER BY id), ARRAY[]::int[]) FROM changed'
+                INTO affected, ids;
+        END IF;
     EXCEPTION WHEN insufficient_privilege THEN
         actual_state := SQLSTATE;
     END;
@@ -25,13 +32,13 @@ BEGIN
     SELECT string_agg(concat_ws('/', id, tenant, title, internal_note), ',' ORDER BY id)
         INTO snapshot FROM lab.pages;
     IF actual_state <> wanted_state OR ids IS DISTINCT FROM wanted_ids OR
-       affected IS DISTINCT FROM cardinality(wanted_ids) OR snapshot IS DISTINCT FROM wanted_rows THEN
+       affected IS DISTINCT FROM wanted_count OR snapshot IS DISTINCT FROM wanted_rows THEN
         RAISE EXCEPTION 'case % failed (state %, count %, IDs %, snapshot match %)',
             label, actual_state, affected, ids, snapshot IS NOT DISTINCT FROM wanted_rows;
     END IF;
     RAISE NOTICE 'ok %', label;
 END $$;
-REVOKE ALL ON FUNCTION lab.check_case(text,name,text,boolean,text,text,int[],text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION lab.check_case(text,name,text,boolean,text,text,int[],text,boolean,bigint) FROM PUBLIC;
 
 \set base '1/a/alpha/internal,2/b/beta/internal'
 \set all_rows 'SELECT id FROM lab.pages'
@@ -81,6 +88,24 @@ SELECT lab.check_case('other delete','authenticated','stranger-b',true,:'remove_
 SELECT lab.check_case('other insert','authenticated','stranger-b',true,:'insert_a','42501',NULL,:'base');
 SELECT lab.check_case('move tenant','authenticated','member-a',true,
     'UPDATE lab.pages SET tenant=''b'' WHERE id=1 RETURNING id','42501',NULL,:'base');
+
+-- A SELECT policy could reject the new row even with a permissive WITH CHECK.
+-- Do not read target columns here. UPDATE USING selects the member's one row.
+SELECT lab.check_case('foreign insert without returning','authenticated','member-a',true,
+    'INSERT INTO lab.pages(id,tenant,title) VALUES (3,''b'',''new'')','42501',NULL,:'base',
+    write_only => true);
+SELECT lab.check_case('tenant move without returning','authenticated','member-a',true,
+    'UPDATE lab.pages SET tenant=''b''','42501',NULL,:'base', write_only => true);
+
+SAVEPOINT write_controls;
+SELECT lab.check_case('own update without returning','authenticated','member-a',true,
+    'UPDATE lab.pages SET tenant=''a'', title=''edited''','00000',NULL,'1/a/edited/internal,2/b/beta/internal',
+    write_only => true, wanted_count => 1);
+SELECT lab.check_case('own insert without returning','authenticated','member-a',true,
+    'INSERT INTO lab.pages(id,tenant,title) VALUES (3,''a'',''new'')','00000',NULL,
+    '1/a/edited/internal,2/b/beta/internal,3/a/new/internal', write_only => true, wanted_count => 1);
+ROLLBACK TO write_controls;
+
 SELECT lab.check_case('own insert','authenticated','member-a',true,:'insert_a','00000','{3}',
     '1/a/alpha/internal,2/b/beta/internal,3/a/new/internal');
 SELECT lab.check_case('own update','authenticated','member-a',true,:'change_a','00000','{1}',

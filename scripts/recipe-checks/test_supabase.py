@@ -68,7 +68,17 @@ def check_channel(trace):
     delivered = trace.get('delivered')
     if not isinstance(delivered, list) or not delivered or delivered != ids[:len(delivered)]:
         raise ValueError('unexpected delivery')
-    last = max(t for key, t in probes if key in delivered)
+    # A probe can be sent before revocation takes effect but arrive after the cutoff.
+    received = trace.get('received_ms')
+    if not isinstance(received, dict) or set(received) != set(delivered):
+        raise ValueError('missing or unexpected receipt')
+    sent = dict(probes)
+    last = None
+    for key in delivered:
+        at = received[key]
+        if type(at) is not int or at < sent[key] or (last is not None and at < last):
+            raise ValueError('invalid receipt time')
+        last = at
     cut = trace.get('boundary_ms')
     deadline = trace.get('deadline_ms')
     if (type(cut) is not int or type(deadline) is not int or not 0 < cut <= 100
@@ -113,23 +123,55 @@ class SupabaseContracts(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check_write(case, receipt | mutation)
 
-    def test_revoke(self):
-        self.assertEqual(check_channel(None), 'NOTRUN')
+    @staticmethod
+    def channel_trace():
         rights = {name: dict.fromkeys(ACTIONS, name == 'member-a')
                   for name in ('member-a', 'stranger-b', 'anon')}
         rights['reader-a'] = dict(broadcast_send=False, broadcast_receive=True,
                                   presence_track=False, presence_receive=True)
-        trace = dict(topic='room-a', rights=rights, private=True, public_enabled=False,
-                     boundary='new_jwt', boundary_ms=80, reevaluated=True, deadline_ms=100,
-                     probes=[['before', -1], ['queued', 20], ['after', 100], ['late', 300]],
-                     control=['before', 'queued', 'after', 'late'], delivered=['before', 'queued'])
+        return dict(topic='room-a', rights=rights, private=True, public_enabled=False,
+                    boundary='new_jwt', boundary_ms=80, reevaluated=True, deadline_ms=100,
+                    probes=[['before', -1], ['queued', 20], ['after', 100], ['late', 300]],
+                    control=['before', 'queued', 'after', 'late'], delivered=['before', 'queued'],
+                    received_ms={'before': -1, 'queued': 45})
+
+    def test_revoke(self):
+        self.assertEqual(check_channel(None), 'NOTRUN')
+        trace = self.channel_trace()
+        rights = trace['rights']
         for boundary in ('new_jwt', 'rejoin', 'expiry'):
-            self.assertEqual(check_channel(trace | dict(boundary=boundary, disconnected=True)), 20)
-        self.assertEqual(check_channel(trace | dict(delivered=['before'])), 0)
+            self.assertEqual(check_channel(trace | dict(boundary=boundary, disconnected=True)), 45)
+        self.assertEqual(check_channel(trace | dict(delivered=['before'], received_ms={'before': -1})), 0)
         for mutation in [dict(topic='room-b'), dict(private=False), dict(public_enabled=True),
                          dict(boundary='expiry', disconnected=False), dict(reevaluated=False),
                          dict(boundary_ms=20), dict(deadline_ms=15), dict(control=['before']),
-                         dict(delivered=[]), dict(delivered=['before', 'queued', 'after']),
+                         dict(delivered=[]), dict(delivered=['before', 'queued', 'after'],
+                                                  received_ms={'before': -1, 'queued': 45, 'after': 100}),
                          dict(rights=rights | {'stranger-b': rights['member-a']})]:
             with self.assertRaises(ValueError):
                 check_channel(trace | mutation)
+
+    def test_receipt_cutoff(self):
+        trace = self.channel_trace()
+        # Same send at +20 ms, different receive times and independent application deadline.
+        for boundary, deadline in [(80, 100), (100, 80)]:
+            sample = trace | dict(boundary_ms=boundary, deadline_ms=deadline)
+            for timestamp in (20, 45, 79):
+                self.assertEqual(check_channel(sample | dict(received_ms={'before': -1, 'queued': timestamp})),
+                                 timestamp)
+            for timestamp in (80, 81, 120):
+                with self.subTest(boundary=boundary, deadline=deadline, received=timestamp):
+                    with self.assertRaisesRegex(ValueError, 'delivery after cutoff'):
+                        check_channel(sample | dict(received_ms={'before': -1, 'queued': timestamp}))
+
+    def test_receipt_evidence(self):
+        trace = self.channel_trace()
+        del trace['received_ms']
+        with self.assertRaises(ValueError):
+            check_channel(trace)
+        for receipts in (None, [], {'before': -1}, {'queued': 45},
+                         {'before': -1, 'queued': 45, 'unknown': 50},
+                         {'before': -1, 'queued': 19}, {'before': 50, 'queued': 45},
+                         {'before': True, 'queued': 45}, {'before': -1, 'queued': '45'}):
+            with self.subTest(receipts=receipts), self.assertRaises(ValueError):
+                check_channel(trace | dict(received_ms=receipts))
