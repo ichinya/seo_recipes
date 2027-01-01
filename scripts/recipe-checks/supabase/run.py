@@ -35,7 +35,7 @@ def main():
     sql = "BEGIN;\nSHOW server_version_num;\n" + migration + '\n' + checks + "\nROLLBACK;\n"
     result = run(sql)
     passed = [line for line in result.stderr.splitlines() if 'NOTICE:  ok ' in line]
-    if result.returncode or result.stdout.strip() != '180007' or len(passed) != 31:
+    if result.returncode or result.stdout.strip() != '180007' or len(passed) != 32:
         raise SystemExit('PostgreSQL 18.7 or SQL checks failed:\n' + result.stdout + result.stderr)
     # A second permissive policy can widen the original one. Require a specific failure.
     require_failure(sql, 'CREATE POLICY too_wide ON lab.pages FOR SELECT TO authenticated USING (true);',
@@ -47,11 +47,13 @@ def main():
                     'case foreign insert without returning failed (state 00000, count 1, IDs <NULL>, snapshot match f)')
     require_failure(sql, 'ALTER POLICY edit ON lab.pages WITH CHECK (true);',
                     'case tenant move without returning failed (state 00000, count 1, IDs <NULL>, snapshot match f)')
+    require_failure(sql, 'ALTER POLICY remove ON lab.pages USING (true);',
+                    'case delete without returning failed (state 00000, count 2, IDs <NULL>, snapshot match f)')
     print(json.dumps(dict(postgres='18.7', image=IMAGE, sql_cases=len(passed),
                           migration_sha256=sha256(migration.encode()).hexdigest(),
                           checks_sha256=sha256(checks.encode()).hexdigest(),
                           permissive_policy='rejected', wrong_tenant='rejected',
-                          permissive_insert='rejected', permissive_update='rejected',
+                          permissive_insert='rejected', permissive_update='rejected', permissive_delete='rejected',
                           supabase_api='NOTRUN', realtime='NOTRUN')))
 
 

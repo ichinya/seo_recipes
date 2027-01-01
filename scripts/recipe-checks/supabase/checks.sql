@@ -106,6 +106,12 @@ SELECT lab.check_case('own insert without returning','authenticated','member-a',
     '1/a/edited/internal,2/b/beta/internal,3/a/new/internal', write_only => true, wanted_count => 1);
 ROLLBACK TO write_controls;
 
+-- Reading id in WHERE or RETURNING would also apply SELECT and could hide a broad DELETE policy.
+SAVEPOINT delete_control;
+SELECT lab.check_case('delete without returning','authenticated','member-a',true,
+    'DELETE FROM lab.pages','00000',NULL,'2/b/beta/internal', write_only => true, wanted_count => 1);
+ROLLBACK TO delete_control;
+
 SELECT lab.check_case('own insert','authenticated','member-a',true,:'insert_a','00000','{3}',
     '1/a/alpha/internal,2/b/beta/internal,3/a/new/internal');
 SELECT lab.check_case('own update','authenticated','member-a',true,:'change_a','00000','{1}',
