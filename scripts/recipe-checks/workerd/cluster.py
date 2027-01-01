@@ -44,22 +44,26 @@ def stop(proc):
 def run(binary, tmp, stack):
     logging.getLogger('werkzeug').setLevel(logging.ERROR)
     app = create_backend_app('s3')
-    state = {'requests': 0, 'unavailable':False, 'rejected':0}
+    state = {'requests': 0, 'unavailable':set(), 'rejected':[0,0,0]}
 
-    def storage(env, start_response):
+    def storage(index, env, start_response):
         state['requests'] += 1
-        if state['unavailable']:
-            state['rejected'] += 1
+        if index in state['unavailable']:
+            state['rejected'][index] += 1
             start_response('503 Service Unavailable', [('Content-Type','application/xml')])
             return [b'<Error><Code>ServiceUnavailable</Code></Error>']
         return app(env, start_response)
 
-    server = make_server(HOST, 0, storage)
-    stack.callback(server.server_close)
-    Thread(target=server.serve_forever, daemon=True).start()
-    stack.callback(server.shutdown)
-    endpoint = f'http://{HOST}:{server.server_port}'
-    s3 = boto3.client('s3', region_name='us-east-1', endpoint_url=endpoint,
+    def endpoint(index):
+        server = make_server(HOST, 0, lambda environ, respond: storage(index, environ, respond))
+        stack.callback(server.server_close)
+        Thread(target=server.serve_forever, daemon=True).start()
+        stack.callback(server.shutdown)
+        return f'http://{HOST}:{server.server_port}'
+
+    # One shared store. Separate listeners let us fail only one node's path to it.
+    endpoints = [endpoint(i) for i in range(3)] if '--owner-outage' in sys.argv else [endpoint(0)] * 3
+    s3 = boto3.client('s3', region_name='us-east-1', endpoint_url=endpoints[0],
                       aws_access_key_id='example', aws_secret_access_key='example')
     stack.callback(s3.close)
     s3.create_bucket(Bucket=BUCKET)
@@ -75,7 +79,7 @@ def run(binary, tmp, stack):
     env = {k:v for k,v in os.environ.items() if k.upper() in
            ('PATH', 'SYSTEMROOT', 'WINDIR', 'TEMP', 'TMP', 'SYSTEMDRIVE', 'LANG')}
     env.update(AWS_REGION='us-east-1', AWS_ACCESS_KEY_ID='example',
-               AWS_SECRET_ACCESS_KEY='example', AWS_ENDPOINT_URL_S3=endpoint,
+               AWS_SECRET_ACCESS_KEY='example',
                AWS_VIRTUAL_HOSTED_STYLE_REQUEST='false', AWS_EC2_METADATA_DISABLED='true',
                WORKERD_CLUSTER_KEY=secrets.token_hex(32),
                WORKERD_CLUSTER_BUCKET=f's3://{BUCKET}/demo')
@@ -100,7 +104,7 @@ def run(binary, tmp, stack):
                '--socket-addr', f'http={HOST}:{http[index]}',
                '--cluster-addr', f'{HOST}:{cluster[index]}',
                '--data-dir', str(folder / 'data')]
-        proc = Popen(cmd, cwd=folder, env=env)
+        proc = Popen(cmd, cwd=folder, env=env | {'AWS_ENDPOINT_URL_S3': endpoints[index]})
         stack.callback(stop, proc)
         deadline = monotonic() + 12
         while monotonic() < deadline and proc.poll() is None:
@@ -156,14 +160,17 @@ def run(binary, tmp, stack):
         assert receipts(i % 3) == expected
         samples.append((monotonic()-start_time)*1000)
     outage = None
-    if '--storage-outage' in sys.argv:
-        state['unavailable'] = True
+    if '--storage-outage' in sys.argv or '--owner-outage' in sys.argv:
+        target = executor(range(3)) if '--owner-outage' in sys.argv else None
+        state['unavailable'] = {target} if target is not None else set(range(3))
         try:
-            ack = write(2,'fourth')
+            ack = write(2 if target is None else target,'fourth')
         except (OSError, RuntimeError):
             ack = None
         finally:
-            state['unavailable'] = False
+            state['unavailable'].clear()
+        if not sum(state['rejected']):
+            raise RuntimeError('No failed storage request observed')
         restored = monotonic()
         deadline = restored + 35
         restarted = {}
@@ -199,7 +206,8 @@ def run(binary, tmp, stack):
                 if monotonic()>deadline:
                     raise
                 sleep(.4)
-        outage = dict(rejected=state['rejected'], ack=ack, rows_before_retry=rows_before_retry,
+        outage = dict(target='all' if target is None else target, rejected=sum(state['rejected']),
+                      ack=ack, rows_before_retry=rows_before_retry,
                       restarted_exit_codes=restarted, seconds_to_verify=round(monotonic()-restored, 3))
     restore = None
     if '--restore' in sys.argv:
@@ -232,5 +240,7 @@ def run(binary, tmp, stack):
 
 
 if __name__ == '__main__':
+    if '--storage-outage' in sys.argv and '--owner-outage' in sys.argv:
+        raise SystemExit('Choose either --storage-outage or --owner-outage')
     with TemporaryDirectory() as temp, ExitStack() as cleanup:
         print(json.dumps(run(str(Path(sys.argv[1]).resolve()), Path(temp), cleanup)))

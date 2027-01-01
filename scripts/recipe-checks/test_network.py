@@ -123,8 +123,20 @@ def check_spend(state, limits, spend_cents, bucket, window, revision, *, matchin
                 spend_cents=spend_cents, cap_cents=cap, threshold=threshold, delivery='NOTRUN')
 
 
+def record_notice(inbox, notice):
+    """Local normalized envelope after authentication. No provider payloads."""
+    if notice.get('threshold') is None:
+        return 'no-event'
+    key = tuple(notice[k] for k in ('policy', 'bucket', 'window', 'threshold'))
+    if key in inbox:
+        return 'duplicate' if inbox[key] == notice else 'review'
+    inbox[key] = notice.copy()
+    return 'recorded'
+
+
 def connector(expected, evidence, *, now, max_age=30):
-    if not expected or set(evidence)!=set(expected):
+    if (not expected or set(evidence)!=set(expected) or type(now) is not int
+            or type(max_age) is not int or max_age < 0):
         return 'unknown'
     for replica, generation in expected.items():
         row = evidence[replica]
@@ -375,6 +387,20 @@ class Network(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_spend({}, limits + [('tie', 10000, [90])], 8500, 'team', '2026-12-29', 'v1')
 
+    def test_spend_notice_replay(self):
+        state, inbox = {}, {}
+        def capture(percent, window):
+            return check_spend(state, [('a', 100, [50, 80])], percent, 'team', window, 'v1')
+        self.assertEqual(record_notice(inbox, capture(49, 1)), 'no-event')
+        earlier, later = capture(50, 1), capture(80, 1)
+        self.assertEqual(record_notice(inbox, later), 'recorded')
+        self.assertEqual(record_notice(inbox, earlier), 'recorded')
+        self.assertEqual(record_notice(inbox, earlier.copy()), 'duplicate')
+        self.assertEqual(record_notice(inbox, earlier | dict(spend_cents=51)), 'review')
+        self.assertEqual(record_notice(inbox, capture(50, 2)), 'recorded')
+        self.assertEqual(len(inbox), 3)
+        self.assertEqual({row['delivery'] for row in inbox.values()}, {'NOTRUN'})
+
     def test_replicas(self):
         expected={'one':2,'two':1}
         def sample(replica, transport):
@@ -396,6 +422,19 @@ class Network(unittest.TestCase):
             self.assertEqual(check(a | dict(gauge=a['gauge'] | change)), 'unknown')
         for change in [{'key_exchange':None},{'signature_algorithm':'unknown'}]:
             self.assertEqual(check(second=b | dict(gauge=b['gauge'] | change)),'review')
+        # A warm registration can reuse a slot. An HTTP success cannot certify the new session.
+        warm = a | dict(registered_at=95)
+        self.assertEqual(check(warm), 'unknown')
+        warm['gauge'] = a['gauge'] | dict(registered_at=95, sampled_at=96)
+        self.assertEqual(check(warm), 'observed-profile-only')
+        expected['one'] = 3
+        self.assertEqual(check(warm), 'unknown')
+        cold = warm | dict(generation=3, bootstrap='unavailable',
+                           gauge=warm['gauge'] | dict(generation=3))
+        self.assertEqual(check(cold), 'unknown')
+        self.assertEqual(check(cold | dict(bootstrap='ready')), 'observed-profile-only')
+        for invalid in [True, float('nan'), None]:
+            self.assertEqual(connector({'two':1}, {'two':b}, now=invalid), 'unknown')
 
     def test_path(self):
         base=dict(egress='test',expected='test',status=200,marker=True,dns=True,tls=True)
@@ -426,7 +465,7 @@ class Network(unittest.TestCase):
                              ({'identity':False},'identity'),({'negotiated':False},'negotiated')]:
             self.assertEqual(vpn(dict(network=True,identity=True,negotiated=True)|change),state)
 
-    def test_prerender(self):
+    def prerender_rule(self):
         config = json.loads(Path(__file__).with_name('vercel-cache.json').read_text(encoding='utf-8'))
         self.assertEqual(config['version'], 3)
         rules = config['afterCacheBypass']
@@ -441,6 +480,10 @@ class Network(unittest.TestCase):
                 return bool(re.search(check['re'], value, re.IGNORECASE))
             return value.casefold() == check['eq'].casefold()
 
+        return lambda headers: any(all(matches(p, headers) for p in rule['hasAll']) for rule in rules)
+
+    def test_prerender(self):
+        bypass = self.prerender_rule()
         hits = []
         for route in ['prerender', 'api', 'ssr']:
             for ua in ['FixtureBot/1.0', 'fixturebot/1.0', 'ordinary']:
@@ -450,12 +493,50 @@ class Network(unittest.TestCase):
                             'request.header': {'User-Agent': ua, 'x-next-prelude-metadata': '0'},
                             'cache.response.header': {'x-next-prelude-metadata': marker},
                         }
-                        if route == 'prerender' and cached and any(
-                                all(matches(p, headers) for p in rule['hasAll']) for rule in rules):
+                        if route == 'prerender' and cached and bypass(headers):
                             hits.append((route, ua, cached, marker))
         self.assertEqual(hits, [('prerender', ua, cached, '0')
                                 for ua in ('FixtureBot/1.0', 'fixturebot/1.0')
                                 for cached in ('fresh', 'stale')])
+
+    def test_prerender_http(self):
+        bypass = self.prerender_rule()
+        cache, rendered = {}, []
+
+        class Preview(Fixture):
+            def do_GET(self):
+                marker = cache.get(self.path)
+                state = 'HIT'
+                if marker is None:
+                    state = 'MISS'
+                    cache[self.path] = '0' if self.path == '/partial' else '1'
+                elif bypass({'request.header': self.headers,
+                             'cache.response.header': {'x-next-prelude-metadata': marker}}):
+                    state = 'BYPASS'
+                if state != 'HIT':
+                    rendered.append(self.path)
+                self.send_response(200)
+                self.send_header('X-Fixture-Cache', state)
+                self.end_headers()
+
+        with HTTPServer(('127.0.0.1', 0), Preview) as server:
+            thread = Thread(target=server.serve_forever, args=(.02,), daemon=True)
+            thread.start()
+            try:
+                for path, last in [('/partial', 'BYPASS'), ('/complete', 'HIT')]:
+                    for ua, expected in [('ordinary','MISS'), ('ordinary','HIT'), ('FixtureBot',last)]:
+                        conn = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
+                        try:
+                            conn.request('GET', path, headers={'User-Agent':ua, 'x-next-prelude-metadata':'0'})
+                            result = conn.getresponse()
+                            result.read()
+                            self.assertEqual((result.status, result.getheader('X-Fixture-Cache')), (200, expected))
+                        finally:
+                            conn.close()
+            finally:
+                server.shutdown()
+                thread.join(2)
+        self.assertEqual(rendered, ['/partial','/partial','/complete'])
 
     def test_prerender_semantics(self):
         # Only the controlled, well-formed XHTML below. Do not parse arbitrary pages as XML.

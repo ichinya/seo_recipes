@@ -39,7 +39,9 @@ def delivery(rows):
     for row in rows:
         if row['source'] != 'hosted':
             continue
-        key = row['request']
+        key = row.get('request')
+        if not isinstance(key, str) or not key.strip():
+            raise ValueError('stable request ID required')
         status, size = row.get('status'), row.get('bytes')
         value = row['variant'], status, size
         if key in seen:
@@ -59,6 +61,17 @@ def delivery(rows):
             groups[f'{status//100}xx'] += 1
             groups['error_' + row['variant']] += 1
     return dict(groups)
+
+
+def compare_usage(report, units, *, same_scope):
+    """Same account, UTC interval and delivery metric. Never infer a price."""
+    if same_scope is not True or type(units) is not int or units < 0:
+        return 'unknown'
+    low = report.get('eligible', 0)
+    high = low + report.get('unknown', 0)
+    if not low <= units <= high:
+        return 'review'
+    return 'matched' if low == high else 'unknown'
 
 
 def image_corpus():
@@ -139,6 +152,20 @@ class Reports(unittest.TestCase):
         with self.assertRaises(ValueError):
             delivery(rows + [dict(rows[0], bytes=5000)])
         self.assertEqual(delivery([dict(rows[0], status='200')]), dict(requests=1, unknown=1))
+
+    def test_delivery_usage_window(self):
+        sample = dict(request='1', source='hosted', status=200, bytes=1025, variant='small')
+        for bad in (None, '', '  ', 1):
+            with self.assertRaises(ValueError):
+                delivery([dict(sample, request=bad)])
+        exact = delivery([sample, sample])
+        bounded = delivery([sample, dict(sample, request='2', bytes=None)])
+        self.assertEqual(compare_usage(exact, 1, same_scope=True), 'matched')
+        for value in (None, True, 1.0, -1):
+            self.assertEqual(compare_usage(exact, value, same_scope=True), 'unknown')
+        self.assertEqual(compare_usage(exact, 1, same_scope=False), 'unknown')
+        for count, result in enumerate(['review', 'unknown', 'unknown', 'review']):
+            self.assertEqual(compare_usage(bounded, count, same_scope=True), result)
 
     def test_search_console(self):
         totals = (12, 300)

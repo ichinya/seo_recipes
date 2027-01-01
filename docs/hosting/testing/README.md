@@ -11,7 +11,8 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 
 ## Практические проверки января 2027 года
 
-- [Selectel Token Factory — поиск по статьям](./selectel-token-factory-rag-search.md): 100 публичных документов, 50 черновых запросов, локальный BM25 и план сравнения embeddings/reranker по качеству, задержкам и расходам.
+- [Selectel Token Factory — поиск по статьям](./selectel-token-factory-rag-search.md) — 100 публичных документов, 50 черновых запросов, локальный BM25 и план сравнения моделей по качеству, задержкам и расходам.
+- [RLS в PostgreSQL и доступ к каналам Supabase](./supabase-rls-realtime.md)
 
 ## Практические проверки декабря 2026 года
 
