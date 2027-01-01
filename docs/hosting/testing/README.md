@@ -12,6 +12,7 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 ## Практические проверки января 2027 года
 
 - [RLS в PostgreSQL и доступ к каналам Supabase](./supabase-rls-realtime.md)
+- [Как проверить сохранение настроек и отмену сборки в Dokploy](./dokploy-configuration-lifecycle.md)
 
 ## Практические проверки декабря 2026 года
 
