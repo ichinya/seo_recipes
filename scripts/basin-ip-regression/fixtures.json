@@ -1,0 +1,301 @@
+[
+  {
+    "event_id": "private-10",
+    "client_ip": "10.1.2.3",
+    "expected": {
+      "ip_version": 4,
+      "is_ipv4": true,
+      "is_ipv6": false,
+      "ip_is_private": true,
+      "ip_normalize": "10.1.2.3",
+      "in_v4": true,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "private-172-low",
+    "client_ip": "172.16.0.0",
+    "expected": {
+      "ip_version": 4,
+      "is_ipv4": true,
+      "is_ipv6": false,
+      "ip_is_private": true,
+      "ip_normalize": "172.16.0.0",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "private-172-high",
+    "client_ip": "172.31.255.255",
+    "expected": {
+      "ip_version": 4,
+      "is_ipv4": true,
+      "is_ipv6": false,
+      "ip_is_private": true,
+      "ip_normalize": "172.31.255.255",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "private-192",
+    "client_ip": "192.168.10.2",
+    "expected": {
+      "ip_version": 4,
+      "is_ipv4": true,
+      "is_ipv6": false,
+      "ip_is_private": true,
+      "ip_normalize": "192.168.10.2",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "outside-172",
+    "client_ip": "172.32.0.0",
+    "expected": {
+      "ip_version": 4,
+      "is_ipv4": true,
+      "is_ipv6": false,
+      "ip_is_private": false,
+      "ip_normalize": "172.32.0.0",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "loopback-v4",
+    "client_ip": "127.0.0.1",
+    "expected": {
+      "ip_version": 4,
+      "is_ipv4": true,
+      "is_ipv6": false,
+      "ip_is_private": false,
+      "ip_normalize": "127.0.0.1",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "linklocal-v4",
+    "client_ip": "169.254.1.1",
+    "expected": {
+      "ip_version": 4,
+      "is_ipv4": true,
+      "is_ipv6": false,
+      "ip_is_private": false,
+      "ip_normalize": "169.254.1.1",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "shared-v4",
+    "client_ip": "100.64.0.1",
+    "expected": {
+      "ip_version": 4,
+      "is_ipv4": true,
+      "is_ipv6": false,
+      "ip_is_private": false,
+      "ip_normalize": "100.64.0.1",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "documentation-v4",
+    "client_ip": "192.0.2.1",
+    "expected": {
+      "ip_version": 4,
+      "is_ipv4": true,
+      "is_ipv6": false,
+      "ip_is_private": false,
+      "ip_normalize": "192.0.2.1",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "unspecified-v4",
+    "client_ip": "0.0.0.0",
+    "expected": {
+      "ip_version": 4,
+      "is_ipv4": true,
+      "is_ipv6": false,
+      "ip_is_private": false,
+      "ip_normalize": "0.0.0.0",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "broadcast-v4",
+    "client_ip": "255.255.255.255",
+    "expected": {
+      "ip_version": 4,
+      "is_ipv4": true,
+      "is_ipv6": false,
+      "ip_is_private": false,
+      "ip_normalize": "255.255.255.255",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "multicast-v4",
+    "client_ip": "224.0.0.1",
+    "expected": {
+      "ip_version": 4,
+      "is_ipv4": true,
+      "is_ipv6": false,
+      "ip_is_private": false,
+      "ip_normalize": "224.0.0.1",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "documentation-v6-expanded",
+    "client_ip": "2001:0DB8:0:0:0:0:0:1",
+    "expected": {
+      "ip_version": 6,
+      "is_ipv4": false,
+      "is_ipv6": true,
+      "ip_is_private": false,
+      "ip_normalize": "2001:db8::1",
+      "in_v4": false,
+      "in_v6": true
+    }
+  },
+  {
+    "event_id": "documentation-v6-short",
+    "client_ip": "2001:db8::1",
+    "expected": {
+      "ip_version": 6,
+      "is_ipv4": false,
+      "is_ipv6": true,
+      "ip_is_private": false,
+      "ip_normalize": "2001:db8::1",
+      "in_v4": false,
+      "in_v6": true
+    }
+  },
+  {
+    "event_id": "ula-low",
+    "client_ip": "fc00::1",
+    "expected": {
+      "ip_version": 6,
+      "is_ipv4": false,
+      "is_ipv6": true,
+      "ip_is_private": true,
+      "ip_normalize": "fc00::1",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "ula-high",
+    "client_ip": "fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+    "expected": {
+      "ip_version": 6,
+      "is_ipv4": false,
+      "is_ipv6": true,
+      "ip_is_private": true,
+      "ip_normalize": "fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "loopback-v6",
+    "client_ip": "::1",
+    "expected": {
+      "ip_version": 6,
+      "is_ipv4": false,
+      "is_ipv6": true,
+      "ip_is_private": false,
+      "ip_normalize": "::1",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "linklocal-v6",
+    "client_ip": "fe80::1",
+    "expected": {
+      "ip_version": 6,
+      "is_ipv4": false,
+      "is_ipv6": true,
+      "ip_is_private": false,
+      "ip_normalize": "fe80::1",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "mapped-private-v4",
+    "client_ip": "::ffff:10.0.0.1",
+    "expected": {
+      "ip_version": 6,
+      "is_ipv4": false,
+      "is_ipv6": true,
+      "ip_is_private": false,
+      "ip_normalize": "::ffff:a00:1",
+      "in_v4": false,
+      "in_v6": false
+    }
+  },
+  {
+    "event_id": "missing",
+    "client_ip": null,
+    "expected": {
+      "ip_version": null,
+      "is_ipv4": null,
+      "is_ipv6": null,
+      "ip_is_private": null,
+      "ip_normalize": null,
+      "in_v4": null,
+      "in_v6": null
+    }
+  },
+  {
+    "event_id": "empty",
+    "client_ip": "",
+    "expected": {
+      "ip_version": null,
+      "is_ipv4": false,
+      "is_ipv6": false,
+      "ip_is_private": null,
+      "ip_normalize": null,
+      "in_v4": null,
+      "in_v6": null
+    }
+  },
+  {
+    "event_id": "invalid-v4",
+    "client_ip": "300.1.1.1",
+    "expected": {
+      "ip_version": null,
+      "is_ipv4": false,
+      "is_ipv6": false,
+      "ip_is_private": null,
+      "ip_normalize": null,
+      "in_v4": null,
+      "in_v6": null
+    }
+  },
+  {
+    "event_id": "invalid-v6",
+    "client_ip": "2001:db8:::1",
+    "expected": {
+      "ip_version": null,
+      "is_ipv4": false,
+      "is_ipv6": false,
+      "ip_is_private": null,
+      "ip_normalize": null,
+      "in_v4": null,
+      "in_v6": null
+    }
+  }
+]

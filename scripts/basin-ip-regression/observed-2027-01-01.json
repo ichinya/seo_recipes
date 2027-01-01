@@ -1,0 +1,42 @@
+{
+  "python": "3.12.16",
+  "cases": 23,
+  "local_profile": "PASS",
+  "duckdb": {
+    "version": "2.0.1",
+    "rows": 23,
+    "groups": [
+      [
+        4,
+        false,
+        8
+      ],
+      [
+        4,
+        true,
+        4
+      ],
+      [
+        6,
+        false,
+        5
+      ],
+      [
+        6,
+        true,
+        2
+      ],
+      [
+        null,
+        null,
+        4
+      ]
+    ],
+    "replay": "unchanged",
+    "simulated_hash_collision": "preserved all events",
+    "conflicting_page": "rolled back",
+    "scoped_ids": "distinct"
+  },
+  "basin": "NOTRUN",
+  "network_calls": 0
+}
