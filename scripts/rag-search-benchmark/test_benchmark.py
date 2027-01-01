@@ -97,15 +97,41 @@ class RunContractTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         b.load_queries({"docs/a.md"}, p)
 
-    def test_cli_rejects_bad_run_without_traceback_or_output(self):
+    def assert_cli_rejects(self, raw, message):
         with tempfile.TemporaryDirectory() as tmp:
             source, output = Path(tmp) / "run.json", Path(tmp) / "out.json"
-            source.write_text("null")
-            result = subprocess.run([sys.executable, "-B", str(b.HERE / "benchmark.py"), "evaluate", "--run", str(source), "--output", str(output)], capture_output=True, text=True)
+            source.write_text(raw, encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-B", str(b.HERE / "benchmark.py"), "evaluate",
+                 "--run", str(source), "--output", str(output)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 1)
-            self.assertIn("must be a JSON object", result.stderr)
+            self.assertIn(message, result.stderr)
             self.assertNotIn("Traceback", result.stderr)
             self.assertFalse(output.exists())
+
+    def test_cli_rejects_bad_run_without_traceback_or_output(self):
+        self.assert_cli_rejects("null", "must be a JSON object")
+
+    def test_cli_rejects_duplicate_query_key_before_scoring(self):
+        manifest = b.load_manifest()
+        queries = b.load_queries({row["id"] for row in manifest["documents"]})
+        first = queries["queries"][0]
+        run = {"schema_version": 1, **b.identity(manifest, queries), "method": "test",
+               "rankings": {first["id"]: list(first["relevance"])}}
+        # A dict cannot represent the duplicate key in the submitted JSON.
+        raw = json.dumps(run)[:-2] + ", " + json.dumps(first["id"]) + ": []}}"
+        self.assert_cli_rejects(raw, "duplicate JSON key")
+
+    def test_duplicate_keys_in_manifest_and_judgments(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input.json"
+            path.write_text('{"schema_version": 1, ' + json.dumps(self.manifest)[1:], encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+                b.load_manifest(path)
+            raw = json.dumps(self.queries).replace('"docs/a.md": 3', '"docs/a.md": 0, "docs/a.md": 3')
+            path.write_text(raw, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+                b.load_queries({"docs/a.md", "docs/b.md"}, path)
 
     def test_private_or_parent_path_is_not_corpus_input(self):
         with tempfile.TemporaryDirectory() as tmp:

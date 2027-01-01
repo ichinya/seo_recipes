@@ -15,6 +15,18 @@ ROOT = HERE.parents[1]
 WORD = re.compile(r"[^\W_]+", re.UNICODE)
 
 
+def load_json(path):
+    def unique_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON key: {key!r}")
+            result[key] = value
+        return result
+
+    return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+
+
 def digest(value):
     raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(raw.encode()).hexdigest()
@@ -36,7 +48,7 @@ def content(raw):
 
 
 def load_manifest(path=HERE / "manifest.json"):
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    data = load_json(path)
     if not isinstance(data, dict):
         raise ValueError("manifest must be a JSON object")
     revision = data.get("source_revision")
@@ -78,7 +90,7 @@ def load_documents(manifest, root=ROOT):
 
 
 def load_queries(documents, path=HERE / "queries.json"):
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    data = load_json(path)
     if not isinstance(data, dict):
         raise ValueError("query set must be a JSON object")
     rows = data.get("queries")
@@ -205,7 +217,7 @@ def main(argv=None):
         else:
             if args.run is None:
                 raise ValueError("evaluate requires --run")
-            output = evaluate(json.loads(args.run.read_text(encoding="utf-8")), manifest, queries)
+            output = evaluate(load_json(args.run), manifest, queries)
         args.output.write_text(json.dumps(output, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         print(json.dumps({"status": "ok", "mode": args.mode, "queries": len(queries["queries"])}))
         return 0
