@@ -1,10 +1,6 @@
 {
-  "kind": "synthetic-contract-fixtures",
-  "cookie_jar_integration": "NOTRUN",
   "cookie": {"name": "fixture_session", "value": "synthetic-only"},
   "domain_attribute": ".ShOp.TeSt",
-  "origin_host": "shop.test",
-  "allowed_domain_scopes": ["shop.test"],
   "domain_cases": [
     ["exact host", "shop.test", true],
     ["case normalized", "SHOP.TEST", true],
@@ -16,27 +12,5 @@
     ["concatenated suffix", "othershop.test", false],
     ["appended suffix", "shop.test.other.test", false],
     ["parent scope", "test", false]
-  ],
-  "host_only_cases": [
-    ["exact host", "shop.test", true],
-    ["normalized exact host", "SHOP.TEST", true],
-    ["child excluded", "www.shop.test", false],
-    ["nested child excluded", "a.b.shop.test", false],
-    ["hyphen sibling excluded", "other-shop.test", false],
-    ["unrelated excluded", "other.test", false]
-  ],
-  "versions": [
-    ["1.16.2", "BELOW_CONFIRMED_BASELINE"],
-    ["1.16.3", "BELOW_CONFIRMED_BASELINE"],
-    ["1.17.0", "BASELINE_IN_LOCK"],
-    ["v1.17.0", "BASELINE_IN_LOCK"],
-    ["1.17.1", "BASELINE_IN_LOCK"],
-    ["2.0.0", "OUTSIDE_MATRIX"],
-    ["1.17.0-RC1", "UNKNOWN_VERSION"],
-    ["dev-main", "UNKNOWN_VERSION"],
-    ["1.17", "UNKNOWN_VERSION"],
-    ["1.17.0.0", "UNKNOWN_VERSION"],
-    ["01.17.0", "UNKNOWN_VERSION"],
-    ["1.17.0\n", "UNKNOWN_VERSION"]
   ]
 }

@@ -1,56 +1,6 @@
 # PHP HTTP cookie security checks
 
-Run from the repository root with Python 3.10+:
-
-```bash
-python3 -B -m unittest discover -s scripts/php-http-cookie-security -v
-python3 -B scripts/php-http-cookie-security/inventory.py scripts/php-http-cookie-security/composer.fixture.json --observed scripts/php-http-cookie-security/observed.fixture.json
-```
-
-The tests use only the standard library, synthetic cookie values and `.test`
-names. They do not execute Composer, PHP, an HTTP transport or external requests.
-The supplied observation and lock-shaped fixture are not evidence of an installed
-application. The lock fixture references the real 1.17.0 commit to demonstrate
-the format; it does not fetch or install that package.
-
-## Inventory
-
-`inventory.py composer.lock [--observed observed.json]` reads both `packages` and
-`packages-dev`. It reports transitive dependents, replacements/providers, aliases,
-stable release levels and an optional version/reference match with one supplied
-observation. Source/dist reference conflicts require review. The GHSA's 1.16.3
-field conflicts with the CNA and published 1.17.0 release; 1.16.3 does not receive
-an automatic fixed classification.
-
-Missing lock returns `LOCKFILE_MISSING`; a complete lock without the package
-returns `NOT_LISTED_IN_LOCK`. Neither is success or proof of absence across
-deployed copies. A missing package list, duplicate package, malformed JSON or
-unreadable input is an error. Observations must contain `package`, `version`,
-`reference`, `workload_id`, `artifact_id`, and a timezone-bearing `observed_at`.
-The tool cannot verify those claims, their freshness, code provenance, OPcache or
-workload coverage. Inventory all expected workloads outside this single-file check.
-
-Exit 0 means only `BASELINE_AND_ARTIFACT_MATCH`, exit 1 means incomplete or
-non-matching evidence, and exit 2 means invalid input. A lock with an adequate
-version but no observed artifact returns `BASELINE_IN_LOCK` and exit 1.
-
-## Scope policy contract
-
-`scope.py` models a narrow application policy: canonical ASCII DNS labels, exact
-host or dot-delimited child, an explicit allowlist of accepted Domain scopes,
-origin validation on intake, and a separately retained host-only flag. It rejects
-single-label Domain scopes, IP, ambiguous numeric host forms, IDN (including
-`xn--` A-labels), ports, URLs, wildcard, whitespace, trailing dots and malformed
-labels. Numeric/hex-numeric final labels are rejected rather than interpreted as
-legacy IPv4. It does not implement a public suffix list, full RFC
-cookie parsing, Path/Secure/expiry or a production jar. Call `accept_scope` before
-`eligible`; constructing `CookieScope` directly bypasses intake validation.
-
-This is not a port or test of `Http\Message\Cookie`. In 1.17.0 that class still
-returns true for an unset domain, and `isValid()` is not domain-scope validation.
-Host-only and PSL expectations belong to the separate jar/integration policy.
-
-## Real PHP class smoke
+`smoke.php` loads the real `Http\Message\Cookie` class and reads synthetic domain cases from `fixtures.json`. Run the following commands from the repository root.
 
 With a trusted local package and PHP 7.3+ (use a maintained PHP version):
 

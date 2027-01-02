@@ -1,9 +1,0 @@
-{
-  "kind": "synthetic-observation-not-live-evidence",
-  "package": "php-http/message",
-  "version": "1.17.0",
-  "reference": "580b25e3f0f5485960264d903a2b850e7808b2b2",
-  "workload_id": "fixture-importer-a",
-  "artifact_id": "fixture-release-a",
-  "observed_at": "2027-01-02T00:00:00+03:00"
-}
