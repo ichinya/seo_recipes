@@ -37,6 +37,8 @@ tag: [Cloudflare, Gateway, WebSocket, Diagnostics]
 
 Для подтверждения Block нужны выбранная policy revision, matched rule/action и связь с тем же HTTP-запросом. Совпадения hostname и соседней минуты недостаточно. Данные Gateway и origin собирать в отдельных полях; не додумывать origin status при остановке на edge. Logpush `HTTPStatusCode: 0` означает отсутствие возвращённого ответа, а не HTTP-код. HTTP/2 extended CONNECT этим HTTP/1.1 сценарием не квалифицируется.
 
+Если запрос дошёл до сервера и вы видите 101, проверьте, какой подпротокол согласован и удалось ли обменяться сообщениями. В [примере с Hono, Bun и локальным workerd](./hono-websocket-negotiation.md) клиент отклоняет один из ответов 101 ещё до события `open`.
+
 ## Regression fixtures
 
 [Корпус и runner](https://github.com/ichinya/seo_recipes/tree/main/scripts/cloudflare-december-regression) содержат разные normalizers для Logpush boolean и GraphQL `0/1`, отсутствующие/повреждённые поля, успешный 101, коррелированный Block, постороннюю policy, Allow с последующим 403, redirect, 401/429 и противоречивые наблюдения. Попытка передать GraphQL aggregate в per-request diagnosis отклоняется.
