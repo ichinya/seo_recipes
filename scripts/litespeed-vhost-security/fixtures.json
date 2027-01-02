@@ -1,0 +1,85 @@
+{
+  "kind": "synthetic-contract-fixtures",
+  "checked_at": "2027-01-02",
+  "target_validation": "NOTRUN",
+  "cve": "CVE-2026-163990",
+  "sources": {
+    "cna": "https://github.com/CVEProject/cvelistV5/blob/9bf86ad7fb8d3f5236d2e619d4e07d84e5ec1e9a/cves/2026/163xxx/CVE-2026-163990.json",
+    "enterprise_release": "https://www.litespeedtech.com/products/litespeed-web-server/release-log",
+    "openlitespeed_release": "https://github.com/litespeedtech/openlitespeed/releases/tag/v1.9.3",
+    "openlitespeed_patch": "https://github.com/litespeedtech/openlitespeed/commit/5db7376fc23a8b7b799b3c5a1fa0f3063a1f88a6",
+    "openlitespeed_tag_commit": "edbe7f7db12577e905291955a6d416200942fb8b"
+  },
+  "versions": [
+    ["enterprise", "6.3.6", "UPDATE_REQUIRED"],
+    ["enterprise", "6.3.7", "UPSTREAM_BASELINE_RECORDED"],
+    ["enterprise", "6.3.8", "UPSTREAM_BASELINE_RECORDED"],
+    ["enterprise", "5.4.12", "UPDATE_REQUIRED"],
+    ["enterprise", "6.3.10", "UPSTREAM_BASELINE_RECORDED"],
+    ["enterprise", "6.3.7-rc1", "UNKNOWN"],
+    ["enterprise", "6.3.6-vendor2", "UNKNOWN"],
+    ["enterprise", "06.3.7", "UNKNOWN"],
+    ["openlitespeed", "1.8.5", "UPDATE_REQUIRED"],
+    ["openlitespeed", "1.9.2", "UPDATE_REQUIRED"],
+    ["openlitespeed", "1.9.3", "UPSTREAM_BASELINE_RECORDED"],
+    ["openlitespeed", "1.9.6", "UPSTREAM_BASELINE_RECORDED"],
+    ["openlitespeed", "1.9.10", "UPSTREAM_BASELINE_RECORDED"],
+    ["openlitespeed", "1.9.3.1", "UNKNOWN"],
+    ["openlitespeed", "v1.9.3", "UNKNOWN"],
+    ["openlitespeed", "1.9.3-beta", "UNKNOWN"],
+    ["openlitespeed", "0", "UNKNOWN"],
+    ["openlitespeed", "0.0.0", "UNKNOWN"],
+    ["openlitespeed", null, "UNKNOWN"],
+    ["lsphp", "8.6.1", "UNKNOWN"]
+  ],
+  "inventory": {
+    "complete": true,
+    "required_nodes": ["node-a"],
+    "nodes": [
+      {
+        "id": "node-a",
+        "product": "openlitespeed",
+        "installed": {
+          "version": "1.9.3",
+          "package_revision": "synthetic-ols-1.9.3-r1",
+          "source_url": "https://vendor.example.test/synthetic-ols-1.9.3-r1",
+          "provenance_verified": true,
+          "recorded_at": "2027-01-02T06:00:00Z",
+          "helper_mode": "embedded",
+          "server_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "helper_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "running": {
+          "package_revision": "synthetic-ols-1.9.3-r1",
+          "processes_observed": true,
+          "observed_at": "2027-01-02T06:10:00Z",
+          "helper_mode": "embedded",
+          "server_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "helper_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    ]
+  },
+  "vhosts": [
+    {
+      "id": "site-a",
+      "uid": 21001,
+      "gid": 21001,
+      "root": "tenants/site-a",
+      "log_dir": "tenants/site-a/logs",
+      "socket": "run/site-a.sock",
+      "config_authority": "host",
+      "tenant_internal_env": false
+    },
+    {
+      "id": "site-b",
+      "uid": 21002,
+      "gid": 21002,
+      "root": "tenants/site-b",
+      "log_dir": "tenants/site-b/logs",
+      "socket": "run/site-b.sock",
+      "config_authority": "host",
+      "tenant_internal_env": false
+    }
+  ]
+}
