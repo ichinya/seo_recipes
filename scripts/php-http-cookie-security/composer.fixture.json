@@ -1,0 +1,18 @@
+{
+  "_note": "Synthetic lock shape, not an installed project or package authenticity proof.",
+  "packages": [
+    {
+      "name": "fixture/catalog-importer",
+      "version": "1.0.0",
+      "require": {"php-http/message": "^1.17"}
+    },
+    {
+      "name": "php-http/message",
+      "version": "1.17.0",
+      "source": {"type": "git", "reference": "580b25e3f0f5485960264d903a2b850e7808b2b2"},
+      "dist": {"type": "zip", "reference": "580b25e3f0f5485960264d903a2b850e7808b2b2"}
+    }
+  ],
+  "packages-dev": [],
+  "aliases": []
+}
