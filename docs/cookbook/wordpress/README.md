@@ -7,6 +7,7 @@ icon: fa-brands fa-wordpress
 
 # Wordpress
 
+- [Безопасность плагинов WordPress в январе 2027](./plugin-security-2027-01.md) — TranslatePress, Email Log, изоляция писем и исполняемые проверки
 - [WooCommerce — декабрьское обновление и исправления для веток 9.8–11.3](./woocommerce-december-2026-security.md)
 
 - [Безопасность плагинов WordPress, включая PrivateContent Free и Pro, в декабре 2026](./plugin-security-2026-12.md) — инвентаризация, контроль доступа и SEO после обновления

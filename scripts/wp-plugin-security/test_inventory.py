@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from inventory import RULES, SLUGS, audit
+from inventory import DECEMBER_RULES, JANUARY_RULES, RULES, SLUGS, audit, version
 from evidence import PUBLIC_ROUTES, failures
 
 
@@ -13,14 +13,14 @@ def load(name):
 class Regression(unittest.TestCase):
     def test_scopes(self):
         rows = list(audit(load('fixtures')))
-        self.assertEqual(len(rows), 24)
-        self.assertEqual(len({(r['site'], r['plugin'], r['cve']) for r in rows}), 24)
+        self.assertEqual(len(rows), 28)
+        self.assertEqual(len({(r['site'], r['plugin'], r['cve']) for r in rows}), 28)
         for site, results in (
             ('shop.test', ['UPDATE', 'AT_OR_ABOVE', 'UNKNOWN', 'UPDATE', 'UPDATE',
                            'AT_OR_ABOVE', 'UPDATE', 'UPDATE', 'AT_OR_ABOVE',
-                           'UPDATE', 'UPDATE', 'UNKNOWN']),
+                           'UPDATE', 'UPDATE', 'UNKNOWN', 'AT_OR_ABOVE', 'UPDATE']),
             ('travel.test', ['UNKNOWN', 'UNKNOWN'] + ['AT_OR_ABOVE'] * 6 + ['UNKNOWN']
-                            + ['AT_OR_ABOVE'] * 3),
+                            + ['AT_OR_ABOVE'] * 5),
         ):
             self.assertEqual([r['result'] for r in rows if r['site'] == site], results)
 
@@ -38,6 +38,8 @@ class Regression(unittest.TestCase):
             ('update-urls', '157155', '1.5.5', '1.5.6', '1.5.10'),
             ('pepro-ultimate-invoice', '158502', '3.2.56', '3.2.57', '3.2.60'),
             ('hungarian-pickup-points-for-woocommerce', '159722', '4.3.5', '4.3.7', '4.3.8'),
+            ('translatepress-multilingual', '156503', '3.4.3', '3.4.4', '3.4.5'),
+            ('email-log', '147263', '2.64', '2.65', '2.66'),
         ):
             cve = 'CVE-2026-' + number
             self.assertIn((slug, cve, fixed), RULES)
@@ -50,12 +52,15 @@ class Regression(unittest.TestCase):
                     self.assertEqual(row['result'], expected)
 
     def test_between_affected_range_and_documented_fix(self):
-        for slug, value in [('hungarian-pickup-points-for-woocommerce', '4.3.6'),
-                            ('hungarian-pickup-points-for-woocommerce', '4.3.5.1'),
-                            ('pepro-ultimate-invoice', '3.2.56.1')]:
+        for slug, cve, value in [
+                ('hungarian-pickup-points-for-woocommerce', 'CVE-2026-159722', '4.3.6'),
+                ('hungarian-pickup-points-for-woocommerce', 'CVE-2026-159722', '4.3.5.1'),
+                ('pepro-ultimate-invoice', 'CVE-2026-158502', '3.2.56.1'),
+                ('translatepress-multilingual', 'CVE-2026-156503', '3.4.3.1'),
+                ('email-log', 'CVE-2026-147263', '2.64.1')]:
             with self.subTest(slug=slug, value=value):
                 site = dict(site='test', complete=True, plugins=[dict(name=slug, version=value)])
-                row = next(r for r in audit(dict(sites=[site])) if r['plugin'] == slug)
+                row = next(r for r in audit(dict(sites=[site])) if r['cve'] == cve and r['plugin'] == slug)
                 self.assertEqual(row['result'], 'UNKNOWN')
                 self.assertEqual(row['copies'][0]['result'], 'UNKNOWN')
 
@@ -69,11 +74,31 @@ class Regression(unittest.TestCase):
                               'update-urls': ('active-network', 'AT_OR_ABOVE')})
             site['plugins'].reverse()
 
-    def test_translatepress_same_version_two_decisions(self):
+    def test_translatepress_same_version_three_decisions(self):
         rows = [r for r in audit(load('fixtures')) if r['site'] == 'shop.test'
                 and r['plugin'] == 'translatepress-multilingual']
         self.assertEqual({r['cve']: r['result'] for r in rows},
-                         {'CVE-2026-158525': 'AT_OR_ABOVE', 'CVE-2026-158768': 'UPDATE'})
+                         {'CVE-2026-158525': 'AT_OR_ABOVE', 'CVE-2026-158768': 'UPDATE',
+                          'CVE-2026-156503': 'AT_OR_ABOVE'})
+
+    def test_email_log_inactive_renamed_copy_and_duplicates(self):
+        old = dict(name='mail-archive', original_slug='email-log', status='inactive', version='2.64')
+        current = dict(name='email-log', status='active-network', version='2.66')
+        site = dict(site='sample', complete=True, plugins=[current, old])
+        for _ in range(2):
+            row = next(r for r in audit(dict(sites=[site])) if r['plugin'] == 'email-log')
+            self.assertEqual(row['result'], 'UPDATE')
+            self.assertEqual({p['name']: p['result'] for p in row['copies']},
+                             {'email-log': 'AT_OR_ABOVE', 'mail-archive': 'UPDATE'})
+            site['plugins'].reverse()
+        old['version'] = '2.65'
+        row = next(r for r in audit(dict(sites=[site])) if r['plugin'] == 'email-log')
+        self.assertEqual(row['result'], 'UNKNOWN')
+
+    def test_email_log_numeric_version_is_not_rewritten(self):
+        site = dict(site='sample', plugins=[dict(name='email-log', version='2.6.4')])
+        row = next(r for r in audit(dict(sites=[site])) if r['plugin'] == 'email-log')
+        self.assertEqual(row['result'], 'UPDATE')
 
     def test_absence_and_duplicates(self):
         site = load('fixtures')['sites'][0]
@@ -85,7 +110,7 @@ class Regression(unittest.TestCase):
 
     def test_controls(self):
         self.assertEqual(list(failures(load('evidence'))), [])
-        for slug in SLUGS:
+        for slug in {slug for slug, _, _ in DECEMBER_RULES}:
             for key in load('evidence')[slug]:
                 with self.subTest(slug=slug, key=key):
                     report = load('evidence')
@@ -201,20 +226,23 @@ class Regression(unittest.TestCase):
             path = Path(folder) / 'inventory.json'
             self.assertEqual(main(path), 2)
             self.assertEqual(main(Path(__file__).with_name('fixtures.json')), 1)
-            versions = {slug: floor for slug, _, floor in RULES}
+            versions = {slug: max((floor for name, _, floor in RULES if name == slug), key=version)
+                        for slug in SLUGS}
             site = dict(site='sample', plugins=[dict(name=k, version=v) for k, v in versions.items()])
             for complete, code in [(True, 0), (False, 1)]:
                 path.write_text(json.dumps(dict(sites=[dict(site, complete=complete)])))
                 self.assertEqual(main(path), code)
 
     def test_documented_floors(self):
-        doc = Path(__file__).resolve().parents[2] / 'docs/cookbook/wordpress/plugin-security-2026-12.md'
-        lines = doc.read_text(encoding='utf8').splitlines()
-        for slug, cve, floor in RULES:
-            matching = [line for line in lines if (f'/plugins/{slug}/' in line or f'`{slug}`' in line) and cve in line]
-            self.assertEqual(len(matching), 1)
-            self.assertIn(cve, matching[0])
-            self.assertIn(f'| {floor} ', matching[0])
+        base = Path(__file__).resolve().parents[2] / 'docs/cookbook/wordpress'
+        for rules, name in [(DECEMBER_RULES, 'plugin-security-2026-12.md'),
+                            (JANUARY_RULES, 'plugin-security-2027-01.md')]:
+            lines = (base / name).read_text(encoding='utf8').splitlines()
+            for slug, cve, floor in rules:
+                matching = [line for line in lines if (f'/plugins/{slug}/' in line or f'`{slug}`' in line) and cve in line]
+                self.assertEqual(len(matching), 1)
+                self.assertIn(cve, matching[0])
+                self.assertIn(f'| {floor} ', matching[0])
 
     def test_renamed_plugin(self):
         item = dict(name='shop-tools', version='2.7.4.1', status='inactive')

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 # One result per site, edition and CVE. A plugin may have several distinct fixed versions.
-RULES = (
+DECEMBER_RULES = (
     ('smart-admin-assistant', 'CVE-2026-159325', '2.4.6'),
     ('wc-vendors', 'CVE-2026-159307', '2.7.4.2'),
     ('wp-travel', 'CVE-2026-159303', '12.2.3'),
@@ -19,9 +19,19 @@ RULES = (
     ('pepro-ultimate-invoice', 'CVE-2026-158502', '3.2.57'),
     ('hungarian-pickup-points-for-woocommerce', 'CVE-2026-159722', '4.3.7'),
 )
+JANUARY_RULES = (
+    ('translatepress-multilingual', 'CVE-2026-156503', '3.4.4'),
+    ('email-log', 'CVE-2026-147263', '2.65'),
+)
+RULES = DECEMBER_RULES + JANUARY_RULES
 SLUGS = {slug for slug, _, _ in RULES}
 # An inclusive CNA range can end before the first documented fix.
-AFFECTED_THROUGH = {'CVE-2026-158502': '3.2.56', 'CVE-2026-159722': '4.3.5'}
+AFFECTED_THROUGH = {
+    'CVE-2026-158502': '3.2.56',
+    'CVE-2026-159722': '4.3.5',
+    'CVE-2026-156503': '3.4.3',
+    'CVE-2026-147263': '2.64',
+}
 
 
 def version(value):
