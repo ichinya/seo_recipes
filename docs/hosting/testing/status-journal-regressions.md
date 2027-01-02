@@ -15,10 +15,9 @@ tag: [Мониторинг, Инциденты, Python, Тестирование
 python3 -B scripts/provider-status-snapshot/journal.py \
   scripts/provider-status-snapshot/fixtures/2027-01-02.json \
   --previous scripts/provider-status-snapshot/fixtures/2027-01-01.json
-python3 -B -m unittest discover -s scripts/provider-status-snapshot -v
 ```
 
-На Python 3.12.16 прошёл **191 тест**, включая 12 новых: неизвестный пояс FirstVDS; обновление одного ID при закрытии; R2 Monitoring → Resolved; сохранение прежнего R2 no-impact; измеренные городские окна; `null` и пересмотр суточного агрегата; неизменность старого JSON; повторный контроль тарифов; CLI и ссылки на документы.
+Сверьте число ключей в каждой группе с таблицей. В `updated` должен быть только суточный агрегат GeoCables за 1 января. Исходные значения остаются в снимке за 1 января.
 
 | Сравнение 01.01 → 02.01 | Ключей | Смысл |
 | --- | ---: | --- |
