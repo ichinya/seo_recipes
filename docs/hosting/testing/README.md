@@ -11,6 +11,8 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 
 ## Практические проверки января 2027 года
 
+- [Как статическая сборка теряет страницы](./hono-ssg-output-collisions.md) — ищем совпадающие пути, останавливаем повторную запись и сверяем результат с картой сайта.
+- [Почему WebSocket не открывается после HTTP 101](./hono-websocket-negotiation.md) — проверяем подпротокол, открытие соединения и ответ на тестовое сообщение.
 - [HTTP Client Security — доменные границы cookies в PHP](./php-http-cookie-security.md) — CVE-2026-163755, сверка версий через Composer и проверка `Cookie::matchDomain()` на PHP.
 - [Selectel Token Factory — поиск по статьям](./selectel-token-factory-rag-search.md) — 100 публичных документов, 50 черновых запросов, локальный BM25 и план сравнения моделей по качеству, задержкам и расходам.
 - [RLS в PostgreSQL и доступ к каналам Supabase](./supabase-rls-realtime.md)
