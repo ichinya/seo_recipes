@@ -1,0 +1,16 @@
+{
+  "cookie": {"name": "fixture_session", "value": "synthetic-only"},
+  "domain_attribute": ".ShOp.TeSt",
+  "domain_cases": [
+    ["exact host", "shop.test", true],
+    ["case normalized", "SHOP.TEST", true],
+    ["one child label", "www.shop.test", true],
+    ["nested child", "a.b.shop.test", true],
+    ["unrelated host", "other.test", false],
+    ["hyphen sibling", "other-shop.test", false],
+    ["child of hyphen sibling", "x.other-shop.test", false],
+    ["concatenated suffix", "othershop.test", false],
+    ["appended suffix", "shop.test.other.test", false],
+    ["parent scope", "test", false]
+  ]
+}
