@@ -14,6 +14,7 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 - [Selectel Token Factory — поиск по статьям](./selectel-token-factory-rag-search.md) — 100 публичных документов, 50 черновых запросов, локальный BM25 и план сравнения моделей по качеству, задержкам и расходам.
 - [RLS в PostgreSQL и доступ к каналам Supabase](./supabase-rls-realtime.md)
 - [Как проверить сохранение настроек и отмену сборки в Dokploy](./dokploy-configuration-lifecycle.md)
+- [LiteSpeed: CVE-2026-163990 и изоляция vhost](./litespeed-vhost-security.md) — сверка работающих процессов с установленной сборкой и проверка изоляции двух сайтов на стенде.
 
 ## Практические проверки декабря 2026 года
 
