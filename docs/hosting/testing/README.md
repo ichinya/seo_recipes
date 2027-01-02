@@ -11,6 +11,7 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 
 ## Практические проверки января 2027 года
 
+- [Как проверить preview и балансировку в Coolify](./coolify-preview-load-balancing.md) — проверяем переменные сборки и запуска, измеряем переключение реплик в Traefik и разбираем ответы 404, 502 и 503.
 - [Как статическая сборка теряет страницы](./hono-ssg-output-collisions.md) — ищем совпадающие пути, останавливаем повторную запись и сверяем результат с картой сайта.
 - [Почему WebSocket не открывается после HTTP 101](./hono-websocket-negotiation.md) — проверяем подпротокол, открытие соединения и ответ на тестовое сообщение.
 - [HTTP Client Security — доменные границы cookies в PHP](./php-http-cookie-security.md) — CVE-2026-163755, сверка версий через Composer и проверка `Cookie::matchDomain()` на PHP.
@@ -34,7 +35,6 @@ tag: [Хостинг, VPS, Тестирование, iperf3]
 - [Инвентаризация и Cloudflare Radar CVE](./cloudflare-radar-cve-monitoring.md)
 - [Готовность цепочки сертификатов TLS](./tls-certificate-chain-readiness.md)
 - [Проверка двух узлов Nebula](./nebula-compatibility.md)
-- [Preview и балансировка в Coolify](./coolify-preview-load-balancing.md)
 - [Собственный домен Cloudflare AI Gateway](./cloudflare-ai-gateway-custom-domains.md)
 - [Cloudflare R2 — доступность объекта на своём домене](./cloudflare-r2-custom-domain-availability.md) — пауза зоны, HTTP 502/522 и подтверждение восстановления
 - [Пакетная классификация через Vercel AI Gateway](./vercel-ai-gateway-batch.md)
