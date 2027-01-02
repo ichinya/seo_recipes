@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "fixture_kind": "editor_reviewed_source_facts",
+  "checked_on": "2027-01-02",
+  "records": [
+    {
+      "provider": "firstvds",
+      "id": "local:2027-01-02:k124n:04:03",
+      "identity_kind": "local",
+      "kind": "incident",
+      "status": "UNRESOLVED",
+      "provider_status": "Недоступен один узел. Ведём восстановление.",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "Moscow k124n group: one node unavailable; restoration in progress. Individual VMs and physical node identity not established.",
+      "source_urls": [
+        "https://firstvds.live/"
+      ],
+      "source_timezone": null,
+      "times": {},
+      "document": "docs/hosting/incidents/2027/firstvds.md",
+      "checked_at": "2027-01-02T04:03:54Z",
+      "source_updated_at": null,
+      "note": "History clock has no verified timezone. Global panel update 2027-01-02 06:50:01 is not an incident closure. The page has no public incident ID. No customer downtime measured.",
+      "source_clock": {
+        "opened": "2027-01-02T04:03"
+      }
+    },
+    {
+      "provider": "cloudflare",
+      "id": "j3evxpmhjttq",
+      "identity_kind": "upstream",
+      "kind": "incident",
+      "status": "RESOLVED",
+      "provider_status": "Resolved",
+      "evidence": "provider_notice",
+      "impact": "confirmed",
+      "scope": "Elevated R2 request latency between Western Europe and North America or Asia-Pacific. Individual bucket/request impact not measured.",
+      "source_urls": [
+        "https://www.cloudflarestatus.com/incidents/j3evxpmhjttq"
+      ],
+      "source_timezone": "UTC",
+      "times": {
+        "published_at": "2027-01-01T17:12Z",
+        "last_update_at": "2027-01-02T00:01Z",
+        "closed_at": "2027-01-02T00:01Z"
+      },
+      "document": "docs/info/internet-providers-network-2027.md",
+      "checked_at": "2027-01-02T04:03:54Z",
+      "source_updated_at": "2027-01-02T00:01Z",
+      "note": "Updated 2027-01-01 20:01 UTC; Monitoring 20:36 UTC; Resolved 2027-01-02 00:01 UTC. Publication interval is not a measured outage duration. Separate from earlier R2 incident IDs."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2027-01-01:saint-petersburg:05:04",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "connectivity",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Saint Petersburg 2027-01-01 05:04–06:04 UTC",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2027.md",
+      "checked_at": "2027-01-02T04:03:54Z",
+      "source_updated_at": null,
+      "note": "Ended city connectivity observation; displayed duration 1 h. Operator, cause and customer impact unknown. Not an additional daily city-count category."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2027-01-01:samara:16:45",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "connectivity",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Samara 2027-01-01 16:45–18:13 UTC",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2027.md",
+      "checked_at": "2027-01-02T04:03:54Z",
+      "source_updated_at": null,
+      "note": "Ended city connectivity observation; displayed duration 1 h while timestamps span 88 minutes. Rounded label retained; not customer downtime. Operator and cause unknown."
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2027-01-01:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "City measurements",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "scope": "Russia city measurements for January 1 UTC, re-read January 2. Source revision time is unknown.",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "document": "docs/info/internet-providers-network-2027.md",
+      "times": {},
+      "source_timezone": "UTC",
+      "source_updated_at": null,
+      "checked_at": "2027-01-02T04:03:54Z",
+      "note": "Daily aggregate re-read on January 2. Earlier partial-day snapshot remains unchanged. Categories may overlap; source revision time unknown; city windows are separate observations, not additive outages.",
+      "metrics": {
+        "latency_city_count": 1,
+        "traceroute_city_count": 5,
+        "unresponsive_city_count": 3
+      }
+    },
+    {
+      "provider": "geocables",
+      "id": "local:ru:2027-01-02:city-measurements",
+      "identity_kind": "local",
+      "kind": "observation",
+      "status": "OBSERVED",
+      "provider_status": "measurement categories",
+      "evidence": "measurement",
+      "impact": "unknown",
+      "scope": "Russia city measurements for January 2; partial UTC day.",
+      "source_urls": [
+        "https://geocables.com/outages/ru"
+      ],
+      "source_timezone": "UTC",
+      "times": {},
+      "document": "docs/info/internet-providers-network-2027.md",
+      "checked_at": "2027-01-02T04:03:54Z",
+      "source_updated_at": null,
+      "note": "Latency category lists Sokol. Omitted traceroute/unresponsive metrics remain null. Country-status clock 00:31 UTC is not the daily aggregate update time.",
+      "metrics": {
+        "latency_city_count": 1,
+        "traceroute_city_count": null,
+        "unresponsive_city_count": null
+      }
+    },
+    {
+      "provider": "netangels",
+      "id": "local:tariff-adjustment:2026-12-21",
+      "identity_kind": "local",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Корректировка тарифов с 1 января 2027 года",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "scope": "New price list: Hosting, VDS Start/Fort and block storage +15%; other listed VDS and GPU +10%; Managed Kubernetes templates +10–11%; Start-1 free placement removed. Existing subscriptions repriced on renewal.",
+      "source_urls": [
+        "https://www.netangels.ru/company/news/2026/korrectirovka-tarifov-2027/"
+      ],
+      "source_timezone": null,
+      "times": {
+        "published_at": null,
+        "last_update_at": null
+      },
+      "announced_on": "2026-12-21",
+      "effective_on": "2027-01-01",
+      "checked_at": "2027-01-02T04:03:54Z",
+      "source_updated_at": null,
+      "document": "docs/hosting/changes/2026/netangels-december.md",
+      "note": "Notice rechecked after its calendar effective date. Same announcement identity; existing subscriptions repriced on renewal. Clock boundary, account invoices and effective configuration price unknown. PDF fingerprint remains in the historical December 22 snapshot; PDF not reacquired today."
+    },
+    {
+      "provider": "cloudru",
+      "id": "local:evolution-free-tier:2026-12-31:expiry",
+      "identity_kind": "local",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Rules specify promotion through 31 December 2026",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "scope": "Published Evolution Free Tier promotion end; current customer quota, charges and resource availability are unverified.",
+      "source_urls": [
+        "https://cloud.ru/documents/promotions/active/evolution-free-tier"
+      ],
+      "source_timezone": "MSK UTC+3",
+      "times": {},
+      "effective_on": "2026-12-31",
+      "document": "docs/hosting/changes/2026/cloudru.md",
+      "checked_at": "2027-01-02T04:03:54Z",
+      "source_updated_at": null,
+      "note": "Order edition 2026-10-21; publication timestamp unknown. Section 3 and footnote 2 set the promotion calendar end at 2026-12-31 23:59 MSK (2027-01-01 01:59 UTC+5); no extension found in the reviewed rules. Section 5 allows indefinite use of the section 4.3 service volume from the contract date; sections 14 and 16 allow participation termination and changes to the terms. The calendar end does not establish termination of every previously granted quota; applicable terms and the account's Free Tier require individual verification. It is not evidence of an account debit, resource deletion or outage."
+    },
+    {
+      "provider": "firstvds",
+      "id": "local:tariff-adjustment:2026-11-23",
+      "identity_kind": "local",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "Объявленные цены для действующих услуг с 1 января",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "scope": "Previously announced prices: new orders from December 1, existing services from January 1. Customer-specific exemptions and actual charges require separate verification.",
+      "source_urls": [
+        "https://firstvds.ru/blog/izmenenie-cen-na-virtualnye-servery-i-uslugi-1-dekabrya-2026-i-1-yanvarya-2027-goda"
+      ],
+      "source_timezone": null,
+      "times": {},
+      "document": "docs/hosting/providers/firstvds.md",
+      "checked_at": "2027-01-02T04:03:54Z",
+      "source_updated_at": null,
+      "note": "First structured capture of the existing November announcement, not a new January price change or the k124n incident. Effective date is not a verified debit. Published clock and date of page revision unknown.",
+      "announced_on": "2026-11-23",
+      "effective_on": "2027-01-01"
+    },
+    {
+      "provider": "cloudflare",
+      "id": "local:r2-standard-pricing:2026-12-08",
+      "identity_kind": "local",
+      "kind": "change",
+      "status": "ANNOUNCED",
+      "provider_status": "R2 Standard pricing update",
+      "evidence": "provider_notice",
+      "impact": "unknown",
+      "scope": "R2 Standard storage: USD 0.0185/GB-month for new or re-subscribed PAYG from January 1; pre-January PAYG keeps USD 0.015 until March 15; contracts change at renewal.",
+      "source_urls": [
+        "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/",
+        "https://developers.cloudflare.com/r2/pricing/"
+      ],
+      "source_timezone": null,
+      "times": {},
+      "document": "docs/hosting/info/cloudflare-r2-pricing-2027.md",
+      "checked_at": "2027-01-02T04:03:54Z",
+      "source_updated_at": null,
+      "note": "First structured capture of an existing December announcement. Subscription start, not bucket age, selects the cohort. Billing boundary, actual invoices and March proration not verified. Separate from the latency incident.",
+      "announced_on": "2026-12-08",
+      "effective_on": "2027-01-01"
+    }
+  ]
+}
